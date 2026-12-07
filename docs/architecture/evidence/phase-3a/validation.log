@@ -1,0 +1,56 @@
+$ python3 --version
+Python 3.12.14
+$ git --version
+git version 2.56.1
+$ python3 -B -c "import platform; print(platform.system(), platform.machine(), platform.libc_ver())"
+Linux x86_64 ('glibc', '2.41')
+$ git rev-parse origin/main origin/main^{tree}
+bca3260ce2fb36367c05ae9c359d6f708681baa5
+d7a838fee57f84dcf52d68bbefa09a5a3b7324c6
+$ git branch --show-current
+test/mathematical-conformance-foundation
+$ python3 -B tools/conformance/math/corpus.py
+PASS byte reproduction corpus.json
+PASS byte reproduction legacy-mapping.json
+$ python3 -B tools/conformance/math/run.py selfcheck (two captures)
+PASS both raw self-check captures are byte-identical
+mapping applicable=84 revised=19 inapplicable=0
+candidate cases=261 evaluations=522 success=392 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+mutations detected=45/45 incorrect_or_surviving=0
+implementation-conformance G5c=NOT RUN
+$ python3 -B tools/conformance/math/run.py candidate -- python3 -B tools/conformance/math/reference_candidate.py
+verifier-qualification external candidate loadometry-math/1 LM-MATH-0.1-proposal.2
+candidate cases=261 evaluations=522 success=392 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+$ Python compile and ast.parse(feature_version=(3, 10)) for toolkit sources
+PASS 8 toolkit sources compile and parse at the Python 3.10 language level
+$ git diff --check
+$ git diff --cached --check bca3260ce2fb36367c05ae9c359d6f708681baa5
+PASS Git diff whitespace checks
+$ git diff --cached --exit-code bca3260ce2fb36367c05ae9c359d6f708681baa5 -- docs/architecture/evidence/legacy-proposal.1 docs/architecture/mathematical-motion-semantics.md
+PASS installed specification and the entire historical directory match the baseline
+$ git diff --cached --name-status bca3260ce2fb36367c05ae9c359d6f708681baa5 (scope validation)
+A	docs/architecture/evidence/phase-3a/SHA256SUMS
+A	docs/architecture/evidence/phase-3a/coverage.md
+A	docs/architecture/evidence/phase-3a/handover.md
+A	docs/architecture/evidence/phase-3a/report.md
+A	docs/architecture/evidence/phase-3a/validation.log
+A	docs/architecture/evidence/phase-3a/verification.log
+A	tools/conformance/math/README.md
+A	tools/conformance/math/corpus.json
+A	tools/conformance/math/corpus.py
+A	tools/conformance/math/legacy-mapping.json
+A	tools/conformance/math/mutations.py
+A	tools/conformance/math/oracle.py
+A	tools/conformance/math/protocol.py
+A	tools/conformance/math/reference_candidate.py
+A	tools/conformance/math/run.py
+A	tools/conformance/math/selfcheck.py
+A	tools/conformance/math/verifier.py
+PASS 17 added paths within the Phase 3A toolkit and evidence
+$ Check local Markdown targets and Python syntax on the staged paths
+PASS 25 local Markdown targets and current toolkit syntax
+$ python3 -B tools/conformance/math/run.py candidate -- python3 -c "raise SystemExit(7)"
+FAIL transport/exit-7
+PASS crashed candidate classified as transport error, CLI exit 2
+$ sha256sum -c docs/architecture/evidence/phase-3a/SHA256SUMS
+PASS manifest entries verified 35

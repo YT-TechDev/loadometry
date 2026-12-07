@@ -1,0 +1,682 @@
+verifier-qualification Phase 3A author self-check loadometry-math/1 LM-MATH-0.1-proposal.2
+PASS installed specification SHA-256
+PASS specification identity and recorded original source
+PASS fixture-reproduction historical directory inventory
+PASS fixture-reproduction legacy hash ADR-0003-numerical-precision-and-mathematical-conventions.md adbc7751b60adeba1e7f23fc13d4c066769f2d58098f46651b5df011f7a6d6db
+PASS fixture-reproduction legacy hash ADR-0004-time-playback-and-easing-semantics.md 36a9e8d9e1a1efa476620f43955dda5e26a8531ed1a28820d640d68b57cde294
+PASS fixture-reproduction legacy hash README.md d5970c442bbd0a4feadcde7dd87f46034f6fd5cb2d911807558bf8f525e0bb24
+PASS fixture-reproduction legacy hash generate_vectors.py 58902ac92a349cb026c07933e38b8b21b09820055c3c719f2e7c8186ecb5998e
+PASS fixture-reproduction legacy hash mathematical-motion-semantics.md 77a605ad0abc1c13c79a39877eba25711d92337a322fa948a17f97a3c9a7d8f5
+PASS fixture-reproduction legacy hash mathematical-test-vectors.json cd6b9f53c442a5b0a8d63508de758130a44439e7b42f060f055a75f5aa5aa8ad
+PASS fixture-reproduction legacy hash summary.md c4ab7dbcbd3f303e0207a9365f756a38e330334515cd5cb66ac5e8dd6b61b8c8
+PASS fixture-reproduction legacy hash verify_vectors.py 2febbdedac917b0be206dc33a2cf62e20c247fce331926014f9ea5055ab9cc13
+PASS legacy mapping completeness
+PASS corpus identities, all nine operations and fixture rationales
+PASS all 13 normative IDs traced
+PASS each legacy record resolves to a distinct proposal.2 control
+mapping applicable=84 revised=19 inapplicable=0
+fixture-reproduction historical-replay=NOT-RUN hashed-files=8
+PASS mutation registry identities, controls and normative tags
+PASS oracle RN/RU subnormal half tie
+PASS oracle RN/RU negative subnormal half tie
+PASS oracle RN/RU subnormal odd half tie
+PASS oracle RN/RU normal boundary tie
+PASS oracle RN/RU lower binade tie
+PASS oracle RN/RU even lower tie
+PASS oracle RN/RU even upper tie
+PASS oracle RN/RU odd denominator
+PASS decimal input rounds nearest-even at exact tie
+PASS decimal input just above tie rounds upward
+PASS oracle Machin enclosure at starting precision
+PASS oracle sine quarter independently enclosed with sqrt(2)
+PASS oracle sine boundary p=0x1.ccf6429be6621p-539 rn=0x0.0p+0
+PASS oracle sine boundary p=0x1.ccf6429be6622p-539 rn=0x0.0000000000001p-1022
+PASS oracle sine boundary p=0x0.0000000000001p-1022 rn=0x0.0p+0
+PASS oracle sine boundary p=0x1.fffffffffffffp-1 rn=0x1.0000000000000p+0
+PASS oracle half-subnormal threshold phases are adjacent
+PASS oracle sine analytic anchor p=0
+PASS oracle sine analytic anchor p=1/3
+PASS oracle sine analytic anchor p=1/2
+PASS oracle sine analytic anchor p=2/3
+PASS oracle sine analytic anchor p=1
+PASS oracle composite single rounding 0x1.15f619980c433p+0 staged=0x1.15f619980c434p+0
+PASS oracle composite exact nearest-even tie at a rational sine anchor
+PASS oracle increases precision for an unresolved interval
+PASS oracle bounded rounding ambiguity is explicit
+PASS oracle checks all four precision levels before declining a result
+PASS oracle adjacent sides of the exact geometric comparison budget
+PASS protocol request duplicate nested key
+PASS protocol request invalid UTF-8
+PASS protocol request trailing document
+PASS protocol request bare NaN
+PASS protocol request bare infinity
+PASS protocol request unknown number tag
+PASS protocol request extra number tag field
+PASS protocol request unpaired surrogate
+PASS protocol request invalid identifier
+PASS protocol request unknown operation
+PASS protocol request unknown argument
+PASS protocol request wrong protocol identity
+PASS protocol request wrong specification
+PASS protocol request duplicate identifier
+PASS protocol request sample limit
+PASS protocol request request size
+PASS protocol response duplicate output key
+PASS protocol response duplicate response id
+PASS protocol response unexpected response id
+PASS protocol response reordered response ids
+PASS protocol response mixed success envelope
+PASS protocol response failure with payload
+PASS protocol response unknown failure category
+PASS protocol response invalid candidate JSON
+PASS external protocol integer-valued decimal time success
+PASS external protocol exact fractional tick near an integer invalid-input
+PASS external protocol integer spelling of negative zero success
+PASS external protocol Boolean tick invalid-input
+PASS external protocol unadmitted finite decimal time invalid-input
+PASS wire math negative zero from integer lexeme
+PASS wire math number encoded as a string
+PASS wire math overflowed decimal real
+PASS transport crash
+PASS transport deadline
+PASS transport stdout limit
+PASS transport stderr limit
+PASS transport success with malformed stdout
+PASS candidate P2.play.origin success
+PASS candidate P2.play.outward-interior success
+PASS candidate P2.play.before-turn success
+PASS candidate P2.play.turn success
+PASS candidate P2.play.after-turn success
+PASS candidate P2.play.before-cycle success
+PASS candidate P2.play.cycle success
+PASS candidate P2.play.after-cycle success
+PASS candidate P2.play.later-turn success
+PASS candidate P2.play.large-quotient success
+PASS candidate P2.play.unit-return success
+PASS candidate P2.play.wide success
+PASS candidate P2.play.wide-before-turn success
+PASS candidate P2.play.wide-after-turn success
+PASS candidate P2.play.unit-outward success
+PASS candidate P2.play.signed-zero success
+PASS candidate P2.time.zero-duration invalid-input
+PASS candidate P2.time.negative-duration invalid-input
+PASS candidate P2.time.fraction-duration invalid-input
+PASS candidate P2.time.negative-time invalid-input
+PASS candidate P2.time.fraction-time invalid-input
+PASS candidate P2.time.time-over invalid-input
+PASS candidate P2.time.duration-over invalid-input
+PASS candidate P2.time.nan-time invalid-input
+PASS candidate P2.time.inf-time invalid-input
+PASS candidate P2.time.inf-duration invalid-input
+PASS candidate P2.time.bool-time invalid-input
+PASS candidate P2.history.seek success
+PASS candidate P2.history.dense success
+PASS candidate P2.history.sparse success
+PASS candidate P2.ease.linear.start success
+PASS candidate P2.ease.linear.eighth success
+PASS candidate P2.ease.linear.quarter success
+PASS candidate P2.ease.linear.middle success
+PASS candidate P2.ease.linear.three-quarters success
+PASS candidate P2.ease.linear.seven-eighths success
+PASS candidate P2.ease.linear.end success
+PASS candidate P2.ease.linear.below-end success
+PASS candidate P2.ease.sine.start success
+PASS candidate P2.ease.sine.eighth success
+PASS candidate P2.ease.sine.quarter success
+PASS candidate P2.ease.sine.middle success
+PASS candidate P2.ease.sine.three-quarters success
+PASS candidate P2.ease.sine.seven-eighths success
+PASS candidate P2.ease.sine.end success
+PASS candidate P2.ease.sine.below-end success
+PASS candidate P2.ease.invalid.negative invalid-input
+PASS candidate P2.ease.invalid.over invalid-input
+PASS candidate P2.ease.invalid.nan invalid-input
+PASS candidate P2.ease.invalid.unknown invalid-input
+PASS candidate P2.blend.left success
+PASS candidate P2.blend.right success
+PASS candidate P2.blend.mid success
+PASS candidate P2.blend.interior success
+PASS candidate P2.blend.equal success
+PASS candidate P2.blend.descending success
+PASS candidate P2.blend.crossing success
+PASS candidate P2.blend.near-end success
+PASS candidate P2.blend.subnormal-left success
+PASS candidate P2.blend.underflow success
+PASS candidate P2.blend.minus-zero success
+PASS candidate P2.blend.adjacent success
+PASS candidate P2.blend.invalid.outside invalid-input
+PASS candidate P2.blend.invalid.infinite-unused invalid-input
+PASS candidate P2.blend.invalid.overflow-pair invalid-input
+PASS candidate P2.blend.invalid.invalid-end invalid-input
+PASS candidate P2.vector.left success
+PASS candidate P2.vector.equal-component success
+PASS candidate P2.vector.right success
+PASS candidate P2.vector.invalid.unused-component invalid-input
+PASS candidate P2.point.identity success
+PASS candidate P2.point.translate success
+PASS candidate P2.point.scale success
+PASS candidate P2.point.scale-then-translate success
+PASS candidate P2.point.center success
+PASS candidate P2.point.outer-face success
+PASS candidate P2.point.min-scale success
+PASS candidate P2.point.invalid.zero-edge invalid-input
+PASS candidate P2.point.invalid.negative-scale invalid-input
+PASS candidate P2.point.invalid.small-edge invalid-input
+PASS candidate P2.point.invalid.oversize invalid-input
+PASS candidate P2.point.invalid.bad-center invalid-input
+PASS candidate P2.point.invalid.outside-cube invalid-input
+PASS candidate P2.point.invalid.bad-shape invalid-input
+PASS candidate P2.phase.assembled success
+PASS candidate P2.phase.split success
+PASS candidate P2.phase.quarter success
+PASS candidate P2.phase.static success
+PASS candidate P2.phase.max-span success
+PASS candidate P2.timed.outward success
+PASS candidate P2.timed.return success
+PASS candidate P2.timed.turn success
+PASS candidate P2.timed.cycle success
+PASS candidate P2.timed.large success
+PASS candidate P2.phase.invalid.gap-negative invalid-input
+PASS candidate P2.phase.invalid.gap-too-large invalid-input
+PASS candidate P2.phase.invalid.phase-invalid invalid-input
+PASS candidate P2.phase.invalid.edge-nan invalid-input
+PASS candidate P2.timed.invalid.degenerate invalid-input
+PASS candidate P2.fault.nonfinite internal-invariant
+PASS candidate P2.fault.coordinate internal-invariant
+PASS candidate P2.fault.half-edge internal-invariant
+PASS candidate P2.fault.missing internal-invariant
+PASS candidate P2.fault.sign internal-invariant
+PASS candidate P2.fault.valid success
+PASS candidate P2.fault.invalid-semantic-first invalid-input
+PASS candidate P2.domain.edge.below-low invalid-input
+PASS candidate P2.domain.edge.low success
+PASS candidate P2.domain.edge.inside-low success
+PASS candidate P2.domain.edge.inside-high success
+PASS candidate P2.domain.edge.high success
+PASS candidate P2.domain.edge.above-high invalid-input
+PASS candidate P2.domain.gap.below-low invalid-input
+PASS candidate P2.domain.gap.low success
+PASS candidate P2.domain.gap.inside-low success
+PASS candidate P2.domain.gap.inside-high success
+PASS candidate P2.domain.gap.high success
+PASS candidate P2.domain.gap.above-high invalid-input
+PASS candidate P2.domain.phase.below-low invalid-input
+PASS candidate P2.domain.phase.low success
+PASS candidate P2.domain.phase.inside-low success
+PASS candidate P2.domain.phase.inside-high success
+PASS candidate P2.domain.phase.high success
+PASS candidate P2.domain.phase.above-high invalid-input
+PASS candidate P2.domain.unit.below-low invalid-input
+PASS candidate P2.domain.unit.low success
+PASS candidate P2.domain.unit.inside-low success
+PASS candidate P2.domain.unit.inside-high success
+PASS candidate P2.domain.unit.high success
+PASS candidate P2.domain.unit.above-high invalid-input
+PASS candidate P2.domain.scalar.below-low invalid-input
+PASS candidate P2.domain.scalar.low success
+PASS candidate P2.domain.scalar.inside-low success
+PASS candidate P2.domain.scalar.inside-high success
+PASS candidate P2.domain.scalar.high success
+PASS candidate P2.domain.scalar.above-high invalid-input
+PASS candidate P2.domain.vector.below-low invalid-input
+PASS candidate P2.domain.vector.low success
+PASS candidate P2.domain.vector.inside-low success
+PASS candidate P2.domain.vector.inside-high success
+PASS candidate P2.domain.vector.high success
+PASS candidate P2.domain.vector.above-high invalid-input
+PASS candidate P2.domain.local.below-low invalid-input
+PASS candidate P2.domain.local.low success
+PASS candidate P2.domain.local.inside-low success
+PASS candidate P2.domain.local.inside-high success
+PASS candidate P2.domain.local.high success
+PASS candidate P2.domain.local.above-high invalid-input
+PASS candidate P2.domain.center.below-low invalid-input
+PASS candidate P2.domain.center.low success
+PASS candidate P2.domain.center.inside-low success
+PASS candidate P2.domain.center.inside-high success
+PASS candidate P2.domain.center.high success
+PASS candidate P2.domain.center.above-high invalid-input
+PASS candidate P2.domain.time.positive-neighbor-zero invalid-input
+PASS candidate P2.domain.time.negative-neighbor-zero invalid-input
+PASS candidate P2.domain.time.first-tick success
+PASS candidate P2.domain.time.duration-below-one invalid-input
+PASS candidate P2.domain.time.duration-above-one invalid-input
+PASS candidate P2.domain.time.duration-second success
+PASS candidate P2.domain.time.duration-penultimate success
+PASS candidate P2.domain.time.duration-near-max-inside invalid-input
+PASS candidate P2.domain.time.duration-near-max-outside invalid-input
+PASS candidate P2.domain.time.wide-exact-turn success
+PASS candidate P2.domain.time.wide-cycle-left success
+PASS candidate P2.domain.time.wide-cycle success
+PASS candidate P2.domain.time.wide-cycle-right success
+PASS candidate P2.ease.sine.negative-zero success
+PASS candidate P2.ease.sine.min-positive success
+PASS candidate P2.ease.sine.below-underflow-midpoint success
+PASS candidate P2.ease.sine.above-underflow-midpoint success
+PASS candidate P2.ease.sine.underflow-tie-left success
+PASS candidate P2.ease.sine.underflow-tie-right success
+PASS candidate P2.ease.sine.below-midpoint success
+PASS candidate P2.ease.sine.above-midpoint success
+PASS candidate P2.ease.invalid.adjacent-negative invalid-input
+PASS candidate P2.ease.linear.min-positive success
+PASS candidate P2.vector.subnormal-endpoints success
+PASS candidate P2.vector.hull success
+PASS candidate P2.point.identity-subnormal success
+PASS candidate P2.point.center-subnormal success
+PASS candidate P2.point.negative-outer-face success
+PASS candidate P2.time.string invalid-input
+PASS candidate P2.blend.boolean invalid-input
+PASS candidate P2.history.invalid-tick invalid-input
+PASS candidate P2.timed.invalid.easing-at-turn invalid-input
+PASS candidate P2.timed.return-before-ease success
+PASS candidate P2.timed.frac-end-to-end success
+PASS candidate P2.timed.one-rounding success
+PASS candidate P2.timed.rational-tie success
+PASS candidate P2.timed.adopted-elapsed-turn success
+PASS candidate P2.r2.rn.1 success
+PASS candidate P2.r2.rn.2 success
+PASS candidate P2.r2.rn.3 success
+PASS candidate P2.r2.rn.4 success
+PASS candidate P2.r2.rn.5 success
+PASS candidate P2.r2.rn.6 success
+PASS candidate P2.r2.rn.7 success
+PASS candidate P2.r2.rn.8 success
+PASS candidate P2.r2.rn.9 success
+PASS candidate P2.r2.rounded-contact success
+PASS candidate P2.r2.separated success
+PASS candidate P2.r2.first-separated success
+PASS candidate P2.r2.narrowed-separation success
+PASS candidate P2.r2.overlap-control success
+PASS candidate P2.r2.rn-cap-interior success
+PASS candidate P2.r2.signed-zero-gap success
+PASS candidate P2.r2.witness.min.static.start success
+PASS candidate P2.r2.witness.min.static.min-phase success
+PASS candidate P2.r2.witness.min.static.quarter success
+PASS candidate P2.r2.witness.min.static.midpoint success
+PASS candidate P2.r2.witness.min.static.before-turn success
+PASS candidate P2.r2.witness.min.static.turn success
+PASS candidate P2.r2.witness.min.ulp.start success
+PASS candidate P2.r2.witness.min.ulp.min-phase success
+PASS candidate P2.r2.witness.min.ulp.quarter success
+PASS candidate P2.r2.witness.min.ulp.midpoint success
+PASS candidate P2.r2.witness.min.ulp.before-turn success
+PASS candidate P2.r2.witness.min.ulp.turn success
+PASS candidate P2.r2.witness.min.wide.start success
+PASS candidate P2.r2.witness.min.wide.min-phase success
+PASS candidate P2.r2.witness.min.wide.quarter success
+PASS candidate P2.r2.witness.min.wide.midpoint success
+PASS candidate P2.r2.witness.min.wide.before-turn success
+PASS candidate P2.r2.witness.min.wide.turn success
+PASS candidate P2.r2.witness.half.static.start success
+PASS candidate P2.r2.witness.half.static.min-phase success
+PASS candidate P2.r2.witness.half.static.quarter success
+PASS candidate P2.r2.witness.half.static.midpoint success
+PASS candidate P2.r2.witness.half.static.before-turn success
+PASS candidate P2.r2.witness.half.static.turn success
+PASS candidate P2.r2.witness.half.ulp.start success
+PASS candidate P2.r2.witness.half.ulp.min-phase success
+PASS candidate P2.r2.witness.half.ulp.quarter success
+PASS candidate P2.r2.witness.half.ulp.midpoint success
+PASS candidate P2.r2.witness.half.ulp.before-turn success
+PASS candidate P2.r2.witness.half.ulp.turn success
+PASS candidate P2.r2.witness.half.wide.start success
+PASS candidate P2.r2.witness.half.wide.min-phase success
+PASS candidate P2.r2.witness.half.wide.quarter success
+PASS candidate P2.r2.witness.half.wide.midpoint success
+PASS candidate P2.r2.witness.half.wide.before-turn success
+PASS candidate P2.r2.witness.half.wide.turn success
+PASS candidate P2.r2.witness.max.static.start success
+PASS candidate P2.r2.witness.max.static.min-phase success
+PASS candidate P2.r2.witness.max.static.quarter success
+PASS candidate P2.r2.witness.max.static.midpoint success
+PASS candidate P2.r2.witness.max.static.before-turn success
+PASS candidate P2.r2.witness.max.static.turn success
+PASS candidate P2.r2.witness.max.ulp.start success
+PASS candidate P2.r2.witness.max.ulp.min-phase success
+PASS candidate P2.r2.witness.max.ulp.quarter success
+PASS candidate P2.r2.witness.max.ulp.midpoint success
+PASS candidate P2.r2.witness.max.ulp.before-turn success
+PASS candidate P2.r2.witness.max.ulp.turn success
+PASS candidate P2.r2.witness.max.wide.start success
+PASS candidate P2.r2.witness.max.wide.min-phase success
+PASS candidate P2.r2.witness.max.wide.quarter success
+PASS candidate P2.r2.witness.max.wide.midpoint success
+PASS candidate P2.r2.witness.max.wide.before-turn success
+PASS candidate P2.r2.witness.max.wide.turn success
+PASS candidate repeat.P2.r2.witness.max.wide.turn success
+PASS candidate repeat.P2.r2.witness.max.wide.before-turn success
+PASS candidate repeat.P2.r2.witness.max.wide.midpoint success
+PASS candidate repeat.P2.r2.witness.max.wide.quarter success
+PASS candidate repeat.P2.r2.witness.max.wide.min-phase success
+PASS candidate repeat.P2.r2.witness.max.wide.start success
+PASS candidate repeat.P2.r2.witness.max.ulp.turn success
+PASS candidate repeat.P2.r2.witness.max.ulp.before-turn success
+PASS candidate repeat.P2.r2.witness.max.ulp.midpoint success
+PASS candidate repeat.P2.r2.witness.max.ulp.quarter success
+PASS candidate repeat.P2.r2.witness.max.ulp.min-phase success
+PASS candidate repeat.P2.r2.witness.max.ulp.start success
+PASS candidate repeat.P2.r2.witness.max.static.turn success
+PASS candidate repeat.P2.r2.witness.max.static.before-turn success
+PASS candidate repeat.P2.r2.witness.max.static.midpoint success
+PASS candidate repeat.P2.r2.witness.max.static.quarter success
+PASS candidate repeat.P2.r2.witness.max.static.min-phase success
+PASS candidate repeat.P2.r2.witness.max.static.start success
+PASS candidate repeat.P2.r2.witness.half.wide.turn success
+PASS candidate repeat.P2.r2.witness.half.wide.before-turn success
+PASS candidate repeat.P2.r2.witness.half.wide.midpoint success
+PASS candidate repeat.P2.r2.witness.half.wide.quarter success
+PASS candidate repeat.P2.r2.witness.half.wide.min-phase success
+PASS candidate repeat.P2.r2.witness.half.wide.start success
+PASS candidate repeat.P2.r2.witness.half.ulp.turn success
+PASS candidate repeat.P2.r2.witness.half.ulp.before-turn success
+PASS candidate repeat.P2.r2.witness.half.ulp.midpoint success
+PASS candidate repeat.P2.r2.witness.half.ulp.quarter success
+PASS candidate repeat.P2.r2.witness.half.ulp.min-phase success
+PASS candidate repeat.P2.r2.witness.half.ulp.start success
+PASS candidate repeat.P2.r2.witness.half.static.turn success
+PASS candidate repeat.P2.r2.witness.half.static.before-turn success
+PASS candidate repeat.P2.r2.witness.half.static.midpoint success
+PASS candidate repeat.P2.r2.witness.half.static.quarter success
+PASS candidate repeat.P2.r2.witness.half.static.min-phase success
+PASS candidate repeat.P2.r2.witness.half.static.start success
+PASS candidate repeat.P2.r2.witness.min.wide.turn success
+PASS candidate repeat.P2.r2.witness.min.wide.before-turn success
+PASS candidate repeat.P2.r2.witness.min.wide.midpoint success
+PASS candidate repeat.P2.r2.witness.min.wide.quarter success
+PASS candidate repeat.P2.r2.witness.min.wide.min-phase success
+PASS candidate repeat.P2.r2.witness.min.wide.start success
+PASS candidate repeat.P2.r2.witness.min.ulp.turn success
+PASS candidate repeat.P2.r2.witness.min.ulp.before-turn success
+PASS candidate repeat.P2.r2.witness.min.ulp.midpoint success
+PASS candidate repeat.P2.r2.witness.min.ulp.quarter success
+PASS candidate repeat.P2.r2.witness.min.ulp.min-phase success
+PASS candidate repeat.P2.r2.witness.min.ulp.start success
+PASS candidate repeat.P2.r2.witness.min.static.turn success
+PASS candidate repeat.P2.r2.witness.min.static.before-turn success
+PASS candidate repeat.P2.r2.witness.min.static.midpoint success
+PASS candidate repeat.P2.r2.witness.min.static.quarter success
+PASS candidate repeat.P2.r2.witness.min.static.min-phase success
+PASS candidate repeat.P2.r2.witness.min.static.start success
+PASS candidate repeat.P2.r2.signed-zero-gap success
+PASS candidate repeat.P2.r2.rn-cap-interior success
+PASS candidate repeat.P2.r2.overlap-control success
+PASS candidate repeat.P2.r2.narrowed-separation success
+PASS candidate repeat.P2.r2.first-separated success
+PASS candidate repeat.P2.r2.separated success
+PASS candidate repeat.P2.r2.rounded-contact success
+PASS candidate repeat.P2.r2.rn.9 success
+PASS candidate repeat.P2.r2.rn.8 success
+PASS candidate repeat.P2.r2.rn.7 success
+PASS candidate repeat.P2.r2.rn.6 success
+PASS candidate repeat.P2.r2.rn.5 success
+PASS candidate repeat.P2.r2.rn.4 success
+PASS candidate repeat.P2.r2.rn.3 success
+PASS candidate repeat.P2.r2.rn.2 success
+PASS candidate repeat.P2.r2.rn.1 success
+PASS candidate repeat.P2.timed.adopted-elapsed-turn success
+PASS candidate repeat.P2.timed.rational-tie success
+PASS candidate repeat.P2.timed.one-rounding success
+PASS candidate repeat.P2.timed.frac-end-to-end success
+PASS candidate repeat.P2.timed.return-before-ease success
+PASS candidate repeat.P2.timed.invalid.easing-at-turn invalid-input
+PASS candidate repeat.P2.history.invalid-tick invalid-input
+PASS candidate repeat.P2.blend.boolean invalid-input
+PASS candidate repeat.P2.time.string invalid-input
+PASS candidate repeat.P2.point.negative-outer-face success
+PASS candidate repeat.P2.point.center-subnormal success
+PASS candidate repeat.P2.point.identity-subnormal success
+PASS candidate repeat.P2.vector.hull success
+PASS candidate repeat.P2.vector.subnormal-endpoints success
+PASS candidate repeat.P2.ease.linear.min-positive success
+PASS candidate repeat.P2.ease.invalid.adjacent-negative invalid-input
+PASS candidate repeat.P2.ease.sine.above-midpoint success
+PASS candidate repeat.P2.ease.sine.below-midpoint success
+PASS candidate repeat.P2.ease.sine.underflow-tie-right success
+PASS candidate repeat.P2.ease.sine.underflow-tie-left success
+PASS candidate repeat.P2.ease.sine.above-underflow-midpoint success
+PASS candidate repeat.P2.ease.sine.below-underflow-midpoint success
+PASS candidate repeat.P2.ease.sine.min-positive success
+PASS candidate repeat.P2.ease.sine.negative-zero success
+PASS candidate repeat.P2.domain.time.wide-cycle-right success
+PASS candidate repeat.P2.domain.time.wide-cycle success
+PASS candidate repeat.P2.domain.time.wide-cycle-left success
+PASS candidate repeat.P2.domain.time.wide-exact-turn success
+PASS candidate repeat.P2.domain.time.duration-near-max-outside invalid-input
+PASS candidate repeat.P2.domain.time.duration-near-max-inside invalid-input
+PASS candidate repeat.P2.domain.time.duration-penultimate success
+PASS candidate repeat.P2.domain.time.duration-second success
+PASS candidate repeat.P2.domain.time.duration-above-one invalid-input
+PASS candidate repeat.P2.domain.time.duration-below-one invalid-input
+PASS candidate repeat.P2.domain.time.first-tick success
+PASS candidate repeat.P2.domain.time.negative-neighbor-zero invalid-input
+PASS candidate repeat.P2.domain.time.positive-neighbor-zero invalid-input
+PASS candidate repeat.P2.domain.center.above-high invalid-input
+PASS candidate repeat.P2.domain.center.high success
+PASS candidate repeat.P2.domain.center.inside-high success
+PASS candidate repeat.P2.domain.center.inside-low success
+PASS candidate repeat.P2.domain.center.low success
+PASS candidate repeat.P2.domain.center.below-low invalid-input
+PASS candidate repeat.P2.domain.local.above-high invalid-input
+PASS candidate repeat.P2.domain.local.high success
+PASS candidate repeat.P2.domain.local.inside-high success
+PASS candidate repeat.P2.domain.local.inside-low success
+PASS candidate repeat.P2.domain.local.low success
+PASS candidate repeat.P2.domain.local.below-low invalid-input
+PASS candidate repeat.P2.domain.vector.above-high invalid-input
+PASS candidate repeat.P2.domain.vector.high success
+PASS candidate repeat.P2.domain.vector.inside-high success
+PASS candidate repeat.P2.domain.vector.inside-low success
+PASS candidate repeat.P2.domain.vector.low success
+PASS candidate repeat.P2.domain.vector.below-low invalid-input
+PASS candidate repeat.P2.domain.scalar.above-high invalid-input
+PASS candidate repeat.P2.domain.scalar.high success
+PASS candidate repeat.P2.domain.scalar.inside-high success
+PASS candidate repeat.P2.domain.scalar.inside-low success
+PASS candidate repeat.P2.domain.scalar.low success
+PASS candidate repeat.P2.domain.scalar.below-low invalid-input
+PASS candidate repeat.P2.domain.unit.above-high invalid-input
+PASS candidate repeat.P2.domain.unit.high success
+PASS candidate repeat.P2.domain.unit.inside-high success
+PASS candidate repeat.P2.domain.unit.inside-low success
+PASS candidate repeat.P2.domain.unit.low success
+PASS candidate repeat.P2.domain.unit.below-low invalid-input
+PASS candidate repeat.P2.domain.phase.above-high invalid-input
+PASS candidate repeat.P2.domain.phase.high success
+PASS candidate repeat.P2.domain.phase.inside-high success
+PASS candidate repeat.P2.domain.phase.inside-low success
+PASS candidate repeat.P2.domain.phase.low success
+PASS candidate repeat.P2.domain.phase.below-low invalid-input
+PASS candidate repeat.P2.domain.gap.above-high invalid-input
+PASS candidate repeat.P2.domain.gap.high success
+PASS candidate repeat.P2.domain.gap.inside-high success
+PASS candidate repeat.P2.domain.gap.inside-low success
+PASS candidate repeat.P2.domain.gap.low success
+PASS candidate repeat.P2.domain.gap.below-low invalid-input
+PASS candidate repeat.P2.domain.edge.above-high invalid-input
+PASS candidate repeat.P2.domain.edge.high success
+PASS candidate repeat.P2.domain.edge.inside-high success
+PASS candidate repeat.P2.domain.edge.inside-low success
+PASS candidate repeat.P2.domain.edge.low success
+PASS candidate repeat.P2.domain.edge.below-low invalid-input
+PASS candidate repeat.P2.fault.invalid-semantic-first invalid-input
+PASS candidate repeat.P2.fault.valid success
+PASS candidate repeat.P2.fault.sign internal-invariant
+PASS candidate repeat.P2.fault.missing internal-invariant
+PASS candidate repeat.P2.fault.half-edge internal-invariant
+PASS candidate repeat.P2.fault.coordinate internal-invariant
+PASS candidate repeat.P2.fault.nonfinite internal-invariant
+PASS candidate repeat.P2.timed.invalid.degenerate invalid-input
+PASS candidate repeat.P2.phase.invalid.edge-nan invalid-input
+PASS candidate repeat.P2.phase.invalid.phase-invalid invalid-input
+PASS candidate repeat.P2.phase.invalid.gap-too-large invalid-input
+PASS candidate repeat.P2.phase.invalid.gap-negative invalid-input
+PASS candidate repeat.P2.timed.large success
+PASS candidate repeat.P2.timed.cycle success
+PASS candidate repeat.P2.timed.turn success
+PASS candidate repeat.P2.timed.return success
+PASS candidate repeat.P2.timed.outward success
+PASS candidate repeat.P2.phase.max-span success
+PASS candidate repeat.P2.phase.static success
+PASS candidate repeat.P2.phase.quarter success
+PASS candidate repeat.P2.phase.split success
+PASS candidate repeat.P2.phase.assembled success
+PASS candidate repeat.P2.point.invalid.bad-shape invalid-input
+PASS candidate repeat.P2.point.invalid.outside-cube invalid-input
+PASS candidate repeat.P2.point.invalid.bad-center invalid-input
+PASS candidate repeat.P2.point.invalid.oversize invalid-input
+PASS candidate repeat.P2.point.invalid.small-edge invalid-input
+PASS candidate repeat.P2.point.invalid.negative-scale invalid-input
+PASS candidate repeat.P2.point.invalid.zero-edge invalid-input
+PASS candidate repeat.P2.point.min-scale success
+PASS candidate repeat.P2.point.outer-face success
+PASS candidate repeat.P2.point.center success
+PASS candidate repeat.P2.point.scale-then-translate success
+PASS candidate repeat.P2.point.scale success
+PASS candidate repeat.P2.point.translate success
+PASS candidate repeat.P2.point.identity success
+PASS candidate repeat.P2.vector.invalid.unused-component invalid-input
+PASS candidate repeat.P2.vector.right success
+PASS candidate repeat.P2.vector.equal-component success
+PASS candidate repeat.P2.vector.left success
+PASS candidate repeat.P2.blend.invalid.invalid-end invalid-input
+PASS candidate repeat.P2.blend.invalid.overflow-pair invalid-input
+PASS candidate repeat.P2.blend.invalid.infinite-unused invalid-input
+PASS candidate repeat.P2.blend.invalid.outside invalid-input
+PASS candidate repeat.P2.blend.adjacent success
+PASS candidate repeat.P2.blend.minus-zero success
+PASS candidate repeat.P2.blend.underflow success
+PASS candidate repeat.P2.blend.subnormal-left success
+PASS candidate repeat.P2.blend.near-end success
+PASS candidate repeat.P2.blend.crossing success
+PASS candidate repeat.P2.blend.descending success
+PASS candidate repeat.P2.blend.equal success
+PASS candidate repeat.P2.blend.interior success
+PASS candidate repeat.P2.blend.mid success
+PASS candidate repeat.P2.blend.right success
+PASS candidate repeat.P2.blend.left success
+PASS candidate repeat.P2.ease.invalid.unknown invalid-input
+PASS candidate repeat.P2.ease.invalid.nan invalid-input
+PASS candidate repeat.P2.ease.invalid.over invalid-input
+PASS candidate repeat.P2.ease.invalid.negative invalid-input
+PASS candidate repeat.P2.ease.sine.below-end success
+PASS candidate repeat.P2.ease.sine.end success
+PASS candidate repeat.P2.ease.sine.seven-eighths success
+PASS candidate repeat.P2.ease.sine.three-quarters success
+PASS candidate repeat.P2.ease.sine.middle success
+PASS candidate repeat.P2.ease.sine.quarter success
+PASS candidate repeat.P2.ease.sine.eighth success
+PASS candidate repeat.P2.ease.sine.start success
+PASS candidate repeat.P2.ease.linear.below-end success
+PASS candidate repeat.P2.ease.linear.end success
+PASS candidate repeat.P2.ease.linear.seven-eighths success
+PASS candidate repeat.P2.ease.linear.three-quarters success
+PASS candidate repeat.P2.ease.linear.middle success
+PASS candidate repeat.P2.ease.linear.quarter success
+PASS candidate repeat.P2.ease.linear.eighth success
+PASS candidate repeat.P2.ease.linear.start success
+PASS candidate repeat.P2.history.sparse success
+PASS candidate repeat.P2.history.dense success
+PASS candidate repeat.P2.history.seek success
+PASS candidate repeat.P2.time.bool-time invalid-input
+PASS candidate repeat.P2.time.inf-duration invalid-input
+PASS candidate repeat.P2.time.inf-time invalid-input
+PASS candidate repeat.P2.time.nan-time invalid-input
+PASS candidate repeat.P2.time.duration-over invalid-input
+PASS candidate repeat.P2.time.time-over invalid-input
+PASS candidate repeat.P2.time.fraction-time invalid-input
+PASS candidate repeat.P2.time.negative-time invalid-input
+PASS candidate repeat.P2.time.fraction-duration invalid-input
+PASS candidate repeat.P2.time.negative-duration invalid-input
+PASS candidate repeat.P2.time.zero-duration invalid-input
+PASS candidate repeat.P2.play.signed-zero success
+PASS candidate repeat.P2.play.unit-outward success
+PASS candidate repeat.P2.play.wide-after-turn success
+PASS candidate repeat.P2.play.wide-before-turn success
+PASS candidate repeat.P2.play.wide success
+PASS candidate repeat.P2.play.unit-return success
+PASS candidate repeat.P2.play.large-quotient success
+PASS candidate repeat.P2.play.later-turn success
+PASS candidate repeat.P2.play.after-cycle success
+PASS candidate repeat.P2.play.cycle success
+PASS candidate repeat.P2.play.before-cycle success
+PASS candidate repeat.P2.play.after-turn success
+PASS candidate repeat.P2.play.turn success
+PASS candidate repeat.P2.play.before-turn success
+PASS candidate repeat.P2.play.outward-interior success
+PASS candidate repeat.P2.play.origin success
+candidate cases=261 evaluations=522 success=392 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS external reference response bytes reproduce on the same runtime
+PASS external reference runs with only the candidate and protocol files
+PASS reference repeated and reordered actual responses count=261
+PASS actual same elapsed tick across playback histories
+PASS actual reference pose retraces the worked half-phase
+PASS mutation K01 P2.play.origin expected=hard/play-exact/internal-invariant actual=hard/play-exact/internal-invariant
+PASS mutation K02 P2.vector.equal-component expected=hard/lerp-exact/internal-invariant actual=hard/lerp-exact/internal-invariant
+PASS mutation K03 P2.fault.valid expected=hard/pose-sign/internal-invariant actual=hard/pose-sign/internal-invariant
+PASS mutation K04 P2.point.outer-face expected=hard/point-domain/internal-invariant actual=hard/point-domain/internal-invariant
+PASS mutation N01 P2.play.turn expected=hard/play-direction/internal-invariant actual=hard/play-direction/internal-invariant
+PASS mutation N02 P2.play.large-quotient expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS mutation N03 P2.play.cycle expected=hard/play-exact/internal-invariant actual=hard/play-exact/internal-invariant
+PASS mutation N04 P2.play.origin expected=hard/play-direction/internal-invariant actual=hard/play-direction/internal-invariant
+PASS mutation N05 P2.blend.invalid.infinite-unused expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mutation N06 P2.vector.invalid.unused-component expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mutation N07 P2.point.scale-then-translate expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N08 P2.point.scale-then-translate expected=hard/output-shape/internal-invariant actual=hard/output-shape/internal-invariant
+PASS mutation N09 P2.phase.assembled expected=hard/pose-count/internal-invariant actual=hard/pose-count/internal-invariant
+PASS mutation N10 P2.phase.assembled expected=hard/pose-duplicate/internal-invariant actual=hard/pose-duplicate/internal-invariant
+PASS mutation N11 P2.phase.assembled expected=hard/pose-identity/internal-invariant actual=hard/pose-identity/internal-invariant
+PASS mutation N12 P2.phase.assembled expected=hard/pose-half-edge/internal-invariant actual=hard/pose-half-edge/internal-invariant
+PASS mutation N13 P2.r2.separated expected=hard/pose-common/internal-invariant actual=hard/pose-common/internal-invariant
+PASS mutation N14 P2.r2.overlap-control expected=hard/pose-lower/internal-invariant actual=hard/pose-lower/internal-invariant
+PASS mutation N15 P2.r2.rn-cap-interior expected=hard/pose-upper/internal-invariant actual=hard/pose-upper/internal-invariant
+PASS mutation N16 P2.r2.overlap-control expected=hard/pose-common/internal-invariant actual=hard/pose-common/internal-invariant
+PASS mutation N17 P2.phase.assembled expected=hard/pose-rest/internal-invariant actual=hard/pose-rest/internal-invariant
+PASS mutation N18 P2.phase.split expected=hard/pose-turn/internal-invariant actual=hard/pose-turn/internal-invariant
+PASS mutation N19 P2.blend.adjacent expected=hard/lerp-hull/internal-invariant actual=hard/lerp-hull/internal-invariant
+PASS mutation N20 P2.vector.hull expected=hard/lerp-hull/internal-invariant actual=hard/lerp-hull/internal-invariant
+PASS mutation N21 P2.blend.minus-zero expected=hard/negative-zero/internal-invariant actual=hard/negative-zero/internal-invariant
+PASS mutation N22 P2.point.outer-face expected=hard/nonfinite/internal-invariant actual=hard/nonfinite/internal-invariant
+PASS mutation N23 P2.ease.sine.quarter expected=hard/nonfinite/internal-invariant actual=hard/nonfinite/internal-invariant
+PASS mutation N24 P2.fault.nonfinite expected=hard/failure-category/internal-invariant actual=hard/failure-category/internal-invariant
+PASS mutation N25 P2.time.string expected=hard/failure-category/invalid-input actual=hard/failure-category/invalid-input
+PASS mutation N26 P2.timed.invalid.degenerate expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mutation N27 P2.timed.return expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N28 P2.ease.sine.middle expected=hard/ease-exact/internal-invariant actual=hard/ease-exact/internal-invariant
+PASS mutation N29 P2.ease.sine.end expected=hard/ease-exact/internal-invariant actual=hard/ease-exact/internal-invariant
+PASS mutation N30 P2.ease.linear.min-positive expected=hard/ease-exact/internal-invariant actual=hard/ease-exact/internal-invariant
+PASS mutation N31 P2.blend.right expected=hard/lerp-exact/internal-invariant actual=hard/lerp-exact/internal-invariant
+PASS mutation N32 P2.point.identity-subnormal expected=hard/point-exact/internal-invariant actual=hard/point-exact/internal-invariant
+PASS mutation N33 P2.point.center expected=hard/point-exact/internal-invariant actual=hard/point-exact/internal-invariant
+PASS mutation N34 P2.ease.sine.below-end expected=hard/unit-domain/internal-invariant actual=hard/unit-domain/internal-invariant
+PASS mutation N35 P2.play.outward-interior expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS mutation N36 P2.timed.frac-end-to-end expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N37 P2.timed.return-before-ease expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N38 P2.history.seek expected=hard/play-direction/internal-invariant actual=hard/play-direction/internal-invariant
+PASS mutation N39 P2.fault.sign expected=hard/failure-required/internal-invariant actual=hard/failure-required/internal-invariant
+PASS mutation N40 P2.ease.linear.middle expected=hard/output-type/internal-invariant actual=hard/output-type/internal-invariant
+PASS mutation N41 P2.history.invalid-tick expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+mutations detected=45/45 incorrect_or_surviving=0
+PASS admissible A01 P2.r2.separated
+PASS admissible A02 P2.r2.separated
+PASS admissible A03 P2.play.outward-interior
+PASS admissible A04 P2.ease.sine.below-end
+PASS R2 G01 original X overlap=1/140737488355328 and positive Y/Z overlaps inside old tolerance
+PASS R2 G06 one-ULP asymmetric corruption is within coordinate tolerance (see N13)
+PASS R2 G09 positive ideal motion with candidate rounded contact
+PASS R2 G10.1 rn=0x1.0000000000001p+0 ru=0x1.0000000000001p+1
+PASS R2 G10.2 rn=0x1.0000000000001p+0 ru=0x1.0000000000001p+1
+PASS R2 G10.3 rn=0x1.0000000000000p+0 ru=0x1.0000000000000p+1
+PASS R2 G10.4 rn=0x1.0000000000002p+0 ru=0x1.0000000000001p+1
+PASS R2 G10.5 rn=0x1.0000000000002p+0 ru=0x1.0000000000001p+1
+PASS R2 G10.6 rn=0x1.0000000000000p+0 ru=0x1.0000000000000p+1
+PASS R2 G10.7 rn=0x1.0010000000000p+2 ru=0x1.0020000000000p+2
+PASS R2 G10.8 rn=0x1.4000000000000p+2 ru=0x1.8000000000000p+2
+PASS R2 G10.9 rn=0x1.0000000000000p+0 ru=0x1.0000000000000p+1
+PASS R2 G11 binary64 Linear witnesses against actual candidate count=54
+PASS R2 G12 rounded-contact exact gap=0 actual disjoint pairs=28
+PASS R2 G12 separated exact gap=1/2 actual disjoint pairs=28
+PASS R2 G12 first-separated exact gap=1/2251799813685248 actual disjoint pairs=28
+PASS R2 G12 narrowed-separation exact gap=1/536870912 actual disjoint pairs=28
+PASS R2 G15 actual logical separation survives independently of binary32 narrowing
+PASS R2 G15 nearest rounded point extent cannot define the exact logical box
+implementation-conformance G5c=NOT RUN
