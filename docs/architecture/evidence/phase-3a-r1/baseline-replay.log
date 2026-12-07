@@ -1,0 +1,78 @@
+PASS mathematical-negative K01 baseline=success expected=hard/play-exact/internal-invariant actual=hard/play-exact/internal-invariant
+PASS mathematical-negative K02 baseline=success expected=hard/lerp-exact/internal-invariant actual=hard/lerp-exact/internal-invariant
+PASS mathematical-negative K03 baseline=success expected=hard/pose-sign/internal-invariant actual=hard/pose-sign/internal-invariant
+PASS mathematical-negative K04 baseline=success expected=hard/point-domain/internal-invariant actual=hard/point-domain/internal-invariant
+PASS overlap exact X thickness=1/140737488355328 and all changed coordinates within budget
+PASS mathematical-negative R2-G01 baseline=success expected=hard/pose-common/internal-invariant actual=hard/pose-common/internal-invariant
+PASS mathematical-negative R2-G06 baseline=success expected=hard/pose-common/internal-invariant actual=hard/pose-common/internal-invariant
+PASS mathematical-negative nested-center-type baseline=success expected=hard/output-type/internal-invariant actual=hard/output-type/internal-invariant
+PASS mathematical-negative nested-extra-member baseline=success expected=hard/output-shape/internal-invariant actual=hard/output-shape/internal-invariant
+PASS mathematical-negative missing-cube baseline=success expected=hard/pose-count/internal-invariant actual=hard/pose-count/internal-invariant
+PASS mathematical-negative duplicate-cube baseline=success expected=hard/pose-duplicate/internal-invariant actual=hard/pose-duplicate/internal-invariant
+PASS mathematical-negative below-lower-rho baseline=success expected=hard/pose-lower/internal-invariant actual=hard/pose-lower/internal-invariant
+PASS mathematical-negative above-upper-rho baseline=success expected=hard/pose-upper/internal-invariant actual=hard/pose-upper/internal-invariant
+PASS mathematical-negative drift-rest-rho baseline=success expected=hard/pose-rest/internal-invariant actual=hard/pose-rest/internal-invariant
+PASS mathematical-negative drift-turn-rho baseline=success expected=hard/pose-turn/internal-invariant actual=hard/pose-turn/internal-invariant
+PASS mathematical-negative negative-point-overflow baseline=success expected=hard/point-domain/internal-invariant actual=hard/point-domain/internal-invariant
+PASS mathematical-negative upper-scalar-hull baseline=success expected=hard/lerp-hull/internal-invariant actual=hard/lerp-hull/internal-invariant
+PASS mathematical-negative zero-at-interior-cancellation baseline=success expected=hard/negative-zero/internal-invariant actual=hard/negative-zero/internal-invariant
+PASS admissible interior-oracle-zero-is-approximate baseline=success expected=success actual=success
+PASS mathematical-negative unused-boolean baseline=invalid-input expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mathematical-negative unused-nonfinite baseline=invalid-input expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mathematical-negative wrong-failure baseline=success expected=hard/unexpected-failure/internal-invariant actual=hard/unexpected-failure/internal-invariant
+PASS mathematical-negative wrong-category baseline=invalid-input expected=hard/failure-category/invalid-input actual=hard/failure-category/invalid-input
+PASS mathematical-negative sample-reversal baseline=success expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS mathematical-negative stale-pose-outside-budget baseline=success expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS admissible last-coordinate-1 baseline=success expected=success actual=success
+PASS mathematical-negative outside-coordinate-1 baseline=success expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS admissible last-coordinate--1 baseline=success expected=success actual=success
+PASS mathematical-negative outside-coordinate--1 baseline=success expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS admissible inclusive-unit-1 baseline=success expected=success actual=success
+PASS mathematical-negative outside-unit-1 baseline=success expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS admissible inclusive-unit--1 baseline=success expected=success actual=success
+PASS mathematical-negative outside-unit--1 baseline=success expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS admissible rounded-contact exact_gap=0 disjoint_pairs=28
+PASS admissible one-ulp-separation exact_gap=1/2251799813685248 disjoint_pairs=28
+PASS admissible interior-separated exact_gap=1/2 disjoint_pairs=28
+PASS protocol tick token=1.0e0 actual=success
+PASS protocol tick token=1.0000000000000000001 actual=invalid-input
+PASS protocol tick token=0.9999999999999999999 actual=invalid-input
+PASS protocol tick token=9007199254740990.99999 actual=invalid-input
+PASS protocol tick token=true actual=invalid-input
+PASS protocol tick token="1" actual=invalid-input
+PASS protocol tick token={"$binary64":"-Infinity"} actual=invalid-input
+PASS protocol tick token=-0e7 actual=success
+PASS protocol RN near upper real limit 1.00000000000000011102230246251565404236316680908203124 success
+PASS protocol RN near upper real limit 1.00000000000000011102230246251565404236316680908203125 success
+PASS protocol RN near upper real limit 1.000000000000000111022302462515654042363166809082031251 invalid-input
+PASS framing-rejection duplicate-key
+PASS framing-rejection duplicate-id
+PASS framing-rejection response-order
+PASS framing-rejection response-order
+PASS framing-rejection response-order
+PASS framing-rejection json
+PASS framing-rejection json
+PASS framing-rejection success-fields
+PASS framing-rejection failure-fields
+PASS framing-rejection non-json-number
+PASS framing-rejection number-tag
+PASS framing-rejection duplicate-key
+PASS framing-rejection number-length
+PASS framing-rejection nesting-limit
+PASS framing-rejection identity
+PASS framing-rejection byte-limit
+PASS transport-rejection exit-17
+PASS transport-rejection byte-limit
+PASS transport-rejection byte-limit
+PASS transport-rejection timeout
+PASS default ten-second deadline elapsed=10.001s
+PASS exact stream limits stdout=4194304 stderr=65536
+PASS CLI exit=2 stderr='FAIL transport/exit-17' stdout=['verifier-qualification external candidate loadometry-math/1 LM-MATH-0.1-proposal.2']
+PASS CLI exit=2 stderr='FAIL protocol/json' stdout=['verifier-qualification external candidate loadometry-math/1 LM-MATH-0.1-proposal.2']
+DEFECT surviving-non-equivalent pose-history before=0x1.383c499904923p-1 after=0x1.383c499904a03p-1 CLI exit=0 candidate cases=261 evaluations=522 success=392 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS admissible stable-alternative before=0x1.383c499904994p-1 after=0x1.383c499904994p-1 CLI exit=0 candidate cases=261 evaluations=522 success=392 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+DEFECT surviving-non-equivalent sample-history before=0x1.2492492492462p-3 after=0x1.24924924924c2p-3 CLI exit=0 candidate cases=261 evaluations=522 success=392 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+DEFECT conforming-wire-rejected tick-zero token=0e9999999999999999999 expected=success observed=protocol/json exception=InvalidOperation
+DEFECT conforming-wire-rejected output-zero token=0e9999999999999999999 expected=success observed=protocol/json exception=InvalidOperation
+DEFECT wide-output-zero CLI exit=2 expected=0 stderr='FAIL protocol/json'
+TOTAL {'mathematical-negative': 27, 'admissible': 9, 'protocol-success': 11, 'framing-rejection': 16, 'transport-rejection': 4, 'cli-nonmath': 2, 'surviving-non-equivalent': 2, 'conforming-wire-rejected': 2}

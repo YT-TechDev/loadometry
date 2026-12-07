@@ -1,0 +1,48 @@
+PASS R1-H01 CLI exit=1 stderr='FAIL history/coordinate op=phasePose component=0 low=P2.phase.quarter:0x1.383c499904923p-1 high=repeat.P2.phase.quarter:0x1.383c499904a03p-1' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-H02 CLI exit=1 stderr='FAIL history/unit op=play component=1 low=P2.history.dense[6]:0x1.2492492492462p-3 high=repeat.P2.history.seek[1]:0x1.24924924924c2p-3' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-H03 witness both extremes pass against first, extreme pair exceeds budget
+PASS R1-H03 CLI exit=1 stderr='FAIL history/unit op=play component=1 low=P2.history.seek[1]:0x1.2492492492462p-3 high=P2.history.seek[5]:0x1.24924924924c2p-3' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-H04 CLI exit=1 stderr='FAIL history/unit op=play component=1 low=P2.history.dense[6]:0x1.2492492492462p-3 high=R1.play.shared-tick:0x1.24924924924c2p-3' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-HP01 reference CLI exit=0 stderr='' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-HP02 stable one-ULP radius and reversed enumeration CLI exit=0 stderr='' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-HP03 repeated poses and shared ticks within budget CLI exit=0 stderr='' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-WP01 supplied wide output zero CLI exit=0 stderr='' candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS R1-W input wide positive zero exponent actual=success
+PASS R1-W input wide negative zero exponent actual=success
+PASS R1-W input signed zero positive exponent actual=success
+PASS R1-W input signed zero negative exponent actual=success
+PASS R1-W input integral exponent actual=success
+PASS R1-W input near-integer fractional above actual=invalid-input
+PASS R1-W input near-integer fractional below maximum actual=invalid-input
+PASS R1-W input ordinary nonzero underflow tick actual=invalid-input
+PASS R1-W input extreme nonzero underflow tick actual=invalid-input
+PASS R1-W input extreme nonzero overflow tick actual=invalid-input
+PASS R1-W input extreme nonzero underflow real actual=success
+PASS R1-W input extreme nonzero overflow real actual=invalid-input
+PASS R1-W input below binary64 midpoint actual=success
+PASS R1-W input binary64 midpoint tie actual=success
+PASS R1-W input above binary64 midpoint actual=invalid-input
+PASS R1-W input tagged nonfinite input actual=invalid-input
+PASS R1-W input 2048-character zero token actual=success
+PASS R1-W input 2048-character padded exponent actual=success
+PASS R1-W output wide positive zero exponent actual=success
+PASS R1-W output wide negative zero exponent actual=success
+PASS R1-W output signed zero positive exponent actual=hard/negative-zero
+PASS R1-W output signed zero negative exponent actual=hard/negative-zero
+PASS R1-W output negative nonzero underflow actual=hard/negative-zero
+PASS R1-W output nonzero overflow actual=hard/nonfinite
+PASS R1-W output tagged nonfinite output actual=hard/nonfinite
+PASS R1-W output 2048-character zero token actual=success
+PASS R1-W framing t 2049-character number actual=number-length
+PASS R1-W framing q 2049-character number actual=number-length
+PASS R1-W framing t leading zero actual=json
+PASS R1-W framing q leading zero actual=json
+PASS R1-W framing t missing fraction digits actual=json
+PASS R1-W framing q missing fraction digits actual=json
+PASS R1-W framing t missing exponent digits actual=json
+PASS R1-W framing q missing exponent digits actual=json
+PASS R1-W framing t sign before coefficient actual=json
+PASS R1-W framing q sign before coefficient actual=json
+PASS R1-W framing t multiple exponent signs actual=json
+PASS R1-W framing q multiple exponent signs actual=json
+R1 totals history-negative=4 history-positive=3 history-proof=1 wire-cli-positive=1 wire-framing=12 wire-input=18 wire-output=8

@@ -1,0 +1,68 @@
+$ python3 --version
+Python 3.12.14
+$ git --version
+git version 2.56.1
+Linux x86_64 ('glibc', '2.41')
+$ SHA-256, CRC, path and member validation for Loadometry-Phase-3A-Q.zip
+f4628130238542b16ec265453beaf5c23b5cb1506f76ed9061546ea7057a082c  Loadometry-Phase-3A-Q.zip
+PASS 18 safe regular ZIP members and CRC validation
+findings-register.md: OK
+independent-verifier-audit.md: OK
+logs/adversarial.log: OK
+logs/corpus.log: OK
+logs/external-reference.log: OK
+logs/independent-corpus.log: OK
+logs/independent-math.log: OK
+logs/preflight.log: OK
+logs/remote.log: OK
+logs/selfcheck.log: OK
+recovery.md: OK
+scripts/adversarial.py: OK
+scripts/check_corpus.py: OK
+scripts/independent_math.py: OK
+scripts/offline.py: OK
+scripts/remote_preflight.py: OK
+summary.md: OK
+$ In the previous checkout, verify the Phase 3A SHA-256 manifest and replay the original adversarial script
+38f995ac53d19d226691f9e03aa01bafe81541b9
+e1f966d898812e0de22662cf9284db1f5e47fbee
+PASS previous manifest entries 35
+PASS observed previous replay bytes match the supplied audit log
+$ python3 -B "$audit_dir/scripts/offline.py" python3 -B tools/conformance/math/corpus.py
+PASS byte reproduction corpus.json
+PASS byte reproduction legacy-mapping.json
+$ python3 -B "$audit_dir/scripts/offline.py" python3 -B tools/conformance/math/run.py selfcheck
+PASS two self-check transcripts are byte-identical
+mapping applicable=84 revised=19 inapplicable=0
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
+mutations detected=45/45 incorrect_or_surviving=0
+implementation-conformance G5c=NOT RUN
+$ python3 -B "$audit_dir/scripts/offline.py" python3 -B tools/conformance/math/run.py candidate -- python3 -B tools/conformance/math/reference_candidate.py
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
+$ python3 -B "$audit_dir/scripts/offline.py" python3 -B tools/conformance/math/r1_regression.py --audit-dir "$audit_dir"
+PASS two R1 control transcripts are byte-identical
+R1 totals history-negative=4 history-positive=3 history-proof=1 wire-cli-positive=1 wire-framing=12 wire-input=18 wire-output=8
+$ git diff --check and git diff --cached --check on both pinned bases
+PASS whitespace validation
+$ git diff --cached --exit-code <previous> on unaffected sources and historical artifacts
+PASS unaffected toolkit sources, corpus, oracle, adopted semantics and historical records match previous bytes
+$ git diff --cached --name-status 38f995ac53d19d226691f9e03aa01bafe81541b9
+A	docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+A	docs/architecture/evidence/phase-3a-r1/baseline-replay.log
+A	docs/architecture/evidence/phase-3a-r1/r1-controls.log
+A	docs/architecture/evidence/phase-3a-r1/report.md
+A	docs/architecture/evidence/phase-3a-r1/validation.log
+A	docs/architecture/evidence/phase-3a-r1/verification.log
+M	tools/conformance/math/README.md
+M	tools/conformance/math/protocol.py
+A	tools/conformance/math/r1_regression.py
+M	tools/conformance/math/run.py
+M	tools/conformance/math/selfcheck.py
+M	tools/conformance/math/verifier.py
+PASS 12 R1 paths within the authorized toolkit and evidence scope
+$ Compile and parse all toolkit sources and verify updated Markdown targets
+PASS compile and Python 3.10 syntax for 9 sources and 14 local Markdown links
+$ sha256sum -c docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+Manifest entries 21
