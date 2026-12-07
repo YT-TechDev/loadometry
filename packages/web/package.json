@@ -1,0 +1,21 @@
+{
+  "name": "loadometry-web-foundation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:browser": "node test/browser/run.mjs host"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.9",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3"
+  }
+}

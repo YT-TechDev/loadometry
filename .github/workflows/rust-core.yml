@@ -29,10 +29,13 @@ jobs:
         run: |
           cargo test --locked
           cargo test --release --locked
+          cargo test --locked --features conformance
+          cargo test --release --locked --features conformance
       - name: Verify the frozen harness
         run: |
           printf '%s  %s\n' f4eb7f0b1207ea4a00eaa83eaff3d7db3b05d4fec23a23660031e33499f78909 docs/architecture/evidence/phase-3a-r1/SHA256SUMS | sha256sum -c -
           sha256sum -c docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+          sha256sum -c docs/architecture/evidence/phase-3b/SHA256SUMS
           python3 -B tools/conformance/math/corpus.py
           python3 -B tools/conformance/math/run.py selfcheck
       - name: Build debug and release candidates
@@ -45,4 +48,47 @@ jobs:
             worker="target/$profile/examples/math_candidate"
             python3 -B tests/conformance/wire.py "$worker"
             python3 -B tools/conformance/math/run.py candidate -- python3 -B tests/conformance/candidate.py "$worker"
+          done
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.22.3
+      - name: Locked Web installation and deterministic tests
+        working-directory: packages/web
+        run: |
+          node --version
+          npm --version
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+      - name: Build private Wasm experiments
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path packages/web/experiments/wasm/Cargo.toml -- --check
+          cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm
+          cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm-conformance --features conformance
+      - name: Install Playwright's locked Chromium revision
+        working-directory: packages/web
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Browser Host fixture and frozen mathematical comparison
+        run: |
+          sha256sum -c docs/architecture/evidence/phase-4a/SHA256SUMS
+          sha256sum -c docs/architecture/evidence/phase-4a-r1/SHA256SUMS
+          npm --prefix packages/web run test:browser
+          node packages/web/test/browser/evaluator-input.mjs
+          for backend in wasm typescript; do
+            export LOADOMETRY_BROWSER_LOG="$RUNNER_TEMP/loadometry-$backend.json"
+            python3 -B tools/conformance/math/run.py candidate -- python3 -B packages/web/test/browser/conformance.py "$backend"
+            cat "$LOADOMETRY_BROWSER_LOG"
+            LOADOMETRY_BROWSER_LOG= python3 -B packages/web/test/browser/decimal_ticks.py "$backend"
           done

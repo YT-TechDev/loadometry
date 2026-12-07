@@ -1,0 +1,350 @@
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+  "bytes": 11803,
+  "exports": [
+    "memory",
+    "output_ptr",
+    "phase",
+    "timed",
+    "__data_end",
+    "__heap_base"
+  ],
+  "paths": {
+    "wasm": {
+      "retained": {
+        "status": "success",
+        "pose": [
+          {
+            "sign": "---",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              -0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "--+",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              -0.75,
+              0.75
+            ]
+          },
+          {
+            "sign": "-+-",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "-++",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              0.75,
+              0.75
+            ]
+          },
+          {
+            "sign": "+--",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              -0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "+-+",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              -0.75,
+              0.75
+            ]
+          },
+          {
+            "sign": "++-",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "+++",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              0.75,
+              0.75
+            ]
+          }
+        ]
+      },
+      "unchanged": true,
+      "changedRho": 1.25,
+      "dense": [
+        [
+          0,
+          0.5
+        ],
+        [
+          500,
+          0.875
+        ],
+        [
+          500,
+          0.875
+        ],
+        [
+          1000,
+          1.25
+        ],
+        [
+          2000,
+          0.5
+        ],
+        [
+          42500,
+          0.875
+        ]
+      ],
+      "sparse": [
+        [
+          0,
+          0.5
+        ],
+        [
+          1000,
+          1.25
+        ],
+        [
+          2000,
+          0.5
+        ],
+        [
+          42500,
+          0.875
+        ]
+      ],
+      "invalid": {
+        "negativeTick": "invalid-input",
+        "firstOutOfRangeTick": "invalid-input",
+        "fractionalTick": "throws RangeError",
+        "fractionalDuration": "throws RangeError",
+        "nonFiniteTick": "throws RangeError",
+        "wideInvalidTick": {
+          "status": "success",
+          "rho": 0.5
+        },
+        "wideInvalidDuration": {
+          "status": "success",
+          "rho": 0.5
+        },
+        "unknownCurve": {
+          "status": "success",
+          "rho": 0.6875
+        }
+      }
+    },
+    "typescript": {
+      "retained": {
+        "status": "success",
+        "pose": [
+          {
+            "sign": "---",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              -0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "--+",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              -0.75,
+              0.75
+            ]
+          },
+          {
+            "sign": "-+-",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "-++",
+            "halfEdge": 0.5,
+            "center": [
+              -0.75,
+              0.75,
+              0.75
+            ]
+          },
+          {
+            "sign": "+--",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              -0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "+-+",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              -0.75,
+              0.75
+            ]
+          },
+          {
+            "sign": "++-",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              0.75,
+              -0.75
+            ]
+          },
+          {
+            "sign": "+++",
+            "halfEdge": 0.5,
+            "center": [
+              0.75,
+              0.75,
+              0.75
+            ]
+          }
+        ]
+      },
+      "unchanged": true,
+      "changedRho": 1.25,
+      "dense": [
+        [
+          0,
+          0.5
+        ],
+        [
+          500,
+          0.875
+        ],
+        [
+          500,
+          0.875
+        ],
+        [
+          1000,
+          1.25
+        ],
+        [
+          2000,
+          0.5
+        ],
+        [
+          42500,
+          0.875
+        ]
+      ],
+      "sparse": [
+        [
+          0,
+          0.5
+        ],
+        [
+          1000,
+          1.25
+        ],
+        [
+          2000,
+          0.5
+        ],
+        [
+          42500,
+          0.875
+        ]
+      ],
+      "invalid": {
+        "negativeTick": "invalid-input",
+        "firstOutOfRangeTick": "invalid-input",
+        "fractionalTick": "throws RangeError",
+        "fractionalDuration": "throws RangeError",
+        "nonFiniteTick": "throws RangeError",
+        "wideInvalidTick": "invalid-input",
+        "wideInvalidDuration": "invalid-input",
+        "unknownCurve": "invalid-input"
+      }
+    }
+  },
+  "findings": [
+    {
+      "backend": "wasm",
+      "check": "fractionalTick",
+      "observed": "throws RangeError"
+    },
+    {
+      "backend": "wasm",
+      "check": "fractionalDuration",
+      "observed": "throws RangeError"
+    },
+    {
+      "backend": "wasm",
+      "check": "nonFiniteTick",
+      "observed": "throws RangeError"
+    },
+    {
+      "backend": "wasm",
+      "check": "wideInvalidTick",
+      "observed": {
+        "status": "success",
+        "rho": 0.5
+      }
+    },
+    {
+      "backend": "wasm",
+      "check": "wideInvalidDuration",
+      "observed": {
+        "status": "success",
+        "rho": 0.5
+      }
+    },
+    {
+      "backend": "wasm",
+      "check": "unknownCurve",
+      "observed": {
+        "status": "success",
+        "rho": 0.6875
+      }
+    },
+    {
+      "backend": "typescript",
+      "check": "fractionalTick",
+      "observed": "throws RangeError"
+    },
+    {
+      "backend": "typescript",
+      "check": "fractionalDuration",
+      "observed": "throws RangeError"
+    },
+    {
+      "backend": "typescript",
+      "check": "nonFiniteTick",
+      "observed": "throws RangeError"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+Chromium Host fixture transcript
+
+
+> loadometry-web-foundation@0.0.0 test:browser
+> node test/browser/run.mjs host
+
+{"userAgent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36","sha256":"867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683","bytes":11803,"dpr":1}
+PASS host attachment, physical fractional content box, focus, caller DOM and decorative attributes
+PASS native ResizeObserver, display:none, matchMedia reduction and elapsed restoration
+PASS browser visibility listener with controlled document state/event; native background transition unavailable
+PASS same-turn withdrawal, independent app result, sibling ownership and terminal root loss
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+wasm evaluator, observed browser transport and frozen verifier excerpts
+{"backend": "wasm", "typedBoundary": {"play": 26, "ease": 2, "point": 2, "lerp": 2, "samples": 2, "timedPose": 2}, "stats": {"play": 57, "samples": 6, "ease": 58, "lerp": 56, "vlerp": 24, "point": 68, "phasePose": 182, "timedPose": 22, "faultPose": 14}, "wasm": [{"role": "ordinary phasePose/timedPose", "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683", "bytes": 11803, "exports": ["memory", "output_ptr", "phase", "timed", "__data_end", "__heap_base"]}, {"role": "test operations", "sha256": "fb94eaaae47e37573b871aa971922a2c8da2470224c49326b883cf97ddd1ad47", "bytes": 47405}], "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"}
+verifier-qualification external candidate loadometry-math/1 LM-MATH-0.1-proposal.2
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
+PASS wasm: widest exact tick, near-integer decimal rejection, extended signed zero
+
+typescript evaluator, observed browser transport and frozen verifier excerpts
+{"backend": "typescript", "typedBoundary": {"play": 26, "ease": 2, "point": 2, "lerp": 2, "samples": 2, "timedPose": 2}, "stats": {"play": 57, "samples": 6, "ease": 58, "lerp": 56, "vlerp": 24, "point": 68, "phasePose": 182, "timedPose": 22, "faultPose": 14}, "wasm": [], "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"}
+verifier-qualification external candidate loadometry-math/1 LM-MATH-0.1-proposal.2
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
+PASS typescript: widest exact tick, near-integer decimal rejection, extended signed zero
+
+Owner-device fixture smoke, run on Cloud Chromium
+PASS Owner fixture at /?backend=wasm; JSON returned for 1/8/32 and no attached markers remained
+PASS Owner fixture at /?backend=typescript; JSON returned for 1/8/32 and no attached markers remained
