@@ -1,0 +1,48 @@
+name: Rust Core
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Toolchain, formatting and Clippy
+        run: |
+          rustc -vV
+          cargo -vV
+          cargo fmt --all -- --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --all-targets --locked --features conformance -- -D warnings
+      - name: Rust tests
+        run: |
+          cargo test --locked
+          cargo test --release --locked
+      - name: Verify the frozen harness
+        run: |
+          printf '%s  %s\n' f4eb7f0b1207ea4a00eaa83eaff3d7db3b05d4fec23a23660031e33499f78909 docs/architecture/evidence/phase-3a-r1/SHA256SUMS | sha256sum -c -
+          sha256sum -c docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+          python3 -B tools/conformance/math/corpus.py
+          python3 -B tools/conformance/math/run.py selfcheck
+      - name: Build debug and release candidates
+        run: |
+          cargo build --locked --features conformance --example math_candidate
+          cargo build --release --locked --features conformance --example math_candidate
+      - name: Check the protocol and Rust candidate
+        run: |
+          for profile in debug release; do
+            worker="target/$profile/examples/math_candidate"
+            python3 -B tests/conformance/wire.py "$worker"
+            python3 -B tools/conformance/math/run.py candidate -- python3 -B tests/conformance/candidate.py "$worker"
+          done

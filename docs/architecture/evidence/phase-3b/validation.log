@@ -1,0 +1,127 @@
++ rustc -vV
+rustc 1.88.0 (6b00bc388 2025-06-23)
+binary: rustc
+commit-hash: 6b00bc3880198600130e1cf62b8f8a93494488cc
+commit-date: 2025-06-23
+host: x86_64-unknown-linux-gnu
+release: 1.88.0
+LLVM version: 20.1.5
++ cargo -vV
+cargo 1.88.0 (873a06493 2025-05-10)
+release: 1.88.0
+commit-hash: 873a0649350c486caf67be772828a4f36bb4734c
+commit-date: 2025-05-10
+host: x86_64-unknown-linux-gnu
+libgit2: 1.9.0 (sys:0.20.0 vendored)
+libcurl: 8.12.1-DEV (sys:0.4.80+curl-8.12.1 vendored ssl:OpenSSL/3.4.1)
+ssl: OpenSSL 3.4.1 11 Feb 2025
+os: Debian 13.0.0 [64-bit]
++ rustfmt --version
+rustfmt 1.8.0-stable (6b00bc3880 2025-06-23)
++ cargo clippy --version
+clippy 0.1.88 (6b00bc3880 2025-06-23)
++ python3 --version
+Python 3.12.14
++ getconf GNU_LIBC_VERSION
+glibc 2.41
++ git --version
+git version 2.56.1
++ gh --version
+gh version 2.46.0 (2025-01-13 Debian 2.46.0-3)
+https://github.com/cli/cli/releases/tag/v2.46.0
++ cargo fmt --all -- --check
++ cargo clippy --all-targets --locked -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
++ cargo clippy --all-targets --features conformance --locked -- -D warnings
+    Checking loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
++ cargo test --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 4 tests
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 15 tests
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo test --release --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `release` profile [optimized] target(s) in 0.85s
+     Running unittests src/lib.rs (target/release/deps/loadometry_core-e30c44d3f2d069f3)
+
+running 4 tests
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/release/deps/motion-d7c2ffdfc0b940ad)
+
+running 15 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo doc --no-deps --locked
+ Documenting loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+   Generated /workspace/work/loadometry/target/doc/loadometry_core/index.html
++ cargo tree --locked -e normal
+loadometry-core v0.1.0 (/workspace/work/loadometry)
++ cargo tree --locked --features conformance -e normal
+loadometry-core v0.1.0 (/workspace/work/loadometry)
++ git diff --check

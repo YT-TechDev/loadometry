@@ -1,0 +1,32 @@
++ cargo build --locked --target x86_64-unknown-linux-gnu --target-dir /workspace/work/rebuild-confirm --features conformance --example math_candidate
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.94s
++ cargo build --release --locked --target x86_64-unknown-linux-gnu --target-dir /workspace/work/rebuild-confirm --features conformance --example math_candidate
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `release` profile [optimized] target(s) in 0.75s
++ for profile in debug release
++ original=target/x86_64-unknown-linux-gnu/debug/examples/math_candidate
++ rebuilt=/workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/debug/examples/math_candidate
++ sha256sum target/x86_64-unknown-linux-gnu/debug/examples/math_candidate /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/debug/examples/math_candidate
+ccea3dfa3ff86a345c7d981dd1d0af91cf6ddd02183f203df41414e0ded6b43c  target/x86_64-unknown-linux-gnu/debug/examples/math_candidate
+ccea3dfa3ff86a345c7d981dd1d0af91cf6ddd02183f203df41414e0ded6b43c  /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/debug/examples/math_candidate
++ cmp target/x86_64-unknown-linux-gnu/debug/examples/math_candidate /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/debug/examples/math_candidate
++ python3 -B tools/conformance/math/run.py candidate -- python3 -B tests/conformance/candidate.py /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/debug/examples/math_candidate
++ sed -n '/^candidate /,$p' /workspace/work/evidence/rebuild-debug.tmp
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
++ sed -n '/^verifier-qualification external candidate/,$p' /workspace/work/evidence/candidate-debug.log
++ cmp - /workspace/work/evidence/rebuild-debug.tmp
++ for profile in debug release
++ original=target/x86_64-unknown-linux-gnu/release/examples/math_candidate
++ rebuilt=/workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/release/examples/math_candidate
++ sha256sum target/x86_64-unknown-linux-gnu/release/examples/math_candidate /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/release/examples/math_candidate
+49255d28fb7e8a665270b1b580345fd84f641e364d7dce3bc445b85299d5b13f  target/x86_64-unknown-linux-gnu/release/examples/math_candidate
+49255d28fb7e8a665270b1b580345fd84f641e364d7dce3bc445b85299d5b13f  /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/release/examples/math_candidate
++ cmp target/x86_64-unknown-linux-gnu/release/examples/math_candidate /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/release/examples/math_candidate
++ python3 -B tools/conformance/math/run.py candidate -- python3 -B tests/conformance/candidate.py /workspace/work/rebuild-confirm/x86_64-unknown-linux-gnu/release/examples/math_candidate
++ sed -n '/^candidate /,$p' /workspace/work/evidence/rebuild-release.tmp
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
++ sed -n '/^verifier-qualification external candidate/,$p' /workspace/work/evidence/candidate-release.log
++ cmp - /workspace/work/evidence/rebuild-release.tmp

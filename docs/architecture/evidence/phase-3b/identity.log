@@ -1,0 +1,34 @@
++ gh api repositories/1485638285 --jq '{id,full_name,default_branch}'
+{"default_branch":"main","full_name":"YT-TechDev/loadometry","id":1485638285}
++ git ls-remote origin refs/heads/main refs/pull/2/head
+408f6eb20acb3ad70009cd92675dc39bf705fe04	refs/heads/main
+885c728ff346175a5b61fce04c0ca0551272f84f	refs/pull/2/head
++ gh api repos/YT-TechDev/loadometry/pulls/2 --jq '{number,merged,merge_commit_sha,head:.head.sha,base:.base.ref}'
+{"base":"main","head":"885c728ff346175a5b61fce04c0ca0551272f84f","merge_commit_sha":"408f6eb20acb3ad70009cd92675dc39bf705fe04","merged":true,"number":2}
++ gh api repos/YT-TechDev/loadometry/commits/408f6eb20acb3ad70009cd92675dc39bf705fe04 --jq '{sha,tree:.commit.tree.sha,verification:(.commit.verification|{verified,reason})}'
+{"sha":"408f6eb20acb3ad70009cd92675dc39bf705fe04","tree":"b1ff27abeed588aae4adf75817e022fffda5dd22","verification":{"reason":"valid","verified":true}}
++ git show -s --format=%B 408f6eb20acb3ad70009cd92675dc39bf705fe04
+test: establish qualified mathematical conformance foundation (#2)
+
+Integrate the Phase 3A verifier and R1 remediation following the Owner-authorized Phase 3A-R2 independent qualification.
+
+Qualified candidate: 885c728ff346175a5b61fce04c0ca0551272f84f
+Qualified tree: b1ff27abeed588aae4adf75817e022fffda5dd22
+Independent audit archive SHA-256 (Owner-supplied report): 3326c6acfc1e2486a800e721f2a1750889f2798255f0cc8bd5c9a1339fdd43e6
+
+G5b: PASS; AC-1 through AC-8: PASS. LM-3AQ-F01, LM-3AQ-F02 and LM-2B-F02: RESOLVED per independent report. G5a remains historical PASS; G5c and Q01-Q22 remain NOT RUN. No CI checks recorded. Phase 3B requires separate Owner authorization. Production and release remain NOT QUALIFIED.
++ git rev-parse '885c728ff346175a5b61fce04c0ca0551272f84f^{tree}'
+b1ff27abeed588aae4adf75817e022fffda5dd22
++ sha256sum docs/architecture/mathematical-motion-semantics.md docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+c9a9d6d505a2413c1b604e34c34524d85cf1435bec4e08b78f8803f9dc33e89f  docs/architecture/mathematical-motion-semantics.md
+f4eb7f0b1207ea4a00eaa83eaff3d7db3b05d4fec23a23660031e33499f78909  docs/architecture/evidence/phase-3a-r1/SHA256SUMS
++ gh api repos/actions/checkout/git/ref/tags/v4 --jq '.object | {sha,type}'
+{"sha":"11d5960a326750d5838078e36cf38b85af677262","type":"commit"}
++ gh api repos/actions/checkout/commits/11d5960a326750d5838078e36cf38b85af677262 --jq '{sha,verification:.commit.verification.verified}'
+{"sha":"11d5960a326750d5838078e36cf38b85af677262","verification":true}
++ gh api repos/YT-TechDev/loadometry/rules/branches/feat%2Frust-computational-core --jq '[.[].type]'
+[]
++ rg -n unsafe src examples
+examples/math_candidate.rs:2:#![forbid(unsafe_code)]
+src/lib.rs:6:#![forbid(unsafe_code)]
++ git diff --exit-code 408f6eb20acb3ad70009cd92675dc39bf705fe04 -- docs/architecture ':!docs/architecture/evidence/phase-3b' tools
