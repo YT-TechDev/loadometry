@@ -1,0 +1,13 @@
+[package]
+name = "loadometry-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[features]
+conformance = []
+
+[[example]]
+name = "math_candidate"
+required-features = ["conformance"]

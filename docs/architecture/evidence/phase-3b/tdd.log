@@ -1,0 +1,722 @@
+
+=== A-red ===
++ cargo test --locked numeric::tests
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 3 tests
+test numeric::tests::input_domains_are_closed_and_finite ... FAILED
+test numeric::tests::invalid_outputs_are_invariant_failures ... FAILED
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... FAILED
+
+failures:
+
+---- numeric::tests::input_domains_are_closed_and_finite stdout ----
+
+thread 'numeric::tests::input_domains_are_closed_and_finite' panicked at src/numeric.rs:29:13:
+assertion `left == right` failed
+  left: Ok(-8.000000000000002)
+ right: Err(InvalidInput)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- numeric::tests::invalid_outputs_are_invariant_failures stdout ----
+
+thread 'numeric::tests::invalid_outputs_are_invariant_failures' panicked at src/numeric.rs:36:13:
+assertion `left == right` failed
+  left: Ok(6.000000000000001)
+ right: Err(InternalInvariant)
+
+---- numeric::tests::zeros_are_canonical_and_subnormals_are_preserved stdout ----
+
+thread 'numeric::tests::zeros_are_canonical_and_subnormals_are_preserved' panicked at src/numeric.rs:42:9:
+assertion `left == right` failed
+  left: 9223372036854775808
+ right: 0
+
+
+failures:
+    numeric::tests::input_domains_are_closed_and_finite
+    numeric::tests::invalid_outputs_are_invariant_failures
+    numeric::tests::zeros_are_canonical_and_subnormals_are_preserved
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+=== A-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+warning: function `input` is never used
+ --> src/numeric.rs:3:15
+  |
+3 | pub(crate) fn input(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+  |               ^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: function `output` is never used
+  --> src/numeric.rs:11:15
+   |
+11 | pub(crate) fn output(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+   |               ^^^^^^
+
+warning: function `positive_zero` is never used
+  --> src/numeric.rs:19:4
+   |
+19 | fn positive_zero(value: f64) -> f64 {
+   |    ^^^^^^^^^^^^^
+
+warning: `loadometry-core` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 3 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== B-red ===
++ cargo test --locked --test motion play_
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+warning: function `input` is never used
+ --> src/numeric.rs:3:15
+  |
+3 | pub(crate) fn input(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+  |               ^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: function `output` is never used
+  --> src/numeric.rs:11:15
+   |
+11 | pub(crate) fn output(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+   |               ^^^^^^
+
+warning: function `positive_zero` is never used
+  --> src/numeric.rs:19:4
+   |
+19 | fn positive_zero(value: f64) -> f64 {
+   |    ^^^^^^^^^^^^^
+
+warning: `loadometry-core` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 3 tests
+test play_is_independent_of_sample_order_and_backward_seeks ... FAILED
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... FAILED
+test play_validates_closed_integer_domains ... FAILED
+
+failures:
+
+---- play_is_independent_of_sample_order_and_backward_seeks stdout ----
+
+thread 'play_is_independent_of_sample_order_and_backward_seeks' panicked at tests/motion.rs:43:5:
+assertion `left == right` failed
+  left: Playback { direction: Outward, q: 0.0, p: 0.0 }
+ right: Playback { direction: Return, q: 0.8571428571428571, p: 0.14285714285714285 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- play_has_exact_turns_and_reduces_large_time_before_dividing stdout ----
+
+thread 'play_has_exact_turns_and_reduces_large_time_before_dividing' panicked at tests/motion.rs:33:9:
+assertion `left == right` failed
+  left: Playback { direction: Outward, q: 0.0, p: 0.0 }
+ right: Playback { direction: Outward, q: 0.75, p: 0.75 }
+
+---- play_validates_closed_integer_domains stdout ----
+
+thread 'play_validates_closed_integer_domains' panicked at tests/motion.rs:9:9:
+assertion `left == right` failed
+  left: Ok(Playback { direction: Outward, q: 0.0, p: 0.0 })
+ right: Err(InvalidInput)
+
+
+failures:
+    play_has_exact_turns_and_reduces_large_time_before_dividing
+    play_is_independent_of_sample_order_and_backward_seeks
+    play_validates_closed_integer_domains
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test motion`
+
+=== B-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+warning: function `input` is never used
+ --> src/numeric.rs:3:15
+  |
+3 | pub(crate) fn input(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+  |               ^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: function `output` is never used
+  --> src/numeric.rs:11:15
+   |
+11 | pub(crate) fn output(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+   |               ^^^^^^
+
+warning: function `positive_zero` is never used
+  --> src/numeric.rs:19:4
+   |
+19 | fn positive_zero(value: f64) -> f64 {
+   |    ^^^^^^^^^^^^^
+
+warning: `loadometry-core` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 3 tests
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 3 tests
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_validates_closed_integer_domains ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== C-red ===
++ cargo test --locked --test motion ease_
+warning: function `input` is never used
+ --> src/numeric.rs:3:15
+  |
+3 | pub(crate) fn input(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+  |               ^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: function `output` is never used
+  --> src/numeric.rs:11:15
+   |
+11 | pub(crate) fn output(value: f64, min: f64, max: f64) -> Result<f64, Failure> {
+   |               ^^^^^^
+
+warning: function `positive_zero` is never used
+  --> src/numeric.rs:19:4
+   |
+19 | fn positive_zero(value: f64) -> f64 {
+   |    ^^^^^^^^^^^^^
+
+warning: `loadometry-core` (lib) generated 3 warnings
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 2 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... FAILED
+test ease_preserves_anchors_and_evaluates_sine ... FAILED
+
+failures:
+
+---- ease_rejects_adjacent_outside_values_and_nonfinite_inputs stdout ----
+
+thread 'ease_rejects_adjacent_outside_values_and_nonfinite_inputs' panicked at tests/motion.rs:79:9:
+assertion `left == right` failed
+  left: Ok(-5e-324)
+ right: Err(InvalidInput)
+
+---- ease_preserves_anchors_and_evaluates_sine stdout ----
+
+thread 'ease_preserves_anchors_and_evaluates_sine' panicked at tests/motion.rs:57:5:
+assertion failed: eased > 0.0 && eased < near_start * near_start * 3.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ease_preserves_anchors_and_evaluates_sine
+    ease_rejects_adjacent_outside_values_and_nonfinite_inputs
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test motion`
+
+=== C-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 3 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 5 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== D-red ===
++ cargo test --locked --test motion lerp_
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 3 tests
+test lerp_rejects_invalid_unused_inputs_and_parameter ... FAILED
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... FAILED
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... FAILED
+
+failures:
+
+---- lerp_rejects_invalid_unused_inputs_and_parameter stdout ----
+
+thread 'lerp_rejects_invalid_unused_inputs_and_parameter' panicked at tests/motion.rs:107:9:
+assertion `left == right` failed
+  left: Ok(0.0)
+ right: Err(InvalidInput)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- lerp_preserves_endpoints_and_handles_cancellation_within_hull stdout ----
+
+thread 'lerp_preserves_endpoints_and_handles_cancellation_within_hull' panicked at tests/motion.rs:90:5:
+assertion `left == right` failed
+  left: Ok(8.0)
+ right: Ok(-5e-324)
+
+---- vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector stdout ----
+
+thread 'vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector' panicked at tests/motion.rs:121:5:
+assertion `left == right` failed
+  left: [5e-324, -8.0, -0.0]
+ right: [5e-324, 4.0, 0.0]
+
+
+failures:
+    lerp_preserves_endpoints_and_handles_cancellation_within_hull
+    lerp_rejects_invalid_unused_inputs_and_parameter
+    vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test motion`
+
+=== D-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 3 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 8 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== E-red ===
++ cargo test --locked --test motion point_
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 2 tests
+test point_validates_entire_triples_and_scale ... FAILED
+test point_scales_then_translates_and_preserves_exact_identities ... FAILED
+
+failures:
+
+---- point_validates_entire_triples_and_scale stdout ----
+
+thread 'point_validates_entire_triples_and_scale' panicked at tests/motion.rs:143:5:
+assertion `left == right` failed
+  left: Ok([0.0, 0.0, 5.000000000000001])
+ right: Err(InvalidInput)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- point_scales_then_translates_and_preserves_exact_identities stdout ----
+
+thread 'point_scales_then_translates_and_preserves_exact_identities' panicked at tests/motion.rs:130:5:
+assertion `left == right` failed
+  left: Ok([0.875, -0.875, 0.875])
+ right: Ok([1.375, -0.375, 0.375])
+
+
+failures:
+    point_scales_then_translates_and_preserves_exact_identities
+    point_validates_entire_triples_and_scale
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test motion`
+
+=== E-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 3 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 10 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== F-red ===
++ cargo test --locked pose_
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.18s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 1 test
+test pose::tests::pose_admission_checks_the_exact_geometry ... FAILED
+
+failures:
+
+---- pose::tests::pose_admission_checks_the_exact_geometry stdout ----
+
+thread 'pose::tests::pose_admission_checks_the_exact_geometry' panicked at src/pose.rs:72:9:
+assertion `left == right` failed
+  left: Ok([Cube { sign: [-1, -1, -1], half_edge: 0.5, center: [0.75, -0.75, -0.75] }, Cube { sign: [-1, -1, 1], half_edge: 0.5, center: [-0.75, -0.75, 0.75] }, Cube { sign: [-1, 1, -1], half_edge: 0.5, center: [-0.75, 0.75, -0.75] }, Cube { sign: [-1, 1, 1], half_edge: 0.5, center: [-0.75, 0.75, 0.75] }, Cube { sign: [1, -1, -1], half_edge: 0.5, center: [0.75, -0.75, -0.75] }, Cube { sign: [1, -1, 1], half_edge: 0.5, center: [0.75, -0.75, 0.75] }, Cube { sign: [1, 1, -1], half_edge: 0.5, center: [0.75, 0.75, -0.75] }, Cube { sign: [1, 1, 1], half_edge: 0.5, center: [0.75, 0.75, 0.75] }])
+ right: Err(InternalInvariant)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pose::tests::pose_admission_checks_the_exact_geometry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+=== F-red-construction ===
++ cargo test --locked --test motion phase_pose_
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 3 tests
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... FAILED
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... FAILED
+test phase_pose_rejects_invalid_arguments_even_at_rest ... FAILED
+
+failures:
+
+---- phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact stdout ----
+
+thread 'phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact' panicked at tests/motion.rs:189:13:
+assertion failed: cube.center().iter().all(|axis| axis.abs() == rho)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- phase_pose_has_all_identities_and_one_exact_center_magnitude stdout ----
+
+thread 'phase_pose_has_all_identities_and_one_exact_center_magnitude' panicked at tests/motion.rs:162:9:
+assertion `left == right` failed
+  left: [-0.5, -0.5, -0.5]
+ right: [-0.875, -0.875, -0.875]
+
+---- phase_pose_rejects_invalid_arguments_even_at_rest stdout ----
+
+thread 'phase_pose_rejects_invalid_arguments_even_at_rest' panicked at tests/motion.rs:210:9:
+assertion `left == right` failed
+  left: Ok([Cube { sign: [-1, -1, -1], half_edge: 0.0009765624999999999, center: [-0.0009765624999999999, -0.0009765624999999999, -0.0009765624999999999] }, Cube { sign: [-1, -1, 1], half_edge: 0.0009765624999999999, center: [-0.0009765624999999999, -0.0009765624999999999, 0.0009765624999999999] }, Cube { sign: [-1, 1, -1], half_edge: 0.0009765624999999999, center: [-0.0009765624999999999, 0.0009765624999999999, -0.0009765624999999999] }, Cube { sign: [-1, 1, 1], half_edge: 0.0009765624999999999, center: [-0.0009765624999999999, 0.0009765624999999999, 0.0009765624999999999] }, Cube { sign: [1, -1, -1], half_edge: 0.0009765624999999999, center: [0.0009765624999999999, -0.0009765624999999999, -0.0009765624999999999] }, Cube { sign: [1, -1, 1], half_edge: 0.0009765624999999999, center: [0.0009765624999999999, -0.0009765624999999999, 0.0009765624999999999] }, Cube { sign: [1, 1, -1], half_edge: 0.0009765624999999999, center: [0.0009765624999999999, 0.0009765624999999999, -0.0009765624999999999] }, Cube { sign: [1, 1, 1], half_edge: 0.0009765624999999999, center: [0.0009765624999999999, 0.0009765624999999999, 0.0009765624999999999] }])
+ right: Err(InvalidInput)
+
+
+failures:
+    phase_pose_has_all_identities_and_one_exact_center_magnitude
+    phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact
+    phase_pose_rejects_invalid_arguments_even_at_rest
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test motion`
+
+=== F-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 4 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 13 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_validates_closed_integer_domains ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+test point_validates_entire_triples_and_scale ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== G-red ===
++ cargo test --locked --test motion timed_pose_
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 2 tests
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... FAILED
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... FAILED
+
+failures:
+
+---- timed_pose_is_atomic_on_error_and_validates_unused_arguments stdout ----
+
+thread 'timed_pose_is_atomic_on_error_and_validates_unused_arguments' panicked at tests/motion.rs:261:9:
+assertion `left == right` failed
+  left: Ok([Cube { sign: [-1, -1, -1], half_edge: 0.5, center: [-0.5, -0.5, -0.5] }, Cube { sign: [-1, -1, 1], half_edge: 0.5, center: [-0.5, -0.5, 0.5] }, Cube { sign: [-1, 1, -1], half_edge: 0.5, center: [-0.5, 0.5, -0.5] }, Cube { sign: [-1, 1, 1], half_edge: 0.5, center: [-0.5, 0.5, 0.5] }, Cube { sign: [1, -1, -1], half_edge: 0.5, center: [0.5, -0.5, -0.5] }, Cube { sign: [1, -1, 1], half_edge: 0.5, center: [0.5, -0.5, 0.5] }, Cube { sign: [1, 1, -1], half_edge: 0.5, center: [0.5, 0.5, -0.5] }, Cube { sign: [1, 1, 1], half_edge: 0.5, center: [0.5, 0.5, 0.5] }])
+ right: Err(InvalidInput)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- timed_pose_matches_folded_direct_phase_through_reorders_and_seeks stdout ----
+
+thread 'timed_pose_matches_folded_direct_phase_through_reorders_and_seeks' panicked at tests/motion.rs:233:9:
+assertion `left == right` failed
+  left: Err(InvalidInput)
+ right: Ok([Cube { sign: [-1, -1, -1], half_edge: 0.5, center: [-0.875, -0.875, -0.875] }, Cube { sign: [-1, -1, 1], half_edge: 0.5, center: [-0.875, -0.875, 0.875] }, Cube { sign: [-1, 1, -1], half_edge: 0.5, center: [-0.875, 0.875, -0.875] }, Cube { sign: [-1, 1, 1], half_edge: 0.5, center: [-0.875, 0.875, 0.875] }, Cube { sign: [1, -1, -1], half_edge: 0.5, center: [0.875, -0.875, -0.875] }, Cube { sign: [1, -1, 1], half_edge: 0.5, center: [0.875, -0.875, 0.875] }, Cube { sign: [1, 1, -1], half_edge: 0.5, center: [0.875, 0.875, -0.875] }, Cube { sign: [1, 1, 1], half_edge: 0.5, center: [0.875, 0.875, 0.875] }])
+
+
+failures:
+    timed_pose_is_atomic_on_error_and_validates_unused_arguments
+    timed_pose_matches_folded_direct_phase_through_reorders_and_seeks
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test motion`
+
+=== G-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 4 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 15 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== H-red ===
++ python3 -B tests/conformance/wire.py target/debug/examples/math_candidate
+test_exact_decimal_time_and_atomic_samples (__main__.WireTests.test_exact_decimal_time_and_atomic_samples) ... ERROR
+test_fault_admission_and_precedence (__main__.WireTests.test_fault_admission_and_precedence) ... FAIL
+test_malformed_tag_is_a_framing_error (__main__.WireTests.test_malformed_tag_is_a_framing_error) ... ok
+test_real_tokens_tags_and_signed_zero (__main__.WireTests.test_real_tokens_tags_and_signed_zero) ... ERROR
+
+======================================================================
+ERROR: test_exact_decimal_time_and_atomic_samples (__main__.WireTests.test_exact_decimal_time_and_atomic_samples)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/loadometry/tests/conformance/wire.py", line 31, in test_exact_decimal_time_and_atomic_samples
+    self.assertEqual(a["value"]["direction"], "outward")
+                     ~^^^^^^^^^
+KeyError: 'value'
+
+======================================================================
+ERROR: test_real_tokens_tags_and_signed_zero (__main__.WireTests.test_real_tokens_tags_and_signed_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/loadometry/tests/conformance/wire.py", line 49, in test_real_tokens_tags_and_signed_zero
+    self.assertEqual(float(a["value"]), 0.5)
+                           ~^^^^^^^^^
+KeyError: 'value'
+
+======================================================================
+FAIL: test_fault_admission_and_precedence (__main__.WireTests.test_fault_admission_and_precedence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/loadometry/tests/conformance/wire.py", line 62, in test_fault_admission_and_precedence
+    self.assertEqual(a["category"], "internal-invariant")
+AssertionError: 'invalid-input' != 'internal-invariant'
+- invalid-input
++ internal-invariant
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.216s
+
+FAILED (failures=1, errors=2)
+
+=== H-green ===
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 4 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 15 tests
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo build --locked --features conformance --example math_candidate
+   Compiling loadometry-core v0.1.0 (/workspace/work/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
++ python3 -B tests/conformance/wire.py target/debug/examples/math_candidate
+test_exact_decimal_time_and_atomic_samples (__main__.WireTests.test_exact_decimal_time_and_atomic_samples) ... ok
+test_fault_admission_and_precedence (__main__.WireTests.test_fault_admission_and_precedence) ... ok
+test_malformed_tag_is_a_framing_error (__main__.WireTests.test_malformed_tag_is_a_framing_error) ... ok
+test_real_tokens_tags_and_signed_zero (__main__.WireTests.test_real_tokens_tags_and_signed_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.236s
+
+OK
