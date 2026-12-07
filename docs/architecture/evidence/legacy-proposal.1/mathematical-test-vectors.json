@@ -1,0 +1,2489 @@
+{
+  "schemaVersion": 1,
+  "specification": "LM-MATH-0.1-proposal.1",
+  "units": {
+    "time": "integer microseconds",
+    "geometry": "model-local dimensionless units",
+    "axes": "right-handed, +X right, +Y up, +Z toward reference observer"
+  },
+  "schema": {
+    "record": "id (unique string), op, requirements (nonempty ID array), inputs (object), comparison (profile), exactly one of expected or reject. Array order is sample order. Object member order is immaterial.",
+    "numbers": "Numbers denote nearest-even binary64 or exact integer ticks. Tagged input objects with sole member number name NaN, +Infinity or -Infinity. A successful expected zero denotes positive zero.",
+    "operations": {
+      "play": "t,D -> {direction,q,p}",
+      "samples": "ticks[],D -> play result per tick",
+      "ease": "p,curve -> eased unit parameter",
+      "lerp": "a,b,u -> scalar",
+      "vlerp": "a[3],b[3],u -> triple",
+      "point": "h,C[3],v[3] -> C+h*v",
+      "phasePose": "p,h,g,curve -> {halfEdge,centers}",
+      "timedPose": "t,D,h,g,curve -> same pose; play supplies p",
+      "faultPose": "Test-only injection after valid phasePose. Replace the x or y component at +++ or halfEdge, or remove the named identity, as specified by fault and replacement. Require failure and no successful pose."
+    },
+    "centers": "Map from an XYZ sign word (for example +-+) to its center triple. Serialize in any order.",
+    "oracle": "Exact fractions of input binary64 values and integer remainders. Sine uses a reflected 96-decimal-digit cosine series for these fixtures. Round the ideal final quantity to binary64 for interchange.",
+    "comparison": "Compare each field with its named profile and always check all exact domain, hull, identity, finiteness and +0 requirements in M-CMP. No error allowance across rejection outcomes."
+  },
+  "rules": {
+    "exact": {
+      "kind": "numeric equality or exact discrete identity"
+    },
+    "unit": {
+      "kind": "abs",
+      "absolute": 1.7763568394002505e-15
+    },
+    "coord": {
+      "kind": "absPlusRelativeMax",
+      "absolute": 1.4210854715202004e-14,
+      "relative": 1.7763568394002505e-15
+    },
+    "play": {
+      "direction": "exact",
+      "q,p": "unit; endpoints exact"
+    },
+    "samples": {
+      "items": "play"
+    },
+    "pose": {
+      "halfEdge": "exact",
+      "sign keys": "exact",
+      "centers": "coord; assembled centers exact"
+    },
+    "rejection": {
+      "kind": "category exact, no output"
+    }
+  },
+  "vectors": [
+    {
+      "id": "play-initial",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 0,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.0,
+        "p": 0.0
+      }
+    },
+    {
+      "id": "play-interior",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 1,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.25,
+        "p": 0.25
+      }
+    },
+    {
+      "id": "play-turn-left",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 3,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.75,
+        "p": 0.75
+      }
+    },
+    {
+      "id": "play-turn",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 4,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "return",
+        "q": 0.0,
+        "p": 1.0
+      }
+    },
+    {
+      "id": "play-turn-right",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 5,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "return",
+        "q": 0.25,
+        "p": 0.75
+      }
+    },
+    {
+      "id": "play-cycle-left",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 7,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "return",
+        "q": 0.75,
+        "p": 0.25
+      }
+    },
+    {
+      "id": "play-cycle",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 8,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.0,
+        "p": 0.0
+      }
+    },
+    {
+      "id": "play-cycle-right",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 9,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.25,
+        "p": 0.25
+      }
+    },
+    {
+      "id": "play-later-turn",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 20,
+        "D": 4
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "return",
+        "q": 0.0,
+        "p": 1.0
+      }
+    },
+    {
+      "id": "play-last-tick",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 9007199254740991,
+        "D": 3
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.3333333333333333,
+        "p": 0.3333333333333333
+      }
+    },
+    {
+      "id": "play-unit-duration",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 9007199254740991,
+        "D": 1
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "return",
+        "q": 0.0,
+        "p": 1.0
+      }
+    },
+    {
+      "id": "play-max-duration",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 9007199254740991,
+        "D": 4294967295
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.00048828101728304313,
+        "p": 0.00048828101728304313
+      }
+    },
+    {
+      "id": "play-wide-turn-left",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 4294967294,
+        "D": 4294967295
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.9999999997671694,
+        "p": 0.9999999997671694
+      }
+    },
+    {
+      "id": "play-wide-turn-right",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 4294967296,
+        "D": 4294967295
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "return",
+        "q": 2.3283064370807974e-10,
+        "p": 0.9999999997671694
+      }
+    },
+    {
+      "id": "play-last-even",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": 9007199254740990,
+        "D": 1
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.0,
+        "p": 0.0
+      }
+    },
+    {
+      "id": "play-negative-zero-time",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-CMP"
+      ],
+      "inputs": {
+        "t": -0.0,
+        "D": 3
+      },
+      "comparison": "play",
+      "expected": {
+        "direction": "outward",
+        "q": 0.0,
+        "p": 0.0
+      }
+    },
+    {
+      "id": "samples-repeat-seek",
+      "op": "samples",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "ticks": [
+          13,
+          13,
+          3,
+          21,
+          0,
+          13
+        ],
+        "D": 7
+      },
+      "comparison": "samples",
+      "expected": [
+        {
+          "direction": "return",
+          "q": 0.8571428571428571,
+          "p": 0.14285714285714285
+        },
+        {
+          "direction": "return",
+          "q": 0.8571428571428571,
+          "p": 0.14285714285714285
+        },
+        {
+          "direction": "outward",
+          "q": 0.42857142857142855,
+          "p": 0.42857142857142855
+        },
+        {
+          "direction": "return",
+          "q": 0.0,
+          "p": 1.0
+        },
+        {
+          "direction": "outward",
+          "q": 0.0,
+          "p": 0.0
+        },
+        {
+          "direction": "return",
+          "q": 0.8571428571428571,
+          "p": 0.14285714285714285
+        }
+      ]
+    },
+    {
+      "id": "samples-dense",
+      "op": "samples",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "ticks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          9,
+          13
+        ],
+        "D": 7
+      },
+      "comparison": "samples",
+      "expected": [
+        {
+          "direction": "outward",
+          "q": 0.0,
+          "p": 0.0
+        },
+        {
+          "direction": "outward",
+          "q": 0.14285714285714285,
+          "p": 0.14285714285714285
+        },
+        {
+          "direction": "outward",
+          "q": 0.2857142857142857,
+          "p": 0.2857142857142857
+        },
+        {
+          "direction": "outward",
+          "q": 0.42857142857142855,
+          "p": 0.42857142857142855
+        },
+        {
+          "direction": "outward",
+          "q": 0.5714285714285714,
+          "p": 0.5714285714285714
+        },
+        {
+          "direction": "return",
+          "q": 0.2857142857142857,
+          "p": 0.7142857142857143
+        },
+        {
+          "direction": "return",
+          "q": 0.8571428571428571,
+          "p": 0.14285714285714285
+        }
+      ]
+    },
+    {
+      "id": "samples-sparse",
+      "op": "samples",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "ticks": [
+          0,
+          9,
+          13
+        ],
+        "D": 7
+      },
+      "comparison": "samples",
+      "expected": [
+        {
+          "direction": "outward",
+          "q": 0.0,
+          "p": 0.0
+        },
+        {
+          "direction": "return",
+          "q": 0.2857142857142857,
+          "p": 0.7142857142857143
+        },
+        {
+          "direction": "return",
+          "q": 0.8571428571428571,
+          "p": 0.14285714285714285
+        }
+      ]
+    },
+    {
+      "id": "play-zero-duration",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 0,
+        "D": 0
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-negative-duration",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 1,
+        "D": -1
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-fraction-duration",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 0,
+        "D": 0.5
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-negative-time",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": -1,
+        "D": 2
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-fraction-time",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 0.25,
+        "D": 2
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-time-over",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 9007199254740992,
+        "D": 1
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-duration-over",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 0,
+        "D": 4294967296
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-nan-time",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": {
+          "number": "NaN"
+        },
+        "D": 4
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-inf-time",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": {
+          "number": "+Infinity"
+        },
+        "D": 2
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-inf-duration",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 2,
+        "D": {
+          "number": "-Infinity"
+        }
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "play-bool-time",
+      "op": "play",
+      "requirements": [
+        "M-TIME",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": true,
+        "D": 4
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "ease-Linear-0",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0
+      },
+      "comparison": "exact",
+      "expected": 0.0
+    },
+    {
+      "id": "ease-Linear-1",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0.125
+      },
+      "comparison": "exact",
+      "expected": 0.125
+    },
+    {
+      "id": "ease-Linear-2",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0.25
+      },
+      "comparison": "exact",
+      "expected": 0.25
+    },
+    {
+      "id": "ease-Linear-3",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0.5
+      },
+      "comparison": "exact",
+      "expected": 0.5
+    },
+    {
+      "id": "ease-Linear-4",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0.75
+      },
+      "comparison": "exact",
+      "expected": 0.75
+    },
+    {
+      "id": "ease-Linear-5",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0.875
+      },
+      "comparison": "exact",
+      "expected": 0.875
+    },
+    {
+      "id": "ease-Linear-6",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 1
+      },
+      "comparison": "exact",
+      "expected": 1.0
+    },
+    {
+      "id": "ease-Linear-7",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 0.9999999999999999
+      },
+      "comparison": "exact",
+      "expected": 0.9999999999999999
+    },
+    {
+      "id": "ease-EaseInOutSine-0",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0
+      },
+      "comparison": "exact",
+      "expected": 0.0
+    },
+    {
+      "id": "ease-EaseInOutSine-1",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0.125
+      },
+      "comparison": "unit",
+      "expected": 0.038060233744356624
+    },
+    {
+      "id": "ease-EaseInOutSine-2",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0.25
+      },
+      "comparison": "unit",
+      "expected": 0.14644660940672624
+    },
+    {
+      "id": "ease-EaseInOutSine-3",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0.5
+      },
+      "comparison": "exact",
+      "expected": 0.5
+    },
+    {
+      "id": "ease-EaseInOutSine-4",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0.75
+      },
+      "comparison": "unit",
+      "expected": 0.8535533905932737
+    },
+    {
+      "id": "ease-EaseInOutSine-5",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0.875
+      },
+      "comparison": "unit",
+      "expected": 0.9619397662556434
+    },
+    {
+      "id": "ease-EaseInOutSine-6",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 1
+      },
+      "comparison": "exact",
+      "expected": 1.0
+    },
+    {
+      "id": "ease-EaseInOutSine-7",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-CMP"
+      ],
+      "inputs": {
+        "curve": "EaseInOutSine",
+        "p": 0.9999999999999999
+      },
+      "comparison": "unit",
+      "expected": 1.0
+    },
+    {
+      "id": "ease-negative",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": -0.01
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "ease-over",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": 1.0000000000000002
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "ease-nan",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "curve": "Linear",
+        "p": {
+          "number": "NaN"
+        }
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "ease-unknown",
+      "op": "ease",
+      "requirements": [
+        "M-EASE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "curve": "spring",
+        "p": 0
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "lerp-left",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": -8,
+        "b": 8,
+        "u": 0
+      },
+      "comparison": "exact",
+      "expected": -8.0
+    },
+    {
+      "id": "lerp-right",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": 8,
+        "b": 5e-324,
+        "u": 1
+      },
+      "comparison": "exact",
+      "expected": 5e-324
+    },
+    {
+      "id": "lerp-mid",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": -8,
+        "b": 8,
+        "u": 0.5
+      },
+      "comparison": "coord",
+      "expected": 0.0
+    },
+    {
+      "id": "lerp-interior",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": -3,
+        "b": 5,
+        "u": 0.25
+      },
+      "comparison": "coord",
+      "expected": -1.0
+    },
+    {
+      "id": "lerp-equal",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": -4,
+        "b": -4,
+        "u": 0.73
+      },
+      "comparison": "exact",
+      "expected": -4.0
+    },
+    {
+      "id": "lerp-descending",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": 6,
+        "b": -8,
+        "u": 0.9
+      },
+      "comparison": "coord",
+      "expected": -6.6000000000000005
+    },
+    {
+      "id": "lerp-crossing",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": -8,
+        "b": 8,
+        "u": 0.5000000000000001
+      },
+      "comparison": "coord",
+      "expected": 1.7763568394002505e-15
+    },
+    {
+      "id": "lerp-near-end",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": 8,
+        "b": 5e-324,
+        "u": 0.9999999999999999
+      },
+      "comparison": "coord",
+      "expected": 8.881784197001252e-16
+    },
+    {
+      "id": "lerp-subnormal-left",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": 5e-324,
+        "b": 8,
+        "u": 0
+      },
+      "comparison": "exact",
+      "expected": 5e-324
+    },
+    {
+      "id": "lerp-underflow",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": 0,
+        "b": 5e-324,
+        "u": 0.25
+      },
+      "comparison": "coord",
+      "expected": 0.0
+    },
+    {
+      "id": "lerp-minus-zero",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": -0.0,
+        "b": 8,
+        "u": 0
+      },
+      "comparison": "exact",
+      "expected": 0.0
+    },
+    {
+      "id": "lerp-adjacent",
+      "op": "lerp",
+      "requirements": [
+        "M-NUM",
+        "M-LERP",
+        "M-CMP"
+      ],
+      "inputs": {
+        "a": 7.999999999999999,
+        "b": 8,
+        "u": 0.61
+      },
+      "comparison": "coord",
+      "expected": 8.0
+    },
+    {
+      "id": "lerp-outside",
+      "op": "lerp",
+      "requirements": [
+        "M-DOM",
+        "M-LERP",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "a": -8,
+        "b": 8,
+        "u": 1.25
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "lerp-infinite-unused",
+      "op": "lerp",
+      "requirements": [
+        "M-DOM",
+        "M-LERP",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "a": 1,
+        "b": {
+          "number": "+Infinity"
+        },
+        "u": 0
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "lerp-overflow-pair",
+      "op": "lerp",
+      "requirements": [
+        "M-DOM",
+        "M-LERP",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "a": -1.7976931348623157e+308,
+        "b": 1.7976931348623157e+308,
+        "u": 0.5
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "lerp-invalid-end",
+      "op": "lerp",
+      "requirements": [
+        "M-DOM",
+        "M-LERP",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "a": -8.01,
+        "b": 0,
+        "u": 1
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "vector-0",
+      "op": "vlerp",
+      "requirements": [
+        "M-LERP",
+        "M-NUM"
+      ],
+      "inputs": {
+        "a": [
+          -8,
+          4,
+          -1
+        ],
+        "b": [
+          8,
+          4,
+          3
+        ],
+        "u": 0
+      },
+      "comparison": "exact",
+      "expected": [
+        -8.0,
+        4.0,
+        -1.0
+      ]
+    },
+    {
+      "id": "vector-0.25",
+      "op": "vlerp",
+      "requirements": [
+        "M-LERP",
+        "M-NUM"
+      ],
+      "inputs": {
+        "a": [
+          -8,
+          4,
+          -1
+        ],
+        "b": [
+          8,
+          4,
+          3
+        ],
+        "u": 0.25
+      },
+      "comparison": "coord",
+      "expected": [
+        -4.0,
+        4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "vector-1",
+      "op": "vlerp",
+      "requirements": [
+        "M-LERP",
+        "M-NUM"
+      ],
+      "inputs": {
+        "a": [
+          -8,
+          4,
+          -1
+        ],
+        "b": [
+          8,
+          4,
+          3
+        ],
+        "u": 1
+      },
+      "comparison": "exact",
+      "expected": [
+        8.0,
+        4.0,
+        3.0
+      ]
+    },
+    {
+      "id": "vector-partial",
+      "op": "vlerp",
+      "requirements": [
+        "M-LERP",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "a": [
+          -8,
+          4,
+          -1
+        ],
+        "b": [
+          3,
+          {
+            "number": "NaN"
+          },
+          1
+        ],
+        "u": 0
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-identity",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 1,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          0.25,
+          -1,
+          1
+        ]
+      },
+      "comparison": "exact",
+      "expected": [
+        0.25,
+        -1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "point-translate",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 1,
+        "C": [
+          -3,
+          2,
+          0.25
+        ],
+        "v": [
+          1,
+          -1,
+          0
+        ]
+      },
+      "comparison": "coord",
+      "expected": [
+        -2.0,
+        1.0,
+        0.25
+      ]
+    },
+    {
+      "id": "point-scale",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 0.25,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          1,
+          -1,
+          0.5
+        ]
+      },
+      "comparison": "coord",
+      "expected": [
+        0.25,
+        -0.25,
+        0.125
+      ]
+    },
+    {
+      "id": "point-scale-then-translate",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 0.5,
+        "C": [
+          2,
+          -1,
+          3
+        ],
+        "v": [
+          -1,
+          1,
+          0.5
+        ]
+      },
+      "comparison": "coord",
+      "expected": [
+        1.5,
+        -0.5,
+        3.25
+      ]
+    },
+    {
+      "id": "point-center",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 0.5,
+        "C": [
+          1.125,
+          -2,
+          5
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "exact",
+      "expected": [
+        1.125,
+        -2.0,
+        5.0
+      ]
+    },
+    {
+      "id": "point-outer-face",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 1,
+        "C": [
+          5,
+          -5,
+          5
+        ],
+        "v": [
+          1,
+          -1,
+          1
+        ]
+      },
+      "comparison": "coord",
+      "expected": [
+        6.0,
+        -6.0,
+        6.0
+      ]
+    },
+    {
+      "id": "point-min-scale",
+      "op": "point",
+      "requirements": [
+        "M-SPACE",
+        "M-POINT",
+        "M-CMP"
+      ],
+      "inputs": {
+        "h": 0.0009765625,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          1,
+          -1,
+          1
+        ]
+      },
+      "comparison": "coord",
+      "expected": [
+        0.0009765625,
+        -0.0009765625,
+        0.0009765625
+      ]
+    },
+    {
+      "id": "point-zero-edge",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": 0,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-negative-scale",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": -1,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-small-edge",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": 0.00048828125,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-oversize",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": 1.01,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-bad-center",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": 0.5,
+        "C": [
+          6,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-outside-cube",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": 1,
+        "C": [
+          0,
+          0,
+          0
+        ],
+        "v": [
+          1,
+          2,
+          1
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "point-bad-shape",
+      "op": "point",
+      "requirements": [
+        "M-DOM",
+        "M-POINT",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "h": 1,
+        "C": [
+          0,
+          1
+        ],
+        "v": [
+          0,
+          0,
+          0
+        ]
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "pose-assembled",
+      "op": "phasePose",
+      "requirements": [
+        "M-PHASE",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -0.5,
+            -0.5,
+            -0.5
+          ],
+          "--+": [
+            -0.5,
+            -0.5,
+            0.5
+          ],
+          "-+-": [
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "-++": [
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "+--": [
+            0.5,
+            -0.5,
+            -0.5
+          ],
+          "+-+": [
+            0.5,
+            -0.5,
+            0.5
+          ],
+          "++-": [
+            0.5,
+            0.5,
+            -0.5
+          ],
+          "+++": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "pose-split",
+      "op": "phasePose",
+      "requirements": [
+        "M-PHASE",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "p": 1,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -1.25,
+            -1.25,
+            -1.25
+          ],
+          "--+": [
+            -1.25,
+            -1.25,
+            1.25
+          ],
+          "-+-": [
+            -1.25,
+            1.25,
+            -1.25
+          ],
+          "-++": [
+            -1.25,
+            1.25,
+            1.25
+          ],
+          "+--": [
+            1.25,
+            -1.25,
+            -1.25
+          ],
+          "+-+": [
+            1.25,
+            -1.25,
+            1.25
+          ],
+          "++-": [
+            1.25,
+            1.25,
+            -1.25
+          ],
+          "+++": [
+            1.25,
+            1.25,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "id": "pose-quarter",
+      "op": "phasePose",
+      "requirements": [
+        "M-PHASE",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "p": 0.25,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -0.6098349570550446,
+            -0.6098349570550446,
+            -0.6098349570550446
+          ],
+          "--+": [
+            -0.6098349570550446,
+            -0.6098349570550446,
+            0.6098349570550446
+          ],
+          "-+-": [
+            -0.6098349570550446,
+            0.6098349570550446,
+            -0.6098349570550446
+          ],
+          "-++": [
+            -0.6098349570550446,
+            0.6098349570550446,
+            0.6098349570550446
+          ],
+          "+--": [
+            0.6098349570550446,
+            -0.6098349570550446,
+            -0.6098349570550446
+          ],
+          "+-+": [
+            0.6098349570550446,
+            -0.6098349570550446,
+            0.6098349570550446
+          ],
+          "++-": [
+            0.6098349570550446,
+            0.6098349570550446,
+            -0.6098349570550446
+          ],
+          "+++": [
+            0.6098349570550446,
+            0.6098349570550446,
+            0.6098349570550446
+          ]
+        }
+      }
+    },
+    {
+      "id": "pose-static",
+      "op": "phasePose",
+      "requirements": [
+        "M-PHASE",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "p": 0.31,
+        "h": 0.0009765625,
+        "g": 0,
+        "curve": "Linear"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.0009765625,
+        "centers": {
+          "---": [
+            -0.0009765625,
+            -0.0009765625,
+            -0.0009765625
+          ],
+          "--+": [
+            -0.0009765625,
+            -0.0009765625,
+            0.0009765625
+          ],
+          "-+-": [
+            -0.0009765625,
+            0.0009765625,
+            -0.0009765625
+          ],
+          "-++": [
+            -0.0009765625,
+            0.0009765625,
+            0.0009765625
+          ],
+          "+--": [
+            0.0009765625,
+            -0.0009765625,
+            -0.0009765625
+          ],
+          "+-+": [
+            0.0009765625,
+            -0.0009765625,
+            0.0009765625
+          ],
+          "++-": [
+            0.0009765625,
+            0.0009765625,
+            -0.0009765625
+          ],
+          "+++": [
+            0.0009765625,
+            0.0009765625,
+            0.0009765625
+          ]
+        }
+      }
+    },
+    {
+      "id": "pose-max-span",
+      "op": "phasePose",
+      "requirements": [
+        "M-PHASE",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "p": 1,
+        "h": 1,
+        "g": 4,
+        "curve": "Linear"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 1.0,
+        "centers": {
+          "---": [
+            -5.0,
+            -5.0,
+            -5.0
+          ],
+          "--+": [
+            -5.0,
+            -5.0,
+            5.0
+          ],
+          "-+-": [
+            -5.0,
+            5.0,
+            -5.0
+          ],
+          "-++": [
+            -5.0,
+            5.0,
+            5.0
+          ],
+          "+--": [
+            5.0,
+            -5.0,
+            -5.0
+          ],
+          "+-+": [
+            5.0,
+            -5.0,
+            5.0
+          ],
+          "++-": [
+            5.0,
+            5.0,
+            -5.0
+          ],
+          "+++": [
+            5.0,
+            5.0,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "timed-outward",
+      "op": "timedPose",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "t": 750000,
+        "D": 1500000,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -0.875,
+            -0.875,
+            -0.875
+          ],
+          "--+": [
+            -0.875,
+            -0.875,
+            0.875
+          ],
+          "-+-": [
+            -0.875,
+            0.875,
+            -0.875
+          ],
+          "-++": [
+            -0.875,
+            0.875,
+            0.875
+          ],
+          "+--": [
+            0.875,
+            -0.875,
+            -0.875
+          ],
+          "+-+": [
+            0.875,
+            -0.875,
+            0.875
+          ],
+          "++-": [
+            0.875,
+            0.875,
+            -0.875
+          ],
+          "+++": [
+            0.875,
+            0.875,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "id": "timed-return",
+      "op": "timedPose",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "t": 2250000,
+        "D": 1500000,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -0.875,
+            -0.875,
+            -0.875
+          ],
+          "--+": [
+            -0.875,
+            -0.875,
+            0.875
+          ],
+          "-+-": [
+            -0.875,
+            0.875,
+            -0.875
+          ],
+          "-++": [
+            -0.875,
+            0.875,
+            0.875
+          ],
+          "+--": [
+            0.875,
+            -0.875,
+            -0.875
+          ],
+          "+-+": [
+            0.875,
+            -0.875,
+            0.875
+          ],
+          "++-": [
+            0.875,
+            0.875,
+            -0.875
+          ],
+          "+++": [
+            0.875,
+            0.875,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "id": "timed-turn",
+      "op": "timedPose",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "t": 1500000,
+        "D": 1500000,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -1.25,
+            -1.25,
+            -1.25
+          ],
+          "--+": [
+            -1.25,
+            -1.25,
+            1.25
+          ],
+          "-+-": [
+            -1.25,
+            1.25,
+            -1.25
+          ],
+          "-++": [
+            -1.25,
+            1.25,
+            1.25
+          ],
+          "+--": [
+            1.25,
+            -1.25,
+            -1.25
+          ],
+          "+-+": [
+            1.25,
+            -1.25,
+            1.25
+          ],
+          "++-": [
+            1.25,
+            1.25,
+            -1.25
+          ],
+          "+++": [
+            1.25,
+            1.25,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "id": "timed-cycle",
+      "op": "timedPose",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "t": 3000000,
+        "D": 1500000,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -0.5,
+            -0.5,
+            -0.5
+          ],
+          "--+": [
+            -0.5,
+            -0.5,
+            0.5
+          ],
+          "-+-": [
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "-++": [
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "+--": [
+            0.5,
+            -0.5,
+            -0.5
+          ],
+          "+-+": [
+            0.5,
+            -0.5,
+            0.5
+          ],
+          "++-": [
+            0.5,
+            0.5,
+            -0.5
+          ],
+          "+++": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "timed-large",
+      "op": "timedPose",
+      "requirements": [
+        "M-TIME",
+        "M-PLAY",
+        "M-EASE",
+        "M-LERP",
+        "M-POSE",
+        "M-EVAL"
+      ],
+      "inputs": {
+        "t": 9007199254740991,
+        "D": 1500000,
+        "h": 0.5,
+        "g": 0.75,
+        "curve": "EaseInOutSine"
+      },
+      "comparison": "pose",
+      "expected": {
+        "halfEdge": 0.5,
+        "centers": {
+          "---": [
+            -1.2032393343325931,
+            -1.2032393343325931,
+            -1.2032393343325931
+          ],
+          "--+": [
+            -1.2032393343325931,
+            -1.2032393343325931,
+            1.2032393343325931
+          ],
+          "-+-": [
+            -1.2032393343325931,
+            1.2032393343325931,
+            -1.2032393343325931
+          ],
+          "-++": [
+            -1.2032393343325931,
+            1.2032393343325931,
+            1.2032393343325931
+          ],
+          "+--": [
+            1.2032393343325931,
+            -1.2032393343325931,
+            -1.2032393343325931
+          ],
+          "+-+": [
+            1.2032393343325931,
+            -1.2032393343325931,
+            1.2032393343325931
+          ],
+          "++-": [
+            1.2032393343325931,
+            1.2032393343325931,
+            -1.2032393343325931
+          ],
+          "+++": [
+            1.2032393343325931,
+            1.2032393343325931,
+            1.2032393343325931
+          ]
+        }
+      }
+    },
+    {
+      "id": "pose-gap-negative",
+      "op": "phasePose",
+      "requirements": [
+        "M-DOM",
+        "M-PHASE",
+        "M-POSE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": -0.125,
+        "curve": "Linear"
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "pose-gap-too-large",
+      "op": "phasePose",
+      "requirements": [
+        "M-DOM",
+        "M-PHASE",
+        "M-POSE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": 4.01,
+        "curve": "Linear"
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "pose-phase-invalid",
+      "op": "phasePose",
+      "requirements": [
+        "M-DOM",
+        "M-PHASE",
+        "M-POSE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "p": {
+          "number": "+Infinity"
+        },
+        "h": 0.5,
+        "g": 1,
+        "curve": "Linear"
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "pose-edge-nan",
+      "op": "phasePose",
+      "requirements": [
+        "M-DOM",
+        "M-PHASE",
+        "M-POSE",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": {
+          "number": "NaN"
+        },
+        "g": 1,
+        "curve": "Linear"
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "timed-degenerate",
+      "op": "timedPose",
+      "requirements": [
+        "M-EVAL",
+        "M-FAIL"
+      ],
+      "inputs": {
+        "t": 0,
+        "D": 4,
+        "h": 0,
+        "g": 0,
+        "curve": "Linear"
+      },
+      "comparison": "rejection",
+      "reject": "invalid-input"
+    },
+    {
+      "id": "fault-center-x",
+      "op": "faultPose",
+      "requirements": [
+        "M-FAIL",
+        "M-EVAL",
+        "M-POSE"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": 1,
+        "curve": "Linear",
+        "fault": "center-x",
+        "replacement": {
+          "number": "+Infinity"
+        }
+      },
+      "comparison": "rejection",
+      "reject": "internal-invariant"
+    },
+    {
+      "id": "fault-center-y",
+      "op": "faultPose",
+      "requirements": [
+        "M-FAIL",
+        "M-EVAL",
+        "M-POSE"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": 1,
+        "curve": "Linear",
+        "fault": "center-y",
+        "replacement": 6
+      },
+      "comparison": "rejection",
+      "reject": "internal-invariant"
+    },
+    {
+      "id": "fault-halfEdge",
+      "op": "faultPose",
+      "requirements": [
+        "M-FAIL",
+        "M-EVAL",
+        "M-POSE"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": 1,
+        "curve": "Linear",
+        "fault": "halfEdge",
+        "replacement": 0
+      },
+      "comparison": "rejection",
+      "reject": "internal-invariant"
+    },
+    {
+      "id": "fault-missing-identity",
+      "op": "faultPose",
+      "requirements": [
+        "M-FAIL",
+        "M-EVAL",
+        "M-POSE"
+      ],
+      "inputs": {
+        "p": 0,
+        "h": 0.5,
+        "g": 1,
+        "curve": "Linear",
+        "fault": "missing-identity",
+        "replacement": "+++"
+      },
+      "comparison": "rejection",
+      "reject": "internal-invariant"
+    }
+  ]
+}
