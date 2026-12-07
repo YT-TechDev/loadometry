@@ -1,0 +1,43 @@
+Independent oracles, Python 3.12.16
+PASS G01 old overlap and wrong painter | overlap=1/140737488355328, exit A=1/844424930131968 +X, B=-1/2251799813685248 +Z
+PASS G02 new failure category
+PASS G03 exact identities
+PASS G04 exact common half-edge
+PASS G05 signs and finiteness
+PASS G06 one-ULP symmetry break is within tolerance yet invalid
+PASS G07 exact lower and upper bounds
+PASS G08 exact rest, static and turn
+PASS G09 positive ideal displacement contacts
+PASS G10.1 RN and least RU | h=0x1.0000000000000p+0, g=0x1.8000000000000p-53, rho_max=0x1.0000000000001p+0, R=0x1.0000000000001p+1
+PASS G10.2 RN and least RU | h=0x1.0000000000000p+0, g=0x1.4000000000000p-52, rho_max=0x1.0000000000001p+0, R=0x1.0000000000001p+1
+PASS G10.3 RN and least RU | h=0x1.0000000000000p+0, g=0x1.0000000000000p-53, rho_max=0x1.0000000000000p+0, R=0x1.0000000000000p+1
+PASS G10.4 RN and least RU | h=0x1.0000000000000p+0, g=0x1.8000000000000p-52, rho_max=0x1.0000000000002p+0, R=0x1.0000000000001p+1
+PASS G10.5 RN and least RU | h=0x1.0000000000000p+0, g=0x1.4000000000000p-51, rho_max=0x1.0000000000002p+0, R=0x1.0000000000001p+1
+PASS G10.6 RN and least RU | h=0x1.0000000000000p+0, g=0x0.0000000000001p-1022, rho_max=0x1.0000000000000p+0, R=0x1.0000000000000p+1
+PASS G10.7 RN and least RU | h=0x1.0000000000000p-10, g=0x1.0000000000000p+2, rho_max=0x1.0010000000000p+2, R=0x1.0020000000000p+2
+PASS G10.8 RN and least RU | h=0x1.0000000000000p+0, g=0x1.0000000000000p+2, rho_max=0x1.4000000000000p+2, R=0x1.8000000000000p+2
+PASS G10.9 RN and least RU | h=0x1.fffffffffffffp-1, g=0x1.0000000000000p-54, rho_max=0x1.0000000000000p+0, R=0x1.0000000000000p+1
+PASS G11 representable witnesses | 54 rounded Linear references
+PASS G12 exact disjoint interiors and painter pairs
+PASS G13 logical overlapping projections and swapped-order negative control
+PASS G14 analytic projection and old-fit overshoot
+PASS G15 rounded transforms do not define the solid
+PASS G16 extreme positive dimensions | naive CSS-pixel scale can underflow or overflow; checked fit required
+PASS T01 old contradiction and corrected T1 | old first-timed rule t=0 versus accrued t=10000
+PASS T02 pre-origin pause/resume
+PASS T03 paused first commit both evaluator modes
+PASS T04 full motion while paused
+PASS T05 hidden/zero before origin and withdrawal reset
+PASS T06 hidden/zero after origin
+PASS T07A preference clears first
+PASS T07B pause clears first
+PASS T08 invalidated provisional/existing timeline
+PASS T09 failed first commit retires; fresh activation starts at zero
+PASS T10 duplicate notifications do not reanchor
+PASS T11 Q08 controls
+PASS T12 Q07 seeded-state arithmetic
+PASS T13 Q07 reachable max with monotonic clock | pause=0x1.0624dd2f1a7fbp+43, resume=0x1.0624dd2f1a9fbp+43, at-max=0x1.0624dd2f1abfcp+43
+PASS T14 overflow and non-finite refusals | 7 negative cases
+PASS T15 regression checked against acquisition order above origin
+PASS T16 segmented flooring
+Geometry/projection 24, timeline 17, total 41 PASS

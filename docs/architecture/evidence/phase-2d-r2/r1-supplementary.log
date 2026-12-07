@@ -1,0 +1,33 @@
+/workspace/scratch/0a1e4f3dfd09/r2/work/candidate/evidence/check-remediation.py: OK
+ISOLATION: socket creation returned EPERM
+Phase 2D-R1 supplementary calculations, Python 3.13.5
+PASS N01 original tolerance-based counterexample: X overlap=1/140737488355328, A exit=1/844424930131968 (+X), B exit=-1/2251799813685248 (+Z), depth B−A=52776558133247/17592186044416 using unnormalized eye
+PASS N02 reject original:
+PASS N03 reject sign-inconsistent center:
+PASS N04 reject within-tolerance asymmetry:
+PASS N05 reject symmetric upper-bound overshoot:
+PASS N06 assembled and g=0 endpoints:
+PASS N07 rounded contact: positive displacement=1/18014398509481984, rho=1, logical gap=0
+PASS N08 separated pose: rho=3/4, gap=1/2
+PASS N09 h+g rounds upward: rho=0x1.0000000000002p+0, R=0x1.0000000000001p+1
+PASS N10 h+g rounds downward: rho=0x1.0000000000002p+0, R=0x1.0000000000001p+1
+PASS N11 h+rhoMax needs directed-up fit: R=0x1.0000000000001p+1
+PASS N12 minimum h and maximum g: rho=4.0009765625, R=4.001953125 at minimum h; R=6 at maximum h
+PASS N13 duplicate identity and mixed edge rejected:
+PASS N14 sign order: 19 comparable pairs ordered, 9 incomparable pairs
+PASS N15 projected maximum uses rounded envelope: both analytic screen rows attain the logical maximum, which exceeds the old envelope
+PASS N16 reference and hard predicates coexist: 68 exact linear reference samples
+PASS T1 static origin: first timed=(10000, 'return', Fraction(0, 1), Fraction(1, 1))
+PASS T2 pre-origin pause and resume:
+PASS T3 first eligible held: both static and timed variants, B=0 then O=18
+PASS T4 restore full motion while held:
+PASS T5 suppression before origin:
+PASS T5 reactivation:
+PASS T6 suppression after origin:
+PASS T7A full preference clears first:
+PASS T7B pause clears first:
+PASS T8 discard obsolete sample, existing origin=True:
+PASS T8 discard obsolete sample, existing origin=False:
+PASS T09 integer quantization and max-safe tick:
+PASS T10 invalid elapsed refused: negative, nonfinite, multiplication and sum overflow
+29/29 passed. Disposable calculation evidence.

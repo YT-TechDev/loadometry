@@ -1,0 +1,8 @@
+GitHub read-only preflight, 2026-12-07 JST
+PASS connector repository lookup: YT-TechDev/loadometry, id=1485638285, public, default_branch=main
+PASS connector main lookup: 6f451c1ee857c17e548cdc93bb946bbb9af9688f
+PASS direct public REST main ref: 6f451c1ee857c17e548cdc93bb946bbb9af9688f
+PASS direct public REST commit tree: 95f75bee26a8855606b9b1a2e8b9ae4235756992
+Initial commit files in connector response: .gitignore, LICENSE, README.md
+README.md line 2 still describes Rust and WebAssembly as powering the engine.
+No remote mutation.
