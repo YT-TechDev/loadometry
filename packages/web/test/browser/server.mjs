@@ -23,7 +23,10 @@ export async function startServer(port = 0, host = "127.0.0.1") {
       const file = resolve(dist, `.${pathname.slice("/dist".length)}`);
       let body;
       let type;
-      if (
+      if (pathname === "/svg") {
+        body = await readFile(new URL("./svg-demo.html", import.meta.url));
+        type = "text/html; charset=utf-8";
+      } else if (
         pathname === "/" ||
         pathname === "/host" ||
         pathname === "/conformance" ||

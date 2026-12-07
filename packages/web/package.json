@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check .",
     "test": "npm run build && node --test test/*.test.mjs",
-    "test:browser": "node test/browser/run.mjs host"
+    "test:browser": "node test/browser/run.mjs host && node test/browser/run.mjs svg"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.9",

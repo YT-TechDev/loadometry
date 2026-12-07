@@ -7,7 +7,7 @@ import type {
   Sample,
 } from "./evaluator.js";
 import { ownPose, validMotion } from "./evaluator.js";
-import { type Acquisitions, Ledger } from "./resources.js";
+import { type Acquisitions, type Lease, Ledger } from "./resources.js";
 
 export type Cancel = () => void;
 
@@ -34,11 +34,14 @@ export type Initialize = (
   signal: AbortSignal,
 ) => Promise<Session>;
 
-/** Trusted slot operations. Publication takes a primitive, with no renderer code on the write path. */
+/** Trusted slot operations. Decode primitive staging before the final commit guard. */
 export interface Surface {
   intact(): boolean;
+  /** The returned cleanup only discards private staging. */
+  stage?(staging: string): Cancel | undefined;
   publish(staging: string): void;
   detach(): void;
+  release?(): void;
 }
 
 export interface Platform {
@@ -50,6 +53,7 @@ export interface Platform {
     acquire: (subscribe: () => Cancel) => void,
   ): void;
   connected(): boolean;
+  /** Acquire a detached surface. */
   surface(): Surface;
 }
 
@@ -93,7 +97,7 @@ interface Generation {
   timer?: Token;
   controller?: AbortController;
   session?: Session;
-  surface?: Surface;
+  surface?: { readonly value: Surface; readonly lease: Lease<Surface> };
 }
 
 const initialSignals: Signals = {
@@ -313,7 +317,7 @@ export class Host {
     let owned = false;
     let cause: unknown;
     try {
-      owned = platform.connected() && (!g.surface || g.surface.intact());
+      owned = platform.connected() && (!g.surface || g.surface.value.intact());
     } catch (error) {
       cause = error;
     }
@@ -338,7 +342,7 @@ export class Host {
         g.submitted = false;
         g.dirty = true;
         try {
-          g.surface.detach();
+          g.surface.value.detach();
         } catch (cause) {
           this.#fail(g, { category: "presentation", stage: "suppress", cause });
         }
@@ -400,8 +404,14 @@ export class Host {
       }
       const platform = this.#platform;
       if (!platform || !this.#checkOwnership(g)) return;
+      const lease = g.ledger.acquire(
+        "surface",
+        () => platform.surface(),
+        (surface) => surface.release?.(),
+      );
+      if (!this.#checkOwnership(g)) return;
+      g.surface = lease.use((value) => ({ value, lease }));
       g.controller = undefined;
-      g.surface = platform.surface();
       g.session = session;
       this.#drive(g);
     } catch (cause) {
@@ -491,12 +501,21 @@ export class Host {
       const staging = session.prepare(pose, context, sample);
       if (typeof staging !== "string")
         throw new Error("Publication requires primitive staging");
-      if (!this.#checkOwnership(g) || !fresh()) return;
-      stage = "publish";
-      surface.publish(staging);
-      g.submitted = true;
-      g.timeline.commit(now);
-      g.dirty = false;
+      if (!fresh()) return;
+      surface.lease.use((owned) => {
+        stage = "stage";
+        const discard = owned.stage?.(staging);
+        try {
+          if (!this.#checkOwnership(g) || !fresh()) return;
+          stage = "publish";
+          owned.publish(staging);
+          g.submitted = true;
+          g.timeline.commit(now);
+          g.dirty = false;
+        } finally {
+          discard?.();
+        }
+      });
     } catch (cause) {
       if (fresh()) this.#fail(g, { category, stage, cause });
     } finally {
@@ -523,7 +542,7 @@ export class Host {
     g.surface = undefined;
     g.session = undefined;
     g.controller = undefined;
-    if (surface) this.#cleanup(g, "detach", () => surface.detach());
+    if (surface) this.#cleanup(g, "detach", () => surface.value.detach());
     for (const entry of g.listeners) {
       if (entry.cancel) this.#cleanup(g, "unsubscribe", entry.cancel);
     }

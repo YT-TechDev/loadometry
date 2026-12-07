@@ -27,7 +27,8 @@ try {
         reducedMotion: "no-preference",
       });
       const page = await context.newPage();
-      await page.goto(`${server.origin}/${mode}`);
+      const route = mode === "svg" || mode === "svg-capture" ? "host" : mode;
+      await page.goto(`${server.origin}/${route}`);
       if (mode === "conformance") {
         let input = "";
         for await (const chunk of stdin) input += chunk;
@@ -39,6 +40,12 @@ try {
           { backend, requests: JSON.parse(input) },
         );
         console.log(JSON.stringify(result));
+      } else if (mode === "svg-capture") {
+        const { captureSvg } = await import("./svg-capture.mjs");
+        await captureSvg(page, browser, server.origin);
+      } else if (mode === "svg") {
+        const { exerciseSvg } = await import("./svg.mjs");
+        await exerciseSvg(page, browser, server.origin);
       } else if (mode === "host") {
         const { exercise } = await import("./host.mjs");
         await exercise(page);

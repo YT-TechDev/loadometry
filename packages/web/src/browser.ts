@@ -1,3 +1,4 @@
+import { native, unbind } from "./browser-native.js";
 import type { Platform, Signals, Surface } from "./host.js";
 
 /** Supplies the slot's browsing-context clock and current physical content box. */
@@ -11,15 +12,28 @@ export function browserPlatform(
     throw new Error("A local HTML slot with a browsing context is required");
   }
 
+  let cancelFrame: ((receiver: object, handle: number) => void) | undefined;
+  let cancelTimer: ((receiver: object, handle: number) => void) | undefined;
   return {
     now: () => view.performance.now(),
     frame(callback) {
+      // Cancellation precedes synchronous surface withdrawal. Only a captured
+      // native cancellation may run there.
+      cancelFrame ??= unbind(
+        native(view.cancelAnimationFrame, "cancelAnimationFrame"),
+      );
+      const cancel = cancelFrame;
       const handle = view.requestAnimationFrame(() => callback());
-      return () => view.cancelAnimationFrame(handle);
+      if (!Number.isInteger(handle))
+        throw new Error("Invalid animation frame handle");
+      return () => cancel(view, handle);
     },
     timeout(delay, callback) {
+      cancelTimer ??= unbind(native(view.clearTimeout, "clearTimeout"));
+      const cancel = cancelTimer;
       const handle = view.setTimeout(callback, delay);
-      return () => view.clearTimeout(handle);
+      if (!Number.isInteger(handle)) throw new Error("Invalid timeout handle");
+      return () => cancel(view, handle);
     },
     connected: () =>
       slot.isConnected &&
