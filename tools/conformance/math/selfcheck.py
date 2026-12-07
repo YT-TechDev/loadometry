@@ -376,17 +376,6 @@ def check(cases, verify_session):
         confirm({file.name for file in Path(directory).iterdir()} == {"reference_candidate.py", "protocol.py"},
                 "external reference runs with only the candidate and protocol files")
 
-    for case in cases:
-        identifier = case["id"]
-        before, after = (replies[key].copy() for key in (identifier, "repeat." + identifier))
-        before.pop("id")
-        after.pop("id")
-        if before != after:
-            raise RuntimeError(f"reference repeat/reorder output drift: {identifier}")
-    confirm(True, f"reference repeated and reordered actual responses count={len(cases)}")
-    history = replies["P2.history.seek"]["value"]
-    confirm(history[0] == history[1] == history[-1] == replies["P2.history.dense"]["value"][-1]
-            == replies["P2.history.sparse"]["value"][-1], "actual same elapsed tick across playback histories")
     confirm(replies["P2.timed.outward"]["value"] == replies["P2.timed.return"]["value"],
             "actual reference pose retraces the worked half-phase")
     mutations.run(requests, replies, print)

@@ -4,12 +4,16 @@ import argparse
 from collections import Counter
 import json
 import sys
-from pathlib import Path
 
 import corpus
 import oracle
 import protocol
 import verifier
+
+# The frozen corpus exercises tick 13 at D=7 in three sample schedules. A
+# single standalone play probe puts that same tick on the other wire path.
+SHARED_TICK = {"id": "R1.play.shared-tick", "op": "play", "args": {"t": 13.0, "D": 7.0},
+               "outcome": "success"}
 
 
 def session(command, cases):
@@ -23,12 +27,13 @@ def session(command, cases):
 
 def verify_session(command, cases, emit=print):
     repeated = [case | {"id": "repeat." + case["id"]} for case in reversed(cases)]
-    expanded = cases + repeated
+    expanded = cases + repeated + [SHARED_TICK]
     requests, responses, output = session(command, expanded)
     counts = Counter()
+    verified = []
     for case, request, response in zip(expanded, requests, responses):
         expected = case["outcome"]
-        outcome = verifier.expectation(request)[0]
+        outcome, inputs, _ = verifier.expectation(request)
         if outcome != expected:
             raise RuntimeError(f"{case['id']}: declared outcome {expected} differs from oracle {outcome}")
         try:
@@ -43,13 +48,18 @@ def verify_session(command, cases, emit=print):
             emit(f"UNRESOLVED oracle {case['id']} {error}")
         else:
             counts[result] += 1
+            if result == "success":
+                verified.append((request, inputs, response["value"]))
             emit(f"PASS candidate {case['id']} {result}")
-    emit(f"candidate cases={len(cases)} evaluations={len(expanded)} success={counts['success']}"
+    emit(f"candidate cases={len(cases)} corpus-evaluations={len(cases) + len(repeated)}"
+         f" history-probes=1 evaluations={len(expanded)} success={counts['success']}"
          f" invalid-input={counts['invalid-input']} internal-invariant={counts['internal-invariant']}"
          f" success-rejected={counts['success-rejected']} category-errors={counts['category-errors']}"
          f" oracle-unresolved={counts['unresolved']}")
     if counts["rejected"] or counts["unresolved"]:
         raise RuntimeError("candidate verification did not pass")
+    checked = verifier.check_history(verified)
+    emit(f"PASS history repeated-input groups={checked}")
     # The strict read above has already accepted the wire data. Retain the original
     # JSON number encodings supported by the serializer for the mutation driver.
     raw_responses = json.loads(output)["responses"]
@@ -88,6 +98,9 @@ def main():
     except protocol.TransportError as error:
         print(f"FAIL transport/{error}", file=sys.stderr)
         return 2
+    except verifier.HistoryMismatch as error:
+        print(f"FAIL history/{error}", file=sys.stderr)
+        return 1
     except (RuntimeError, verifier.Rejected) as error:
         print(f"FAIL {error}", file=sys.stderr)
         return 1

@@ -10,7 +10,7 @@ python3 -B tools/conformance/math/run.py selfcheck
 python3 -B tools/conformance/math/run.py candidate -- python3 -B tools/conformance/math/reference_candidate.py
 ```
 
-Replace the executable and arguments after `--` to run another local candidate. The command is an argument vector and runs directly as the local user. Use a trusted executable. The runner sends the forward corpus followed by the same cases in reverse with distinct request IDs. It checks each evaluation against the same input-derived reference. The self-check also compares actual repeated results and rerun bytes of the supplied reference candidate. [Coverage and rejection stages](../../../docs/architecture/evidence/phase-3a/coverage.md)
+Replace the executable and arguments after `--` to run another local candidate. The command is an argument vector and runs directly as the local user. Use a trusted executable. The runner sends the forward corpus, the same cases in reverse with distinct request IDs, and a standalone `play(13,7)` request shared with the sample schedules. It checks each evaluation against its input-derived reference before comparing repeated observations. The self-check compares rerun bytes of the supplied reference candidate on the same runtime. [Phase 3A-R1 evidence](../../../docs/architecture/evidence/phase-3a-r1/report.md) · [Original coverage and rejection stages](../../../docs/architecture/evidence/phase-3a/coverage.md)
 
 ## Protocol `loadometry-math/1`
 
@@ -49,11 +49,18 @@ A mathematical failure record has exactly `id`, `status: "failure"` and `categor
 ### Numeric representation and errors
 
 - JSON number tokens are decimal. For real scalars the decoder rounds to nearest-even binary64. It retains the sign of zero in `-0`, `-0.0` and equivalent tokens. Every successful numeric zero must be positive.
+- A zero coefficient denotes signed zero for every exponent within the token limit. For extreme nonzero exponents, the decoder retains a bounded nonzero decimal on the same side of the binary64 and tick range limits. Tiny nonzero reals can round to signed zero while those same decimal values remain invalid as exact ticks.
 - For `t`, `D` and `ticks`, the decimal number must denote an exact integer in the required range. Integral decimal or exponent forms qualify. A fractional token just above an integer remains fractional at the wire boundary.
 - The only special encoding is a singleton object such as `{"$binary64":"NaN"}`, with `NaN`, `+Infinity` and `-Infinity` as tag values. Tags allow controlled semantic failures. A decimal real that overflows to infinity also fails the finite domain. A Boolean, null, string or wrong-shaped value in a declared argument fails semantic validation.
 - Malformed JSON, bare non-JSON number constants, duplicate keys at any depth, invalid UTF-8, unpaired surrogates, a malformed reserved tag, unknown operations and wrong envelope fields fail framing. A well-framed success whose payload violates its mathematical structure is rejected at the hard-predicate stage. A failure envelope with a successful payload is a framing failure.
 - A batch contains 1–1024 records. A sample list contains 1–128 ticks. A larger list exceeds the protocol limit, and an empty list fails input validation. The JSON nesting limit is 24, and number tokens are limited to 2048 characters. Request and stdout have a 4 MiB limit each, stderr has a 64 KiB limit, and each invocation has a 10-second deadline. Stdout contains the response document, while diagnostics may use stderr.
-- Launch, exit, deadline and stream-size failures are transport errors. Transport and framing errors return runner exit code 2 and never count as mathematical rejections. The runner returns 1 for discrepant results or an unresolved oracle. A verified run returns 0.
+- Launch, exit, deadline and stream-size failures are transport errors. Transport and framing errors return runner exit code 2. The runner returns 1 for discrepant results, unresolved oracle rounds or a repeatability failure. Repeatability failures use the `history/unit` or `history/coordinate` diagnostic and identify the observations that exceed the budget. A verified run returns 0.
+
+## Repeatability
+
+The runner groups successful observations by operation and the validated inputs. Real arguments use their represented binary64 values and times use exact integers. Each state in `samples` belongs to the same playback group as `play` at that tick and duration. Both pose operations group repeated requests by their own inputs. Each response already satisfies the exact direction, output identities, endpoints and positive-zero checks for its group. The fault-injection guard establishes exact agreement with the supplied pose for every successful `faultPose`.
+
+For each approximate component, compare the smallest and largest observed binary64 values using one M-CMP budget. For unit values, the extrema maximize absolute distance. For coordinates, the pairwise excess over the budget is `y − x − A − B·max(abs(x),abs(y))` for `x ≤ y`. Moving either endpoint outward by `d` increases the distance by `d` and can increase the budget by at most `B·d`. Since `B = 8·2^-52 < 1`, the extrema maximize the excess. This checks the pairwise condition in a linear scan of the observations. For poses, the X coordinate identified by `+++` represents the common magnitude. Every other coordinate has that same magnitude with the fixed sign for its identity, so the distance and budget agree on every corresponding coordinate regardless of cube enumeration.
 
 ## Oracle and exact predicates
 

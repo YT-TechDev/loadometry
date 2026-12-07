@@ -1,5 +1,6 @@
 """Verify returned values, with hard predicates ahead of M-CMP distances."""
 
+from collections import defaultdict
 import itertools
 import math
 
@@ -16,6 +17,10 @@ class Rejected(ValueError):
         super().__init__(reason)
         self.reason = reason
         self.category = category
+
+
+class HistoryMismatch(ValueError):
+    """Individually conforming responses vary too much for the same input."""
 
 
 def require(condition, reason):
@@ -178,3 +183,49 @@ def verify_reply(request, response):
             reference = oracle.rounded_eased_affine(p, data["curve"], h, g)
             approximately(actual, reference)
     return outcome
+
+
+def _history_components(op, value):
+    if op == "play":
+        return number(value["q"]), number(value["p"])
+    if op in ("phasePose", "timedPose"):
+        # The exact pose guard fixes all signs and half-edges and gives every
+        # coordinate the same absolute value. The +++ X coordinate suffices.
+        return (number(next(cube["center"][0] for cube in value if cube["sign"] == "+++")),)
+    if op in ("point", "vlerp"):
+        return triple(value)
+    return (number(value),)
+
+
+def check_history(verified):
+    """Compare observations after all their individual conformance checks."""
+    groups = defaultdict(list)
+    for request, inputs, value in verified:
+        op, identifier = request["op"], request["id"]
+        if op == "samples":
+            for index, (tick, state) in enumerate(zip(inputs["ticks"], value)):
+                groups["play", (tick, inputs["D"])].append((f"{identifier}[{index}]", state))
+        elif op == "play":
+            groups[op, (inputs["t"], inputs["D"])].append((identifier, value))
+        elif op != "faultPose":  # The exact injection check already fixes the entire result.
+            groups[op, tuple(sorted(inputs.items()))].append((identifier, value))
+
+    repeated = 0
+    for (op, _), observations in groups.items():
+        if len(observations) < 2:
+            continue
+        repeated += 1
+        # Each exact output field was checked against the same normalized input.
+        # For the numeric budgets the smallest and largest represented values
+        # have the greatest excess over budget among all pairs (see README).
+        dimensionless = op in ("play", "ease")
+        reason = "unit" if dimensionless else "coordinate"
+        ids, values = zip(*observations)
+        for component, column in enumerate(zip(*(_history_components(op, value) for value in values))):
+            labelled = list(zip(column, ids))
+            low, low_id = min(labelled)
+            high, high_id = max(labelled)
+            if not oracle.within(low, high, unit=dimensionless):
+                raise HistoryMismatch(f"{reason} op={op} component={component}"
+                                      f" low={low_id}:{low.hex()} high={high_id}:{high.hex()}")
+    return repeated

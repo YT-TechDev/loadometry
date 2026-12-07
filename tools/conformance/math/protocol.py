@@ -52,7 +52,22 @@ def _object(pairs):
 def _decimal(token):
     if len(token) > 2048:
         raise ProtocolError("number-length")
-    return Decimal(token)
+    coefficient, separator, exponent = token.lower().partition("e")
+    if not separator:
+        return Decimal(token)
+
+    significand = Decimal(coefficient)
+    if significand.is_zero():
+        return Decimal("-0" if significand.is_signed() else "0")
+
+    # Even a 2048-character coefficient at these exponents is beyond both
+    # binary64's nonzero finite range and the admitted exact-integer range.
+    # Preserve a nonzero Decimal for ticks that underflow in binary64.
+    digits = exponent.lstrip("+-").lstrip("0") or "0"
+    if len(digits) > 4:
+        digits = "10000"
+    sign = "-" if exponent.startswith("-") else ""
+    return Decimal(f"{coefficient}e{sign}{digits}")
 
 
 def _illegal_constant(_token):
