@@ -2,10 +2,12 @@
 import type {
   Center,
   Curve,
-  Evaluate,
+  Evaluation,
   MathFailure,
+  Motion,
   Pose,
 } from "../src/evaluator.js";
+import { type PoseSample, validTime } from "./pose-input.js";
 
 const directions = ["---", "--+", "-+-", "-++", "+--", "+-+", "++-", "+++"];
 const minHalfEdge = 2 ** -10;
@@ -154,13 +156,24 @@ export function faultPose(
   return pose;
 }
 
-export const evaluate: Evaluate = ({ h, g, curve }, sample) => {
+export const evaluate = (
+  { h, g, curve }: Motion,
+  sample: PoseSample,
+): Evaluation => {
   try {
-    const pose =
-      sample.kind === "direct"
-        ? phasePose(sample.phase, h, g, curve)
-        : timedPose(BigInt(sample.ticks), BigInt(sample.duration), h, g, curve);
-    return { status: "success", pose };
+    if (sample.kind === "direct") {
+      return { status: "success", pose: phasePose(sample.phase, h, g, curve) };
+    }
+    if (sample.kind === "timed") {
+      const { ticks, duration } = sample;
+      if (validTime(ticks, duration)) {
+        return {
+          status: "success",
+          pose: timedPose(BigInt(ticks), BigInt(duration), h, g, curve),
+        };
+      }
+    }
+    return { status: "failure", category: "invalid-input" };
   } catch (error) {
     if (error instanceof MathError)
       return { status: "failure", category: error.category };

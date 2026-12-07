@@ -83,7 +83,9 @@ jobs:
       - name: Browser Host fixture and frozen mathematical comparison
         run: |
           sha256sum -c docs/architecture/evidence/phase-4a/SHA256SUMS
+          sha256sum -c docs/architecture/evidence/phase-4a-r1/SHA256SUMS
           npm --prefix packages/web run test:browser
+          node packages/web/test/browser/evaluator-input.mjs
           for backend in wasm typescript; do
             export LOADOMETRY_BROWSER_LOG="$RUNNER_TEMP/loadometry-$backend.json"
             python3 -B tools/conformance/math/run.py candidate -- python3 -B packages/web/test/browser/conformance.py "$backend"

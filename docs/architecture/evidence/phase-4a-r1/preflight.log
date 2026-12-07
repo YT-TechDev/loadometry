@@ -1,0 +1,66 @@
++ gh api repos/YT-TechDev/loadometry --jq '{id,full_name,default_branch}'
+{"default_branch":"main","full_name":"YT-TechDev/loadometry","id":1485638285}
++ git ls-remote --symref origin HEAD refs/heads/main refs/heads/feat/web-host-foundation
+ref: refs/heads/main	HEAD
+70bb81e0f57e221966ea4a543c5e2c315b621a03	HEAD
+1f477415c3dea6b53a4a22cb2c5df74ef2273cd3	refs/heads/feat/web-host-foundation
+70bb81e0f57e221966ea4a543c5e2c315b621a03	refs/heads/main
++ gh api repos/YT-TechDev/loadometry/pulls/4 --jq '{number,draft,state,merged,base:{ref:.base.ref,sha:.base.sha},head:{ref:.head.ref,sha:.head.sha,repo:.head.repo.full_name},html_url}'
+{"base":{"ref":"main","sha":"70bb81e0f57e221966ea4a543c5e2c315b621a03"},"draft":true,"head":{"ref":"feat/web-host-foundation","repo":"YT-TechDev/loadometry","sha":"1f477415c3dea6b53a4a22cb2c5df74ef2273cd3"},"html_url":"https://github.com/YT-TechDev/loadometry/pull/4","merged":false,"number":4,"state":"open"}
++ for sha in 70bb81e0f57e221966ea4a543c5e2c315b621a03 1f477415c3dea6b53a4a22cb2c5df74ef2273cd3
++ gh api repos/YT-TechDev/loadometry/commits/70bb81e0f57e221966ea4a543c5e2c315b621a03 --jq '{sha,tree:.commit.tree.sha}'
+{"sha":"70bb81e0f57e221966ea4a543c5e2c315b621a03","tree":"31e59d400da75af572dad0ef893b3484f9854551"}
++ for sha in 70bb81e0f57e221966ea4a543c5e2c315b621a03 1f477415c3dea6b53a4a22cb2c5df74ef2273cd3
++ gh api repos/YT-TechDev/loadometry/commits/1f477415c3dea6b53a4a22cb2c5df74ef2273cd3 --jq '{sha,tree:.commit.tree.sha}'
+{"sha":"1f477415c3dea6b53a4a22cb2c5df74ef2273cd3","tree":"89e7fa38a5b6e33f1c24519ab8b0b168084e6f27"}
++ git rev-parse HEAD 'HEAD^{tree}'
+1f477415c3dea6b53a4a22cb2c5df74ef2273cd3
+89e7fa38a5b6e33f1c24519ab8b0b168084e6f27
++ git status --short --branch
+## feat/web-host-foundation...origin/feat/web-host-foundation
++ git branch --show-current
+feat/web-host-foundation
++ for phase in phase-3a-r1 phase-3b phase-4a
++ sha256sum docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+f4eb7f0b1207ea4a00eaa83eaff3d7db3b05d4fec23a23660031e33499f78909  docs/architecture/evidence/phase-3a-r1/SHA256SUMS
++ sha256sum -c docs/architecture/evidence/phase-3a-r1/SHA256SUMS --quiet
++ for phase in phase-3a-r1 phase-3b phase-4a
++ sha256sum docs/architecture/evidence/phase-3b/SHA256SUMS
+fabc9de41732599b25062da96df1f2ee987c2ef7f299c6bf43020b9c15498652  docs/architecture/evidence/phase-3b/SHA256SUMS
++ sha256sum -c docs/architecture/evidence/phase-3b/SHA256SUMS --quiet
++ for phase in phase-3a-r1 phase-3b phase-4a
++ sha256sum docs/architecture/evidence/phase-4a/SHA256SUMS
+19aecb2ec965a88d4aa686d1700be90566b9146836b1fa660b09837f5d04df97  docs/architecture/evidence/phase-4a/SHA256SUMS
++ sha256sum -c docs/architecture/evidence/phase-4a/SHA256SUMS --quiet
++ sha256sum docs/architecture/mathematical-motion-semantics.md docs/architecture/host-rendering-semantics.md docs/architecture/host-rendering-qualification-plan.md
+c9a9d6d505a2413c1b604e34c34524d85cf1435bec4e08b78f8803f9dc33e89f  docs/architecture/mathematical-motion-semantics.md
+83385813603a21ce7b30ecce368be987564ffbfe3a7e456972c8ea6a6827e6af  docs/architecture/host-rendering-semantics.md
+e5a38c58d63dc9f6b2ee851261b6260454b72ecc118fa0b4cfa9fdd30148facb  docs/architecture/host-rendering-qualification-plan.md
+
+Verified attachment SHA-256
+7eb60001a586832e9c2be69bed153f63c240c2895a39973186c19552aa95f7ed  /tmp/codex-remote-attachments/6b16a865-3f90-83ec-9e65-db268c9b60bc/7CF63196-572E-4291-AE27-6C0D5BB2792A/1-Loadometry-Phase-4A-Q.zip
+
+Verified internal manifest and listed files
+09de940714a1132ec35328b27be55bb09fdc8a4b23a5ac7b0291b9a4f3f1c964  SHA256SUMS.txt
+execution-path-assessment.md: OK
+findings-register.md: OK
+independent-web-foundation-audit.md: OK
+logs/browser-boundaries.log: OK
+logs/browser-replay.log: OK
+logs/chromium-install.log: OK
+logs/final-integrity.log: OK
+logs/github-evidence.json: OK
+logs/integrity.log: OK
+logs/measurement-recount.log: OK
+logs/native-core.log: OK
+logs/rust-and-wasm.log: OK
+logs/toolchain-and-gates.log: OK
+logs/typescript-transport.json: OK
+logs/wasm-path-reproducibility.log: OK
+logs/wasm-transport.json: OK
+logs/web-unit.log: OK
+recovery.md: OK
+requirement-coverage.md: OK
+scripts/browser-boundaries.mjs: OK
+scripts/recount-measurements.mjs: OK
+summary.md: OK

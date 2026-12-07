@@ -1,0 +1,29 @@
+Fixed candidate emitted JavaScript
++ wc -c dist/experiments/wasm.js dist/experiments/typescript.js
+3139 dist/experiments/wasm.js
+4148 dist/experiments/typescript.js
+7287 total
++ sha256sum dist/experiments/wasm.js dist/experiments/typescript.js
+da4ec92fc6369bf197fb909a5ae6661a5707b8885f4b07e85dce3638adbf0938  dist/experiments/wasm.js
+251180ba4fe70c75ba8c6d0a1aa0aa314ebf41926c5090b643d58be528e47519  dist/experiments/typescript.js
+
+Revised emitted JavaScript
+3890 packages/web/dist/experiments/wasm.js
+4491 packages/web/dist/experiments/typescript.js
+ 208 packages/web/dist/experiments/pose-input.js
+8589 total
+3214ba39b97a132afd368a0d5e64b7579b7f564f05fcbbc52cf5db1b866e2a07  packages/web/dist/experiments/wasm.js
+2e2381c7e1b5fa51b6b7e5ae51de7d15e4a114ec0e70743dd00f96f7fa5f81a7  packages/web/dist/experiments/typescript.js
+bf64c426afe0850349d34e90f3b4821981e2deac02f68e4132c5b73a7ca6d121  packages/web/dist/experiments/pose-input.js
+
+Local Wasm outputs. Browser compilation digests in browser.log
+11803 target/web-wasm/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
+47405 target/web-wasm-conformance/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
+59208 total
+867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683  target/web-wasm/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
+fb94eaaae47e37573b871aa971922a2c8da2470224c49326b883cf97ddd1ad47  target/web-wasm-conformance/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
+
+Platform
+Linux 6.18.64 x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"

@@ -1,11 +1,11 @@
 import type {
   Curve,
-  Evaluate,
+  Evaluation,
   MathFailure,
   Motion,
   Pose,
-  Sample,
 } from "../src/evaluator.js";
+import { type PoseSample, validTime } from "./pose-input.js";
 
 export const signs = [
   "---",
@@ -22,7 +22,22 @@ export const categories: readonly MathFailure[] = [
   "internal-invariant",
   "unrepresentable-result",
 ];
-export const curveId = (curve: Curve) => (curve === "Linear" ? 0 : 1);
+const invalidInput = 1;
+
+export function curveId(curve: Curve): number {
+  switch (curve) {
+    case "Linear":
+      return 0;
+    case "EaseInOutSine":
+      return 1;
+    default:
+      return -1;
+  }
+}
+
+function inRange(value: number, min: number, max: number): boolean {
+  return Number.isFinite(value) && value >= min && value <= max;
+}
 
 type Exports = WebAssembly.Exports & {
   memory: WebAssembly.Memory;
@@ -56,17 +71,25 @@ export function bind(instance: WebAssembly.Instance) {
     throw new Error("Missing private Wasm exports");
   }
 
-  const run = (motion: Motion, sample: Sample): number => {
+  const run = (motion: Motion, sample: PoseSample): number => {
     const { h, g, curve } = motion;
-    return sample.kind === "direct"
-      ? wasm.phase(sample.phase, h, g, curveId(curve))
-      : wasm.timed(
-          BigInt(sample.ticks),
-          BigInt(sample.duration),
-          h,
-          g,
-          curveId(curve),
-        );
+    const easing = curveId(curve);
+    if (easing === -1 || !inRange(h, 2 ** -10, 1) || !inRange(g, 0, 4)) {
+      return invalidInput;
+    }
+    if (sample.kind === "direct") {
+      const { phase } = sample;
+      return inRange(phase, 0, 1)
+        ? wasm.phase(phase, h, g, easing)
+        : invalidInput;
+    }
+    if (sample.kind === "timed") {
+      const { ticks, duration } = sample;
+      if (validTime(ticks, duration)) {
+        return wasm.timed(BigInt(ticks), BigInt(duration), h, g, easing);
+      }
+    }
+    return invalidInput;
   };
 
   const readNumbers = (count: number): number[] => {
@@ -96,7 +119,7 @@ export function bind(instance: WebAssembly.Instance) {
     return pose;
   };
 
-  const evaluate: Evaluate = (motion, sample) => {
+  const evaluate = (motion: Motion, sample: PoseSample): Evaluation => {
     const status = run(motion, sample);
     return status === 0
       ? { status: "success", pose: readPose() }
