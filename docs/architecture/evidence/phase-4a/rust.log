@@ -1,0 +1,206 @@
++ cargo fmt --all -- --check
++ cargo fmt --manifest-path packages/web/experiments/wasm/Cargo.toml -- --check
++ cargo clippy --locked --all-targets -- -D warnings
+    Checking loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
++ cargo clippy --locked --all-targets --features conformance -- -D warnings
+    Checking loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
++ cargo clippy --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --features conformance -- -D warnings
+    Checking loadometry-core v0.1.0 (/workspace/loadometry)
+    Checking loadometry-web-experiment v0.0.0 (/workspace/loadometry/packages/web/experiments/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.44s
++ cargo test --locked
+   Compiling loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-4381914ade1cd756)
+
+running 4 tests
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-53f8af9dd63d5e34)
+
+running 15 tests
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_4a_regressions.rs (target/debug/deps/phase_4a_regressions-747bb4d291066c96)
+
+running 1 test
+test equal_scalar_subnormal_endpoints_preserve_the_exact_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo test --locked --features conformance
+   Compiling loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running unittests src/lib.rs (target/debug/deps/loadometry_core-a558ebd98549a736)
+
+running 4 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/debug/deps/motion-5ad94b71417bda1d)
+
+running 15 tests
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_4a_regressions.rs (target/debug/deps/phase_4a_regressions-4b4577e3b8b25a8d)
+
+running 2 tests
+test equal_scalar_subnormal_endpoints_preserve_the_exact_bits ... ok
+test one_cube_with_a_consistent_one_ulp_shift_fails_common_magnitude_admission ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo test --locked --release
+   Compiling loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `release` profile [optimized] target(s) in 0.26s
+     Running unittests src/lib.rs (target/release/deps/loadometry_core-e30c44d3f2d069f3)
+
+running 4 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/release/deps/motion-d7c2ffdfc0b940ad)
+
+running 15 tests
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_4a_regressions.rs (target/release/deps/phase_4a_regressions-571c14c6719461e1)
+
+running 1 test
+test equal_scalar_subnormal_endpoints_preserve_the_exact_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo test --locked --release --features conformance
+   Compiling loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `release` profile [optimized] target(s) in 0.41s
+     Running unittests src/lib.rs (target/release/deps/loadometry_core-83e92f586a1e7afc)
+
+running 4 tests
+test numeric::tests::invalid_outputs_are_invariant_failures ... ok
+test numeric::tests::input_domains_are_closed_and_finite ... ok
+test pose::tests::pose_admission_checks_the_exact_geometry ... ok
+test numeric::tests::zeros_are_canonical_and_subnormals_are_preserved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/motion.rs (target/release/deps/motion-7db6f1dbb1a6674d)
+
+running 15 tests
+test ease_preserves_anchors_and_evaluates_sine ... ok
+test ease_rejects_adjacent_outside_values_and_nonfinite_inputs ... ok
+test lerp_preserves_endpoints_and_handles_cancellation_within_hull ... ok
+test lerp_rejects_invalid_unused_inputs_and_parameter ... ok
+test phase_pose_has_all_identities_and_one_exact_center_magnitude ... ok
+test phase_pose_has_exact_endpoints_rn_cap_and_permits_rounded_contact ... ok
+test play_has_exact_turns_and_reduces_large_time_before_dividing ... ok
+test play_is_independent_of_sample_order_and_backward_seeks ... ok
+test play_validates_closed_integer_domains ... ok
+test phase_pose_rejects_invalid_arguments_even_at_rest ... ok
+test point_scales_then_translates_and_preserves_exact_identities ... ok
+test point_validates_entire_triples_and_scale ... ok
+test timed_pose_matches_folded_direct_phase_through_reorders_and_seeks ... ok
+test vlerp_preserves_equal_components_and_rejects_a_whole_invalid_vector ... ok
+test timed_pose_is_atomic_on_error_and_validates_unused_arguments ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_4a_regressions.rs (target/release/deps/phase_4a_regressions-6903ac6dae86478c)
+
+running 2 tests
+test equal_scalar_subnormal_endpoints_preserve_the_exact_bits ... ok
+test one_cube_with_a_consistent_one_ulp_shift_fails_common_magnitude_admission ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loadometry_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo doc --locked --no-deps
+ Documenting loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.95s
+   Generated /workspace/loadometry/target/doc/loadometry_core/index.html

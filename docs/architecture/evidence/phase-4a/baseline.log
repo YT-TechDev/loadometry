@@ -1,0 +1,133 @@
+Selected transcript lines from the fixed main preflight.
+
++ rustc -vV
+rustc 1.88.0 (6b00bc388 2025-06-23)
+binary: rustc
+commit-hash: 6b00bc3880198600130e1cf62b8f8a93494488cc
+commit-date: 2025-06-23
+host: x86_64-unknown-linux-gnu
+release: 1.88.0
+LLVM version: 20.1.5
++ cargo -vV
+cargo 1.88.0 (873a06493 2025-05-10)
+release: 1.88.0
+commit-hash: 873a0649350c486caf67be772828a4f36bb4734c
+commit-date: 2025-05-10
+host: x86_64-unknown-linux-gnu
+libgit2: 1.9.0 (sys:0.20.0 vendored)
+libcurl: 8.12.1-DEV (sys:0.4.80+curl-8.12.1 vendored ssl:OpenSSL/3.4.1)
+ssl: OpenSSL 3.4.1 11 Feb 2025
+os: Debian 13.0.0 [64-bit]
++ rustup target list --installed
+wasm32-unknown-unknown
+x86_64-unknown-linux-gnu
++ node --version
+v24.22.3
++ npm --version
+11.19.1
++ pnpm --version
+11.25.0
++ python3 --version
+Python 3.12.14
++ chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ cargo fmt --all -- --check
++ cargo clippy --all-targets --locked -- -D warnings
+    Checking loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
++ cargo clippy --all-targets --locked --features conformance -- -D warnings
+    Checking loadometry-core v0.1.0 (/workspace/loadometry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
++ cargo tree --locked
+loadometry-core v0.1.0 (/workspace/loadometry)
++ cargo tree --locked --features conformance
+loadometry-core v0.1.0 (/workspace/loadometry)
++ python3 --version
++ cargo test --locked
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --locked --features conformance
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo build --locked --features conformance --example math_candidate
++ python3 -B tests/conformance/wire.py target/debug/examples/math_candidate
+Ran 4 tests in 0.201s
+OK
++ python3 -B tools/conformance/math/run.py candidate -- python3 -B tests/conformance/candidate.py target/debug/examples/math_candidate
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
++ cargo test --locked --release
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --locked --features conformance --release
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo build --locked --features conformance --example math_candidate --release
++ python3 -B tests/conformance/wire.py target/release/examples/math_candidate
+Ran 4 tests in 0.195s
+OK
++ python3 -B tools/conformance/math/run.py candidate -- python3 -B tests/conformance/candidate.py target/release/examples/math_candidate
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
++ python3 -B tools/conformance/math/corpus.py
++ python3 -B tools/conformance/math/run.py selfcheck
+mapping applicable=84 revised=19 inapplicable=0
+PASS mutation registry identities, controls and normative tags
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191
+PASS mutation K01 P2.play.origin expected=hard/play-exact/internal-invariant actual=hard/play-exact/internal-invariant
+PASS mutation K02 P2.vector.equal-component expected=hard/lerp-exact/internal-invariant actual=hard/lerp-exact/internal-invariant
+PASS mutation K03 P2.fault.valid expected=hard/pose-sign/internal-invariant actual=hard/pose-sign/internal-invariant
+PASS mutation K04 P2.point.outer-face expected=hard/point-domain/internal-invariant actual=hard/point-domain/internal-invariant
+PASS mutation N01 P2.play.turn expected=hard/play-direction/internal-invariant actual=hard/play-direction/internal-invariant
+PASS mutation N02 P2.play.large-quotient expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS mutation N03 P2.play.cycle expected=hard/play-exact/internal-invariant actual=hard/play-exact/internal-invariant
+PASS mutation N04 P2.play.origin expected=hard/play-direction/internal-invariant actual=hard/play-direction/internal-invariant
+PASS mutation N05 P2.blend.invalid.infinite-unused expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mutation N06 P2.vector.invalid.unused-component expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mutation N07 P2.point.scale-then-translate expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N08 P2.point.scale-then-translate expected=hard/output-shape/internal-invariant actual=hard/output-shape/internal-invariant
+PASS mutation N09 P2.phase.assembled expected=hard/pose-count/internal-invariant actual=hard/pose-count/internal-invariant
+PASS mutation N10 P2.phase.assembled expected=hard/pose-duplicate/internal-invariant actual=hard/pose-duplicate/internal-invariant
+PASS mutation N11 P2.phase.assembled expected=hard/pose-identity/internal-invariant actual=hard/pose-identity/internal-invariant
+PASS mutation N12 P2.phase.assembled expected=hard/pose-half-edge/internal-invariant actual=hard/pose-half-edge/internal-invariant
+PASS mutation N13 P2.r2.separated expected=hard/pose-common/internal-invariant actual=hard/pose-common/internal-invariant
+PASS mutation N14 P2.r2.overlap-control expected=hard/pose-lower/internal-invariant actual=hard/pose-lower/internal-invariant
+PASS mutation N15 P2.r2.rn-cap-interior expected=hard/pose-upper/internal-invariant actual=hard/pose-upper/internal-invariant
+PASS mutation N16 P2.r2.overlap-control expected=hard/pose-common/internal-invariant actual=hard/pose-common/internal-invariant
+PASS mutation N17 P2.phase.assembled expected=hard/pose-rest/internal-invariant actual=hard/pose-rest/internal-invariant
+PASS mutation N18 P2.phase.split expected=hard/pose-turn/internal-invariant actual=hard/pose-turn/internal-invariant
+PASS mutation N19 P2.blend.adjacent expected=hard/lerp-hull/internal-invariant actual=hard/lerp-hull/internal-invariant
+PASS mutation N20 P2.vector.hull expected=hard/lerp-hull/internal-invariant actual=hard/lerp-hull/internal-invariant
+PASS mutation N21 P2.blend.minus-zero expected=hard/negative-zero/internal-invariant actual=hard/negative-zero/internal-invariant
+PASS mutation N22 P2.point.outer-face expected=hard/nonfinite/internal-invariant actual=hard/nonfinite/internal-invariant
+PASS mutation N23 P2.ease.sine.quarter expected=hard/nonfinite/internal-invariant actual=hard/nonfinite/internal-invariant
+PASS mutation N24 P2.fault.nonfinite expected=hard/failure-category/internal-invariant actual=hard/failure-category/internal-invariant
+PASS mutation N25 P2.time.string expected=hard/failure-category/invalid-input actual=hard/failure-category/invalid-input
+PASS mutation N26 P2.timed.invalid.degenerate expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS mutation N27 P2.timed.return expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N28 P2.ease.sine.middle expected=hard/ease-exact/internal-invariant actual=hard/ease-exact/internal-invariant
+PASS mutation N29 P2.ease.sine.end expected=hard/ease-exact/internal-invariant actual=hard/ease-exact/internal-invariant
+PASS mutation N30 P2.ease.linear.min-positive expected=hard/ease-exact/internal-invariant actual=hard/ease-exact/internal-invariant
+PASS mutation N31 P2.blend.right expected=hard/lerp-exact/internal-invariant actual=hard/lerp-exact/internal-invariant
+PASS mutation N32 P2.point.identity-subnormal expected=hard/point-exact/internal-invariant actual=hard/point-exact/internal-invariant
+PASS mutation N33 P2.point.center expected=hard/point-exact/internal-invariant actual=hard/point-exact/internal-invariant
+PASS mutation N34 P2.ease.sine.below-end expected=hard/unit-domain/internal-invariant actual=hard/unit-domain/internal-invariant
+PASS mutation N35 P2.play.outward-interior expected=compare/unit/internal-invariant actual=compare/unit/internal-invariant
+PASS mutation N36 P2.timed.frac-end-to-end expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N37 P2.timed.return-before-ease expected=compare/coordinate/internal-invariant actual=compare/coordinate/internal-invariant
+PASS mutation N38 P2.history.seek expected=hard/play-direction/internal-invariant actual=hard/play-direction/internal-invariant
+PASS mutation N39 P2.fault.sign expected=hard/failure-required/internal-invariant actual=hard/failure-required/internal-invariant
+PASS mutation N40 P2.ease.linear.middle expected=hard/output-type/internal-invariant actual=hard/output-type/internal-invariant
+PASS mutation N41 P2.history.invalid-tick expected=hard/failure-required/invalid-input actual=hard/failure-required/invalid-input
+PASS admissible A01 P2.r2.separated
+PASS admissible A02 P2.r2.separated
+PASS admissible A03 P2.play.outward-interior
+PASS admissible A04 P2.ease.sine.below-end
++ python3 -B tools/conformance/math/run.py candidate -- python3 -B tools/conformance/math/reference_candidate.py
+candidate cases=261 corpus-evaluations=522 history-probes=1 evaluations=523 success=393 invalid-input=120 internal-invariant=10 success-rejected=0 category-errors=0 oracle-unresolved=0
+PASS history repeated-input groups=191

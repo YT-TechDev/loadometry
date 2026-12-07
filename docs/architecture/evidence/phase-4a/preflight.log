@@ -1,0 +1,53 @@
++ gh api repos/YT-TechDev/loadometry --jq '{id,full_name,default_branch}'
+{"default_branch":"main","full_name":"YT-TechDev/loadometry","id":1485638285}
++ git ls-remote --symref origin HEAD refs/heads/main
+ref: refs/heads/main	HEAD
+70bb81e0f57e221966ea4a543c5e2c315b621a03	HEAD
+70bb81e0f57e221966ea4a543c5e2c315b621a03	refs/heads/main
++ for n in 2 3
++ gh pr view 2 --json number,state,baseRefName,headRefOid,mergeCommit,url
+{"baseRefName":"main","headRefOid":"885c728ff346175a5b61fce04c0ca0551272f84f","mergeCommit":{"oid":"408f6eb20acb3ad70009cd92675dc39bf705fe04"},"number":2,"state":"MERGED","url":"https://github.com/YT-TechDev/loadometry/pull/2"}
++ for n in 2 3
++ gh pr view 3 --json number,state,baseRefName,headRefOid,mergeCommit,url
+{"baseRefName":"main","headRefOid":"6b4b6dc62b324065a9320bb6313c1ca7aa79d1b7","mergeCommit":{"oid":"70bb81e0f57e221966ea4a543c5e2c315b621a03"},"number":3,"state":"MERGED","url":"https://github.com/YT-TechDev/loadometry/pull/3"}
++ for sha in 408f6eb20acb3ad70009cd92675dc39bf705fe04 70bb81e0f57e221966ea4a543c5e2c315b621a03
++ gh api repos/YT-TechDev/loadometry/commits/408f6eb20acb3ad70009cd92675dc39bf705fe04 --jq '{sha,tree:.commit.tree.sha,verified:.commit.verification.verified,reason:.commit.verification.reason,message:.commit.message}'
+{"message":"test: establish qualified mathematical conformance foundation (#2)\n\nIntegrate the Phase 3A verifier and R1 remediation following the Owner-authorized Phase 3A-R2 independent qualification.\n\nQualified candidate: 885c728ff346175a5b61fce04c0ca0551272f84f\nQualified tree: b1ff27abeed588aae4adf75817e022fffda5dd22\nIndependent audit archive SHA-256 (Owner-supplied report): 3326c6acfc1e2486a800e721f2a1750889f2798255f0cc8bd5c9a1339fdd43e6\n\nG5b: PASS; AC-1 through AC-8: PASS. LM-3AQ-F01, LM-3AQ-F02 and LM-2B-F02: RESOLVED per independent report. G5a remains historical PASS; G5c and Q01-Q22 remain NOT RUN. No CI checks recorded. Phase 3B requires separate Owner authorization. Production and release remain NOT QUALIFIED.","reason":"valid","sha":"408f6eb20acb3ad70009cd92675dc39bf705fe04","tree":"b1ff27abeed588aae4adf75817e022fffda5dd22","verified":true}
++ for sha in 408f6eb20acb3ad70009cd92675dc39bf705fe04 70bb81e0f57e221966ea4a543c5e2c315b621a03
++ gh api repos/YT-TechDev/loadometry/commits/70bb81e0f57e221966ea4a543c5e2c315b621a03 --jq '{sha,tree:.commit.tree.sha,verified:.commit.verification.verified,reason:.commit.verification.reason,message:.commit.message}'
+{"message":"feat(core): implement qualified platform-independent mathematical motion core (#3)\n\nIntegrate the independently qualified Phase 3B Rust computational Core with Owner authorization following Phase 3C.\n\nQualified candidate: 6b4b6dc62b324065a9320bb6313c1ca7aa79d1b7\nQualified tree: 31e59d400da75af572dad0ef893b3484f9854551\nIndependent audit archive SHA-256 (Owner-supplied report): e53330034cfc5a5ca272785f8e7cfe259a7e4310cdfdd70f0b6bd6a290fabe3b\nCI: https://github.com/YT-TechDev/loadometry/actions/runs/47803086632 (success; checkout tree equals candidate).\n\nG5c: PASS; M requirements 13/13 and Phase 3C gates G0-G9 PASS per independent report. LM-3C-F01 and LM-3C-F02 remain open as nonblocking regression-test gaps; the qualified implementation passes both cases. G5a remains historical PASS; G5b remains independent PASS. Q01-Q22 remain NOT RUN. Production and release remain NOT QUALIFIED.","reason":"valid","sha":"70bb81e0f57e221966ea4a543c5e2c315b621a03","tree":"31e59d400da75af572dad0ef893b3484f9854551","verified":true}
++ git rev-parse '6b4b6dc62b324065a9320bb6313c1ca7aa79d1b7^{tree}'
+31e59d400da75af572dad0ef893b3484f9854551
++ git diff --exit-code 6b4b6dc62b324065a9320bb6313c1ca7aa79d1b7 70bb81e0f57e221966ea4a543c5e2c315b621a03
++ git ls-tree -r 70bb81e0f57e221966ea4a543c5e2c315b621a03 src Cargo.toml Cargo.lock
+100644 blob 2bbe09b31fcc2e0849cef9078c39b83f42a3b4a8	Cargo.lock
+100644 blob f1616a698c56f4fd5a818eae7107dbafa05f48fd	Cargo.toml
+100644 blob 65fe2548f026e38acf418854bcd882fc230ce95f	src/easing.rs
+100644 blob aa0e3bba933c98f8b4364f4f9a266658d916bf68	src/interpolation.rs
+100644 blob 4c13aa9fbee56b24a6a0e94b6a8ad34430368f9f	src/lib.rs
+100644 blob c85fd03dec8619c7407885c44a3acc2c86a35d76	src/numeric.rs
+100644 blob e4c32d38247ee0e50e09315633a3ef4d74e74a5c	src/playback.rs
+100644 blob c248741b061b07cbeb9d08bfc9d98455449de9e5	src/point.rs
+100644 blob 3d0d39b21d95236804823d252ad402a5d457d5ef	src/pose.rs
++ sha256sum docs/architecture/mathematical-motion-semantics.md docs/architecture/host-rendering-semantics.md docs/architecture/host-rendering-qualification-plan.md
+c9a9d6d505a2413c1b604e34c34524d85cf1435bec4e08b78f8803f9dc33e89f  docs/architecture/mathematical-motion-semantics.md
+83385813603a21ce7b30ecce368be987564ffbfe3a7e456972c8ea6a6827e6af  docs/architecture/host-rendering-semantics.md
+e5a38c58d63dc9f6b2ee851261b6260454b72ecc118fa0b4cfa9fdd30148facb  docs/architecture/host-rendering-qualification-plan.md
++ sha256sum docs/architecture/evidence/phase-3a/SHA256SUMS docs/architecture/evidence/phase-3a-r1/SHA256SUMS docs/architecture/evidence/phase-3b/SHA256SUMS
+3752dda99cc35ef8ac1b475db7ac87394d90d104d1c70f5071931a156362e030  docs/architecture/evidence/phase-3a/SHA256SUMS
+f4eb7f0b1207ea4a00eaa83eaff3d7db3b05d4fec23a23660031e33499f78909  docs/architecture/evidence/phase-3a-r1/SHA256SUMS
+fabc9de41732599b25062da96df1f2ee987c2ef7f299c6bf43020b9c15498652  docs/architecture/evidence/phase-3b/SHA256SUMS
++ cd /workspace/work/phase-3a-first
++ sha256sum -c docs/architecture/evidence/phase-3a/SHA256SUMS --quiet
++ sha256sum -c docs/architecture/evidence/phase-3a-r1/SHA256SUMS --quiet
++ sha256sum -c docs/architecture/evidence/phase-3b/SHA256SUMS --quiet
++ python3 -B docs/architecture/evidence/legacy-proposal.1/verify_vectors.py
+PASS 103 vectors; 13 requirement IDs; {'success': 67, 'invalid-input': 32, 'internal-invariant': 4}
+{'ease': 20, 'faultPose': 4, 'lerp': 16, 'phasePose': 9, 'play': 27, 'point': 14, 'samples': 3, 'timedPose': 6, 'vlerp': 4}
+Regenerated SHA-256 cd6b9f53c442a5b0a8d63508de758130a44439e7b42f060f055a75f5aa5aa8ad
++ gh run view 47803086632 --json conclusion,headSha,status,url
+{"conclusion":"success","headSha":"6b4b6dc62b324065a9320bb6313c1ca7aa79d1b7","status":"completed","url":"https://github.com/YT-TechDev/loadometry/actions/runs/47803086632"}
++ gh api repos/actions/setup-node/git/ref/tags/v4.4.0 --jq '{ref,commit:.object.sha}'
+{"commit":"49933ea5288caeca8642d1e84afbd3f7d6820020","ref":"refs/tags/v4.4.0"}
++ gh api repos/actions/checkout/commits/11d5960a326750d5838078e36cf38b85af677262 --jq '{sha,verified:.commit.verification.verified}'
+{"sha":"11d5960a326750d5838078e36cf38b85af677262","verified":true}

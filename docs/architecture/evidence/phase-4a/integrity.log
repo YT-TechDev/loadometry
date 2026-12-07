@@ -1,0 +1,18 @@
++ base=70bb81e0f57e221966ea4a543c5e2c315b621a03
++ git diff --exit-code 70bb81e0f57e221966ea4a543c5e2c315b621a03 -- src Cargo.toml Cargo.lock rust-toolchain.toml examples tools tests/conformance tests/motion.rs docs/architecture ':(exclude)docs/architecture/evidence/phase-4a'
++ git diff --check 70bb81e0f57e221966ea4a543c5e2c315b621a03
++ sha256sum -c docs/architecture/evidence/phase-3a-r1/SHA256SUMS --quiet
++ sha256sum -c docs/architecture/evidence/phase-3b/SHA256SUMS --quiet
++ sha256sum packages/web/package-lock.json packages/web/tsconfig.json packages/web/experiments/wasm.ts packages/web/experiments/typescript.ts packages/web/experiments/wasm/Cargo.lock packages/web/experiments/wasm/Cargo.toml packages/web/experiments/wasm/src/lib.rs
+f115cabac71d0f1b9b970bf7ba6a7901742a6fef59c34ac85267a738d84edd14  packages/web/package-lock.json
+9078f5f1eac68b156315d33effbec9459b296ab3c440d212fd5719dfa3bd4cc7  packages/web/tsconfig.json
+67d580523011611feb37a17d4dc26a7489cab3906bf3ed8a40b9e99b020242c8  packages/web/experiments/wasm.ts
+0a14901becbeff9913ff9b5affd7ebea6d99cf650232629336474255cc850f58  packages/web/experiments/typescript.ts
+28b77b7a3aae3fd523657f598fe00e72c5fce5de2327fc1bf83e8297b8f2aa6c  packages/web/experiments/wasm/Cargo.lock
+85db4c90e5022b4c0d87d612a4b385a9b6014933ecceaf5e1280a633ce068699  packages/web/experiments/wasm/Cargo.toml
+08e7c1b151f011783e6430a786030de29ac3a78a16987f4154df80407193bda3  packages/web/experiments/wasm/src/lib.rs
++ sha256sum target/web-wasm/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm target/web-wasm-conformance/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
+867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683  target/web-wasm/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
+fb94eaaae47e37573b871aa971922a2c8da2470224c49326b883cf97ddd1ad47  target/web-wasm-conformance/wasm32-unknown-unknown/release/loadometry_web_experiment.wasm
++ git ls-tree 70bb81e0f57e221966ea4a543c5e2c315b621a03 src
+040000 tree 760acbe1af89ba10c2e48842cdcca13fbfc82947	src

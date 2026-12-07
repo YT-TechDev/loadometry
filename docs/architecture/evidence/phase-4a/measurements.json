@@ -1,0 +1,1910 @@
+{
+  "host": {
+    "platform": "linux",
+    "release": "6.18.64",
+    "arch": "x64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logicalCpus": 3
+  },
+  "method": "5 alternating pairs, fresh Chromium process per arm, loopback no-store, 8 frame gaps per warm remount, 256 microbatch calls per instance",
+  "artifacts": {
+    "/dist/experiments/typescript.js": {
+      "sha256": "251180ba4fe70c75ba8c6d0a1aa0aa314ebf41926c5090b643d58be528e47519",
+      "raw": 4148,
+      "gzip9": 1312,
+      "brotli11": 1186
+    },
+    "/dist/experiments/wasm.js": {
+      "sha256": "da4ec92fc6369bf197fb909a5ae6661a5707b8885f4b07e85dce3638adbf0938",
+      "raw": 3139,
+      "gzip9": 1115,
+      "brotli11": 982
+    },
+    "/dist/src/browser.js": {
+      "sha256": "ba446ae232bc43876c14beba5eaea641bb36b1c9284455fbddf659bfa9ce66cd",
+      "raw": 3144,
+      "gzip9": 991,
+      "brotli11": 799
+    },
+    "/dist/src/clock.js": {
+      "sha256": "1d84818e9593927d6e627612f992ba47536449b336da57d43253d515cb7b104c",
+      "raw": 1528,
+      "gzip9": 541,
+      "brotli11": 460
+    },
+    "/dist/src/evaluator.js": {
+      "sha256": "75b7cc4ae48a435c78abdb999be4a9419ff3a2e49692f3c963c449633c2563e5",
+      "raw": 2324,
+      "gzip9": 870,
+      "brotli11": 751
+    },
+    "/dist/src/host.js": {
+      "sha256": "0a7f407a1dbe9000c6d91379bad57ac9b5aae713e1092c1e77f6a80d95421021",
+      "raw": 14429,
+      "gzip9": 3263,
+      "brotli11": 2833
+    },
+    "/dist/src/resources.js": {
+      "sha256": "22356e4600823d252537a3584301d047c7872e0cf5256ab436088c469366ed90",
+      "raw": 2035,
+      "gzip9": 548,
+      "brotli11": 473
+    },
+    "/dist/test/browser/benchmark.js": {
+      "sha256": "5949561746697a4558f98c8e70baa187ae0e9a43834631bce7b7c27b1538ccfc",
+      "raw": 8737,
+      "gzip9": 2747,
+      "brotli11": 2354
+    },
+    "/dist/test/browser/stub.js": {
+      "sha256": "889ea12ecad77f6755493e884562af89d8fe56f67b02a6bbf934fca0e58f5f90",
+      "raw": 1610,
+      "gzip9": 650,
+      "brotli11": 530
+    },
+    "/wasm/conformance.wasm": {
+      "sha256": "fb94eaaae47e37573b871aa971922a2c8da2470224c49326b883cf97ddd1ad47",
+      "raw": 47405,
+      "gzip9": 20429,
+      "brotli11": 17690
+    },
+    "/wasm/ordinary.wasm": {
+      "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+      "raw": 11803,
+      "gzip9": 5442,
+      "brotli11": 4978
+    }
+  },
+  "trials": [
+    {
+      "pair": 1,
+      "browser": "156.0.8078.79",
+      "backend": "wasm",
+      "stages": {
+        "importMs": 9.300000000046566,
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "fetchMs": 9.199999999953434,
+        "digestMs": 0.39999999990686774,
+        "compileMs": 31.5,
+        "initializeMs": 0.39999999990686774,
+        "totalMs": 50.89999999990687
+      },
+      "coldSlot": {
+        "intentAt": 593.8999999999069,
+        "firstMs": 16.600000000093132,
+        "allMs": 16.600000000093132,
+        "preparationMs": 0.09999999986030161,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 71.30000000004657,
+      "workloads": [
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 611.3000000000466,
+            "firstMs": 13.800000000046566,
+            "allMs": 13.800000000046566,
+            "preparationMs": 0.19999999972060323,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.299999999813735,
+              16.200000000186265,
+              31.5999999998603,
+              2,
+              16.5,
+              20.5,
+              12.699999999953434,
+              17.300000000046566
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.3000000002793968,
+            "transferMs": 0.29999999958090484,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.4000000001396984,
+            "transferMs": 3.7000000001862645,
+            "calls": 256,
+            "totalMs": 4.300000000046566
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 767,
+            "firstMs": 8.5,
+            "allMs": 8.800000000046566,
+            "preparationMs": 0.2999999998137355,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              15.5,
+              17.899999999906868,
+              15.699999999953434,
+              19.700000000186265,
+              13.099999999860302,
+              16.9000000001397,
+              16.899999999906868,
+              16.699999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.30000000004656613,
+            "transferMs": 0.30000000004656613,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 6.899999999906868,
+            "transferMs": 6.600000000093132,
+            "calls": 2048,
+            "totalMs": 14.199999999953434
+          }
+        },
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 924,
+            "firstMs": 2.699999999953434,
+            "allMs": 3.300000000046566,
+            "preparationMs": 0.9000000001396984,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              13.899999999906868,
+              17.800000000046566,
+              15.5,
+              16.800000000046566,
+              17,
+              16.300000000046566,
+              16.5999999998603,
+              16.699999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.30000000004656613,
+            "transferMs": 0.09999999986030161,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 8.600000000791624,
+            "transferMs": 17.09999999869615,
+            "calls": 8192,
+            "totalMs": 32.0999999998603
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/wasm.js",
+          "encodedBodySize": 3139,
+          "decodedBodySize": 3139,
+          "transferSize": 3439
+        },
+        {
+          "path": "/wasm/ordinary.wasm",
+          "encodedBodySize": 11803,
+          "decodedBodySize": 11803,
+          "transferSize": 12103
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 1,
+      "browser": "156.0.8078.79",
+      "backend": "typescript",
+      "stages": {
+        "importMs": 10.800000000046566,
+        "totalMs": 10.900000000139698
+      },
+      "coldSlot": {
+        "intentAt": 170.30000000004657,
+        "firstMs": 29.300000000046566,
+        "allMs": 29.399999999906868,
+        "preparationMs": 0.10000000009313226,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 41.9000000001397,
+      "workloads": [
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 200.39999999990687,
+            "firstMs": 2.6000000000931323,
+            "allMs": 2.6000000000931323,
+            "preparationMs": 0.6999999999534339,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              12.800000000046566,
+              19.699999999953434,
+              13.600000000093132,
+              16.5999999998603,
+              16.9000000001397,
+              19.0999999998603,
+              13.900000000139698,
+              18.299999999813735
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.39999999990686774,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 1.6000000000931323,
+            "transferMs": 0,
+            "calls": 256,
+            "totalMs": 1.8000000000465661
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 340.89999999990687,
+            "firstMs": 8.300000000046566,
+            "allMs": 8.600000000093132,
+            "preparationMs": 0.9000000001396984,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              16.5,
+              16.600000000093132,
+              19.699999999953434,
+              13.5,
+              17.0999999998603,
+              19.700000000186265,
+              13.199999999953434,
+              16.699999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.8000000002793968,
+            "transferMs": 0,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 11.900000000139698,
+            "transferMs": 0,
+            "calls": 2048,
+            "totalMs": 12.400000000139698
+          }
+        },
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 495.89999999990687,
+            "firstMs": 5.400000000139698,
+            "allMs": 6.300000000046566,
+            "preparationMs": 1.3000000002793968,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              14.5,
+              18,
+              14.900000000139698,
+              16.399999999906868,
+              17.199999999953434,
+              16.199999999953434,
+              16.4000000001397,
+              16.5999999998603
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.3999999996740371,
+            "transferMs": 0,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 18.300000000512227,
+            "transferMs": 0,
+            "calls": 8192,
+            "totalMs": 20.300000000046566
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/typescript.js",
+          "encodedBodySize": 4148,
+          "decodedBodySize": 4148,
+          "transferSize": 4448
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 2,
+      "browser": "156.0.8078.79",
+      "backend": "typescript",
+      "stages": {
+        "importMs": 9.199999999953434,
+        "totalMs": 9.199999999953434
+      },
+      "coldSlot": {
+        "intentAt": 166.69999999995343,
+        "firstMs": 7.800000000046566,
+        "allMs": 7.800000000046566,
+        "preparationMs": 0,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 20.699999999953434,
+      "workloads": [
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 177.60000000009313,
+            "firstMs": 9.899999999906868,
+            "allMs": 13.5,
+            "preparationMs": 1.9000000001396984,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              13.199999999953434,
+              18.5,
+              29,
+              11.800000000046566,
+              8.300000000046566,
+              15.299999999813735,
+              15.700000000186265,
+              18.199999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 3.100000001024455,
+            "transferMs": 0,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 32.19999999948777,
+            "transferMs": 0,
+            "calls": 8192,
+            "totalMs": 49.199999999953434
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 382.19999999995343,
+            "firstMs": 5.5,
+            "allMs": 5.900000000139698,
+            "preparationMs": 0.4000000001396984,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              14.300000000046566,
+              16.699999999953434,
+              16.200000000186265,
+              18.399999999906868,
+              15.199999999953434,
+              16.600000000093132,
+              16.5,
+              16.899999999906868
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.20000000018626451,
+            "transferMs": 0,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 6.5,
+            "transferMs": 0,
+            "calls": 2048,
+            "totalMs": 7.5
+          }
+        },
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 527.6000000000931,
+            "firstMs": 7.800000000046566,
+            "allMs": 7.800000000046566,
+            "preparationMs": 0.10000000009313226,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.699999999953434,
+              16.5999999998603,
+              16.600000000093132,
+              16.600000000093132,
+              16.799999999813735,
+              16.600000000093132,
+              16.699999999953434,
+              16.9000000001397
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.30000000004656613,
+            "transferMs": 0,
+            "calls": 256,
+            "totalMs": 0.30000000004656613
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/typescript.js",
+          "encodedBodySize": 4148,
+          "decodedBodySize": 4148,
+          "transferSize": 4448
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 2,
+      "browser": "156.0.8078.79",
+      "backend": "wasm",
+      "stages": {
+        "importMs": 3.9000000001396984,
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "fetchMs": 7.7000000001862645,
+        "digestMs": 0.5,
+        "compileMs": 2.0999999998603016,
+        "initializeMs": 0.4000000001396984,
+        "totalMs": 14.700000000186265
+      },
+      "coldSlot": {
+        "intentAt": 200.5,
+        "firstMs": 12.400000000139698,
+        "allMs": 12.400000000139698,
+        "preparationMs": 0.10000000009313226,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 31.700000000186265,
+      "workloads": [
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 214.4000000001397,
+            "firstMs": 38.199999999953434,
+            "allMs": 40.199999999953434,
+            "preparationMs": 0.49999999976716936,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              2.3999999999068677,
+              16,
+              16.699999999953434,
+              15.200000000186265,
+              17.299999999813735,
+              15.800000000046566,
+              17.199999999953434,
+              16.200000000186265
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 1.2999999998137355,
+            "transferMs": 2.1999999994877726,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 9.599999999627471,
+            "transferMs": 9.100000001257285,
+            "calls": 8192,
+            "totalMs": 22.9000000001397
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 399,
+            "firstMs": 2.199999999953434,
+            "allMs": 2.5,
+            "preparationMs": 0.19999999995343387,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              2.4000000001396984,
+              16.699999999953434,
+              16.699999999953434,
+              16.699999999953434,
+              16.600000000093132,
+              16.699999999953434,
+              17.300000000046566,
+              16
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0,
+            "transferMs": 0.20000000018626451,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 0.8000000000465661,
+            "transferMs": 3.5999999998603016,
+            "calls": 2048,
+            "totalMs": 5
+          }
+        },
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 526.1000000000931,
+            "firstMs": 11.199999999953434,
+            "allMs": 11.199999999953434,
+            "preparationMs": 0.19999999995343387,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.899999999906868,
+              16.300000000046566,
+              16.600000000093132,
+              16.699999999953434,
+              16.699999999953434,
+              16.699999999953434,
+              16.600000000093132,
+              16.699999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.10000000009313226,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.10000000009313226,
+            "transferMs": 0,
+            "calls": 256,
+            "totalMs": 0.30000000004656613
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/wasm.js",
+          "encodedBodySize": 3139,
+          "decodedBodySize": 3139,
+          "transferSize": 3439
+        },
+        {
+          "path": "/wasm/ordinary.wasm",
+          "encodedBodySize": 11803,
+          "decodedBodySize": 11803,
+          "transferSize": 12103
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 3,
+      "browser": "156.0.8078.79",
+      "backend": "wasm",
+      "stages": {
+        "importMs": 31.300000000046566,
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "fetchMs": 9.300000000046566,
+        "digestMs": 0.30000000004656613,
+        "compileMs": 1.3999999999068677,
+        "initializeMs": 0.30000000004656613,
+        "totalMs": 43.10000000009313
+      },
+      "coldSlot": {
+        "intentAt": 179.19999999995343,
+        "firstMs": 17.600000000093132,
+        "allMs": 17.600000000093132,
+        "preparationMs": 0.19999999995343387,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 64.70000000018626,
+      "workloads": [
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 197.30000000004657,
+            "firstMs": 14.099999999860302,
+            "allMs": 14.099999999860302,
+            "preparationMs": 0.09999999986030161,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.4000000001397,
+              16.5999999998603,
+              16.300000000046566,
+              17.199999999953434,
+              15.800000000046566,
+              16.899999999906868,
+              17.4000000001397,
+              30.5999999998603
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.19999999995343387,
+            "transferMs": 0.4000000001396984,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.8000000000465661,
+            "transferMs": 3.5,
+            "calls": 256,
+            "totalMs": 4.699999999953434
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 365.19999999995343,
+            "firstMs": 8.800000000046566,
+            "allMs": 9.5,
+            "preparationMs": 0.599999999627471,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              2.5,
+              17.100000000093132,
+              16.0999999998603,
+              16.800000000046566,
+              16.699999999953434,
+              16.699999999953434,
+              19.100000000093132,
+              14
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.10000000009313226,
+            "transferMs": 0.2999999998137355,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 3.4000000001396984,
+            "transferMs": 9.00000000023283,
+            "calls": 2048,
+            "totalMs": 13.300000000046566
+          }
+        },
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 508.0999999998603,
+            "firstMs": 3.2000000001862645,
+            "allMs": 3.800000000046566,
+            "preparationMs": 1.4999999997671694,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              15.5,
+              16.699999999953434,
+              16.700000000186265,
+              16.399999999906868,
+              16.899999999906868,
+              17.4000000001397,
+              16.5,
+              15.899999999906868
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.19999999995343387,
+            "transferMs": 0.19999999972060323,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 6.2999999998137355,
+            "transferMs": 15.700000000186265,
+            "calls": 8192,
+            "totalMs": 25.5
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/wasm.js",
+          "encodedBodySize": 3139,
+          "decodedBodySize": 3139,
+          "transferSize": 3439
+        },
+        {
+          "path": "/wasm/ordinary.wasm",
+          "encodedBodySize": 11803,
+          "decodedBodySize": 11803,
+          "transferSize": 12103
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 3,
+      "browser": "156.0.8078.79",
+      "backend": "typescript",
+      "stages": {
+        "importMs": 11.399999999906868,
+        "totalMs": 11.399999999906868
+      },
+      "coldSlot": {
+        "intentAt": 178.19999999995343,
+        "firstMs": 11.5,
+        "allMs": 11.600000000093132,
+        "preparationMs": 0,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 24.399999999906868,
+      "workloads": [
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 190.39999999990687,
+            "firstMs": 10.800000000046566,
+            "allMs": 10.800000000046566,
+            "preparationMs": 0.19999999995343387,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              18.600000000093132,
+              14.599999999860302,
+              17.700000000186265,
+              15.899999999906868,
+              17.100000000093132,
+              16.0999999998603,
+              16.5,
+              16.800000000046566
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.30000000004656613,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 1.9999999997671694,
+            "transferMs": 0,
+            "calls": 256,
+            "totalMs": 2.199999999953434
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 337.30000000004657,
+            "firstMs": 13.800000000046566,
+            "allMs": 14,
+            "preparationMs": 0.10000000009313226,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              16.399999999906868,
+              16.600000000093132,
+              16.800000000046566,
+              16.799999999813735,
+              16.4000000001397,
+              16.899999999906868,
+              18.800000000046566,
+              14.600000000093132
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.4000000001396984,
+            "transferMs": 0,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 11.200000000186265,
+            "transferMs": 0,
+            "calls": 2048,
+            "totalMs": 12.5
+          }
+        },
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 500.10000000009313,
+            "firstMs": 4.099999999860302,
+            "allMs": 5.7999999998137355,
+            "preparationMs": 0.5,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              15.400000000139698,
+              13.599999999860302,
+              16.600000000093132,
+              16.399999999906868,
+              16.9000000001397,
+              17,
+              16.0999999998603,
+              16.600000000093132
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.3999999996740371,
+            "transferMs": 0,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 9.899999999906868,
+            "transferMs": 0,
+            "calls": 8192,
+            "totalMs": 11.5
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/typescript.js",
+          "encodedBodySize": 4148,
+          "decodedBodySize": 4148,
+          "transferSize": 4448
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 4,
+      "browser": "156.0.8078.79",
+      "backend": "typescript",
+      "stages": {
+        "importMs": 6.699999999953434,
+        "totalMs": 6.699999999953434
+      },
+      "coldSlot": {
+        "intentAt": 138.70000000018626,
+        "firstMs": 19.699999999953434,
+        "allMs": 19.699999999953434,
+        "preparationMs": 0.09999999986030161,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 29.199999999953434,
+      "workloads": [
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 159.60000000009313,
+            "firstMs": 28.199999999953434,
+            "allMs": 29.5,
+            "preparationMs": 1.000000000698492,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              20.899999999906868,
+              12.300000000046566,
+              15.600000000093132,
+              18.399999999906868,
+              29.800000000046566,
+              4.100000000093132,
+              14.199999999953434,
+              16.800000000046566
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 1.7999999998137355,
+            "transferMs": 0,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 58.50000000116415,
+            "transferMs": 0,
+            "calls": 8192,
+            "totalMs": 67.39999999990687
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 393.20000000018626,
+            "firstMs": 2,
+            "allMs": 2.3999999999068677,
+            "preparationMs": 0.5,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              8.099999999860302,
+              16.699999999953434,
+              16.600000000093132,
+              17.100000000093132,
+              17.5,
+              15.5,
+              16.5,
+              16.799999999813735
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.3000000002793968,
+            "transferMs": 0,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 2.800000000046566,
+            "transferMs": 0,
+            "calls": 2048,
+            "totalMs": 4.199999999953434
+          }
+        },
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 525.5,
+            "firstMs": 11.800000000046566,
+            "allMs": 11.800000000046566,
+            "preparationMs": 0.19999999972060323,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.5,
+              16.399999999906868,
+              16.699999999953434,
+              16.9000000001397,
+              16.399999999906868,
+              16.699999999953434,
+              16.700000000186265,
+              16.699999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.2999999998137355,
+            "transferMs": 0,
+            "calls": 256,
+            "totalMs": 0.2999999998137355
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/typescript.js",
+          "encodedBodySize": 4148,
+          "decodedBodySize": 4148,
+          "transferSize": 4448
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 4,
+      "browser": "156.0.8078.79",
+      "backend": "wasm",
+      "stages": {
+        "importMs": 8.100000000093132,
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "fetchMs": 5.699999999953434,
+        "digestMs": 0.4000000001396984,
+        "compileMs": 1,
+        "initializeMs": 0.39999999990686774,
+        "totalMs": 15.800000000046566
+      },
+      "coldSlot": {
+        "intentAt": 192,
+        "firstMs": 18,
+        "allMs": 18,
+        "preparationMs": 0.10000000009313226,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 35.5,
+      "workloads": [
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 218.5999999998603,
+            "firstMs": 10.800000000046566,
+            "allMs": 20.5,
+            "preparationMs": 4.900000000139698,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              5.100000000093132,
+              34.699999999953434,
+              5.100000000093132,
+              8.599999999860302,
+              15.800000000046566,
+              16.600000000093132,
+              24.699999999953434,
+              9.599999999860302
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 1.8999999994412065,
+            "transferMs": 2.6999999994877726,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 23.40000000130385,
+            "transferMs": 11.699999999022111,
+            "calls": 8192,
+            "totalMs": 42.800000000046566
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 424.89999999990687,
+            "firstMs": 2.3999999999068677,
+            "allMs": 2.800000000046566,
+            "preparationMs": 1,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              13,
+              16.5999999998603,
+              17.200000000186265,
+              16.0999999998603,
+              16.699999999953434,
+              16.600000000093132,
+              16.800000000046566,
+              17.199999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.10000000009313226,
+            "transferMs": 0.39999999990686774,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 2.7000000001862645,
+            "transferMs": 2,
+            "calls": 2048,
+            "totalMs": 5.599999999860302
+          }
+        },
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 564.5999999998603,
+            "firstMs": 9.699999999953434,
+            "allMs": 9.699999999953434,
+            "preparationMs": 0,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.100000000093132,
+              16.5999999998603,
+              16.600000000093132,
+              16.5999999998603,
+              16.9000000001397,
+              16.5,
+              16.699999999953434,
+              16.800000000046566
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.20000000018626451,
+            "transferMs": 0.09999999986030161,
+            "calls": 256,
+            "totalMs": 0.4000000001396984
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/wasm.js",
+          "encodedBodySize": 3139,
+          "decodedBodySize": 3139,
+          "transferSize": 3439
+        },
+        {
+          "path": "/wasm/ordinary.wasm",
+          "encodedBodySize": 11803,
+          "decodedBodySize": 11803,
+          "transferSize": 12103
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 5,
+      "browser": "156.0.8078.79",
+      "backend": "wasm",
+      "stages": {
+        "importMs": 8.100000000093132,
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "fetchMs": 4.2000000001862645,
+        "digestMs": 0.39999999990686774,
+        "compileMs": 1.1000000000931323,
+        "initializeMs": 0.2999999998137355,
+        "totalMs": 14.300000000046566
+      },
+      "coldSlot": {
+        "intentAt": 224.19999999995343,
+        "firstMs": 30.199999999953434,
+        "allMs": 30.199999999953434,
+        "preparationMs": 0.6999999999534339,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 46.799999999813735,
+      "workloads": [
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 255.19999999995343,
+            "firstMs": 1.4000000001396984,
+            "allMs": 1.4000000001396984,
+            "preparationMs": 0.09999999986030161,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              12.799999999813735,
+              17,
+              16.100000000093132,
+              17,
+              31.800000000046566,
+              2.300000000046566,
+              18.0999999998603,
+              14
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 1,
+            "transferMs": 0.39999999990686774,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 0.39999999990686774,
+            "transferMs": 3.8999999999068677,
+            "calls": 256,
+            "totalMs": 4.399999999906868
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 390.89999999990687,
+            "firstMs": 11.400000000139698,
+            "allMs": 11.600000000093132,
+            "preparationMs": 0.2999999998137355,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              16.600000000093132,
+              37.199999999953434,
+              2.199999999953434,
+              10.600000000093132,
+              17.299999999813735,
+              15.900000000139698,
+              16.899999999906868,
+              16.5
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.09999999986030161,
+            "transferMs": 0.09999999986030161,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 7.199999999487773,
+            "transferMs": 2.700000000419095,
+            "calls": 2048,
+            "totalMs": 11.899999999906868
+          }
+        },
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 550.6999999999534,
+            "firstMs": 3.6000000000931323,
+            "allMs": 4.100000000093132,
+            "preparationMs": 0.5,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              14.800000000046566,
+              16.699999999953434,
+              16.300000000046566,
+              16.799999999813735,
+              16.5,
+              16.800000000046566,
+              16.600000000093132,
+              16.5999999998603
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.30000000004656613,
+            "transferMs": 0.30000000004656613,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 6.500000000698492,
+            "transferMs": 11.299999999115244,
+            "calls": 8192,
+            "totalMs": 20.100000000093132
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/wasm.js",
+          "encodedBodySize": 3139,
+          "decodedBodySize": 3139,
+          "transferSize": 3439
+        },
+        {
+          "path": "/wasm/ordinary.wasm",
+          "encodedBodySize": 11803,
+          "decodedBodySize": 11803,
+          "transferSize": 12103
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    },
+    {
+      "pair": 5,
+      "browser": "156.0.8078.79",
+      "backend": "typescript",
+      "stages": {
+        "importMs": 7.199999999953434,
+        "totalMs": 7.2999999998137355
+      },
+      "coldSlot": {
+        "intentAt": 222.19999999995343,
+        "firstMs": 7.199999999953434,
+        "allMs": 7.199999999953434,
+        "preparationMs": 0.09999999986030161,
+        "attachedMarkers": 1,
+        "frameGaps": []
+      },
+      "startToFirstMarkerMs": 16.699999999953434,
+      "workloads": [
+        {
+          "count": 1,
+          "warm": {
+            "intentAt": 230.0999999998603,
+            "firstMs": 13.700000000186265,
+            "allMs": 13.800000000046566,
+            "preparationMs": 0.10000000009313226,
+            "attachedMarkers": 1,
+            "frameGaps": [
+              16.5,
+              34.199999999953434,
+              3,
+              14.400000000139698,
+              15.099999999860302,
+              16.5,
+              17,
+              31.4000000001397
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.2999999998137355,
+            "transferMs": 0,
+            "calls": 9
+          },
+          "microbatch": {
+            "evaluateMs": 2,
+            "transferMs": 0,
+            "calls": 256,
+            "totalMs": 2.199999999953434
+          }
+        },
+        {
+          "count": 8,
+          "warm": {
+            "intentAt": 394.80000000004657,
+            "firstMs": 5.599999999860302,
+            "allMs": 6.7999999998137355,
+            "preparationMs": 0.4000000001396984,
+            "attachedMarkers": 8,
+            "frameGaps": [
+              8.5,
+              16.600000000093132,
+              16.899999999906868,
+              16.700000000186265,
+              16.5,
+              16.699999999953434,
+              16.800000000046566,
+              16.5999999998603
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.30000000004656613,
+            "transferMs": 0,
+            "calls": 72
+          },
+          "microbatch": {
+            "evaluateMs": 7.400000000139698,
+            "transferMs": 0,
+            "calls": 2048,
+            "totalMs": 8.599999999860302
+          }
+        },
+        {
+          "count": 32,
+          "warm": {
+            "intentAt": 536.3999999999069,
+            "firstMs": 12.400000000139698,
+            "allMs": 13.100000000093132,
+            "preparationMs": 0.2999999998137355,
+            "attachedMarkers": 32,
+            "frameGaps": [
+              10.899999999906868,
+              16.9000000001397,
+              16.5,
+              16.399999999906868,
+              16.899999999906868,
+              16.5,
+              16.600000000093132,
+              16.699999999953434
+            ]
+          },
+          "hostEval": {
+            "evaluateMs": 0.2999999998137355,
+            "transferMs": 0,
+            "calls": 288
+          },
+          "microbatch": {
+            "evaluateMs": 21.4000000001397,
+            "transferMs": 0,
+            "calls": 8192,
+            "totalMs": 24.0999999998603
+          }
+        }
+      ],
+      "resources": [
+        {
+          "path": "/dist/test/browser/benchmark.js",
+          "encodedBodySize": 8737,
+          "decodedBodySize": 8737,
+          "transferSize": 9037
+        },
+        {
+          "path": "/dist/src/browser.js",
+          "encodedBodySize": 3144,
+          "decodedBodySize": 3144,
+          "transferSize": 3444
+        },
+        {
+          "path": "/dist/src/host.js",
+          "encodedBodySize": 14429,
+          "decodedBodySize": 14429,
+          "transferSize": 14729
+        },
+        {
+          "path": "/dist/test/browser/stub.js",
+          "encodedBodySize": 1610,
+          "decodedBodySize": 1610,
+          "transferSize": 1910
+        },
+        {
+          "path": "/dist/src/clock.js",
+          "encodedBodySize": 1528,
+          "decodedBodySize": 1528,
+          "transferSize": 1828
+        },
+        {
+          "path": "/dist/src/evaluator.js",
+          "encodedBodySize": 2324,
+          "decodedBodySize": 2324,
+          "transferSize": 2624
+        },
+        {
+          "path": "/dist/src/resources.js",
+          "encodedBodySize": 2035,
+          "decodedBodySize": 2035,
+          "transferSize": 2335
+        },
+        {
+          "path": "/dist/experiments/typescript.js",
+          "encodedBodySize": 4148,
+          "decodedBodySize": 4148,
+          "transferSize": 4448
+        }
+      ],
+      "device": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "hardwareConcurrency": 3,
+        "dpr": 1,
+        "screen": [
+          1200,
+          900
+        ],
+        "viewport": [
+          1200,
+          900
+        ],
+        "visibility": "visible"
+      }
+    }
+  ]
+}

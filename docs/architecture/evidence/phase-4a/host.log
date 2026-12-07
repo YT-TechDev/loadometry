@@ -1,0 +1,82 @@
++ node --version
+v24.22.3
++ npm --version
+11.19.1
++ npm ci
+
+added 5 packages in 1s
++ npm exec -- tsc --version
+Version 5.9.3
++ npm exec -- biome --version
+Version: 2.4.9
+
++ npm exec -- playwright --version
+Version 1.58.2
++ npm run typecheck
+
+> loadometry-web-foundation@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
++ npm run lint
+
+> loadometry-web-foundation@0.0.0 lint
+> biome check .
+
+Checked 20 files in 94ms. No fixes applied.
++ npm test
+
+> loadometry-web-foundation@0.0.0 test
+> npm run build && node --test test/*.test.mjs
+
+
+> loadometry-web-foundation@0.0.0 build
+> tsc -p tsconfig.json
+
+✔ A · only a successful commit establishes the origin (1.002706ms)
+✔ A · readings are finite and monotonic in acquisition order (0.842765ms)
+✔ B · explicit pauses keep whole ticks and duplicates preserve the segment (0.195311ms)
+✔ A · reject multiplication and addition overflow before exposing a tick (1.347139ms)
+✔ B / T1 · a static commit anchors later full motion (17.406112ms)
+✔ C / R6 · obsolete frame cannot consume or replace the current request (1.508839ms)
+✔ D / Q10 · early timer rechecks the lower bound and withdrawal revokes it (1.516608ms)
+✔ E / R1 and R8 · reentry publishes only the latest staging at the next wake (1.391877ms)
+✔ F / Q11 · late init releases its original resource once (1.499639ms)
+✔ G / Q19 · invalid dimensions stop before acquisition (0.474207ms)
+✔ H / H-02 · preparation receives an immutable, owned admitted pose (1.125634ms)
+✔ Q06/Q09 · repeated samples and late wakes use the slot clock, not frame time (1.861882ms)
+✔ Q07 · safe tick boundary, and local failure on the next tick (2.159805ms)
+✔ Q08 · explicit pause holds time, application suppression does not (1.544069ms)
+✔ T2 · pause and resume before readiness or deadline add zero ticks (2.648044ms)
+✔ T3 · first commit holds B=0 while paused, including reduced motion (1.571944ms)
+✔ T4 · reducing motion does not freeze the running clock before explicit pause (1.676977ms)
+✔ T5 · a hidden or zero ready activation has no origin, including after replacement (1.896959ms)
+✔ T6 · hidden and zero size suppress work, with a running clock on restoration (1.044811ms)
+✔ T7 · combined pause, zero size and reduction in both restoration orders (0.988021ms)
+✔ T8 / R2 · reduction during moving prepare invalidates its sample and provisional origin (1.462014ms)
+✔ R1 · size changes away and back invalidate an already-open attempt (0.791964ms)
+✔ R3 · destroy detaches synchronously, releases idle resources, and fences entered resize (1.368814ms)
+ℹ commit → resize-enter → detach → unsubscribe → release-X → resize-exit → release-A
+✔ R4 · a generation-bound withdrawal removes an earlier commit during prepare (1.265162ms)
+✔ R5/R7 · replacement survives deferred cleanup failure and releases each original once (1.266561ms)
+ℹ commit → detach → unsubscribe → end-G-use → release-GA → release-GX → commit → cancel-frame → detach → unsubscribe → release-BX → release-BA
+✔ Q11/Q20 · partial initialization and late rejection settle only their own obligations (1.472623ms)
+✔ Q13 · detected slot or installed root loss is terminal in every checked state (1.177532ms)
+✔ Q14 · 1000 controlled cycles leave zero owned registrations, surfaces or acquisitions (42.810849ms)
+ℹ acquired=666 released=666 outstanding=0; timers=0 frames=0 subscriptions=0 attached=0
+✔ Q15 · unrelated slots retain their own duration, token and pose after a fault (2.753972ms)
+✔ Q16 · a second evaluator call that overwrites the shared buffer cannot change the open pose (3.413159ms)
+✔ Q17 · unknown preference and g=0 stay static and redraw once at fractional size (1.560795ms)
+✔ Q19 · input, mathematical and binding failures preserve their categories (2.235612ms)
+✔ Q20 · unsafe staging is refused and a partial native write is detached before cleanup (1.321837ms)
+✔ Q19 · a duplicate show after a fault has no retry authority (1.079941ms)
+✔ Q10 · long delays are staged without wrap and eligibility restoration rechecks the deadline (2.955295ms)
+✔ Q13/Q20 · retirement disarms, detaches, unsubscribes and then releases even during acquisition (5.124565ms)
+ℹ commit → cancel-frame → detach → unsubscribe → release-A
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 304.691179
