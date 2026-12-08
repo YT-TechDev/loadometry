@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> loadometry-web-foundation@0.0.0 test:browser
+> node test/browser/run.mjs host && node test/browser/run.mjs svg
+
+{"userAgent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36","sha256":"867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683","bytes":11803,"dpr":1}
+PASS host attachment, physical fractional content box, focus, caller DOM and decorative attributes
+PASS native ResizeObserver, display:none, matchMedia reduction and elapsed restoration
+PASS browser visibility listener with controlled document state/event; native background transition unavailable
+PASS same-turn withdrawal, independent app result, sibling ownership and terminal root loss
+{"browserVersion":"145.0.7632.6","wasm":{"sha256":"867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683","exports":["memory","output_ptr","phase","timed","__data_end","__heap_base"]}}
+PASS SVG R1/R2/R6/R8 resize, post-decode invalidation, coalescing, reduction, stale frames, zero-size restoration and native method capture
+PASS SVG R3/R4/R5/R7 synchronous withdrawal/destroy, replacement and peer isolation, deferred original-identity release and independent cleanup failure
+PASS SVG terminal root loss, guarded stage lifetime, foreign-node handling, staging validation, and captured native provenance
+PASS SVG detached partial initialization and real native failure after one attached write, before observer delivery
+{"raySamples":[{"rho":0.5,"checked":6089,"masked":311,"ink":1141,"wrong":0},{"rho":0.6875,"checked":5666,"masked":734,"ink":1240,"wrong":0},{"rho":1.25,"checked":5334,"masked":1066,"ink":1937,"wrong":0}],"wrongPaintOrder":{"checked":5666,"masked":734,"ink":1240,"wrong":389},"wrongContact":{"actual":3,"wrong":24}}
+PASS SVG browser paint, independent ray masks and negative controls, parsed viewBox containment, clip and ordinary Wasm near-contact topology
+PASS ordinary Wasm animation (16/16 distinct callback samples), controls, six independent slots, fractional rendering, focus and reduced motion

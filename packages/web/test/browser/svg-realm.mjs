@@ -533,6 +533,8 @@ async function reentry(page, origin, engine) {
   });
   assert.equal(result.present, true);
   assert.equal(result.sameDocument, true);
+  if (process.env.LOADOMETRY_4CA_TRACE)
+    console.log(JSON.stringify({ case: "H-13/native-reentry", result }));
   assert.equal(result.syncWrites, 0);
   assert.equal(result.beforeObserver, 0);
   assert.ok(result.observed > 24);
@@ -617,6 +619,10 @@ async function reentry(page, origin, engine) {
         writes,
       };
     }, action);
+    if (process.env.LOADOMETRY_4CA_TRACE)
+      console.log(
+        JSON.stringify({ case: "H-13/focused-shell", action, focused }),
+      );
     assert.deepEqual(focused, {
       focusWasSet: true,
       immediate: {

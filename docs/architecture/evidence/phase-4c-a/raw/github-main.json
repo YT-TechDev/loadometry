@@ -1,0 +1,139 @@
+{
+  "repository": {
+    "name": "YT-TechDev/loadometry",
+    "id": "1485638285",
+    "visibility": "public",
+    "default_branch": "main"
+  },
+  "pullRequests": [
+    {
+      "number": 5,
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "061e0a13a7dc5fa300c82ec1562bcad6617f0ef7",
+      "head_sha": "bddb729711aa5b3b0d1547013d3d6f8c7e49cb53",
+      "base_sha": "5d6c57d3c4bcf72c7c7d47cec7274a1e7b31fc99",
+      "url": "https://github.com/YT-TechDev/loadometry/pull/5"
+    },
+    {
+      "number": 6,
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "e187114793646cb7630bb5d2a4a0014b69b20e5c",
+      "head_sha": "e69f42eb714984b735667f08e393575695608b73",
+      "base_sha": "061e0a13a7dc5fa300c82ec1562bcad6617f0ef7",
+      "url": "https://github.com/YT-TechDev/loadometry/pull/6"
+    }
+  ],
+  "openAtPreflight": [],
+  "jobs": [
+    {
+      "id": 147339722502,
+      "name": "web",
+      "status": "completed",
+      "conclusion": "success",
+      "checkout": [
+        "2026-12-08T09:08:27.4011655Z e187114793646cb7630bb5d2a4a0014b69b20e5c",
+        "2026-12-08T09:08:27.4266988Z [command]/usr/bin/git log -1 --format=%H",
+        "2026-12-08T09:08:27.4291761Z e187114793646cb7630bb5d2a4a0014b69b20e5c",
+        "2026-12-08T09:09:43.5301294Z ##[group]Run git show -s --format='Web CI checkout %H tree %T parents %P' HEAD",
+        "2026-12-08T09:09:43.5301782Z \u001b[36;1mgit show -s --format='Web CI checkout %H tree %T parents %P' HEAD\u001b[0m",
+        "2026-12-08T09:09:43.5394486Z Web CI checkout e187114793646cb7630bb5d2a4a0014b69b20e5c tree 89af0e503ddfeb502560ff1278bb4ea6a1c6e456 parents 061e0a13a7dc5fa300c82ec1562bcad6617f0ef7"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "conclusion": "success"
+        },
+        {
+          "name": "Locked Web installation and deterministic tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build private Wasm experiments",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install locked Chromium, WebKit and Firefox",
+          "conclusion": "success"
+        },
+        {
+          "name": "Browser Host fixture and frozen mathematical comparison",
+          "conclusion": "success"
+        },
+        {
+          "name": "Trusted SVG realm compatibility and lifecycle",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147339722982,
+      "name": "core",
+      "status": "completed",
+      "conclusion": "success",
+      "checkout": [
+        "2026-12-08T09:08:27.4755802Z [command]/usr/bin/git log -1 --format=%H",
+        "2026-12-08T09:08:27.4756839Z e187114793646cb7630bb5d2a4a0014b69b20e5c"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "conclusion": "success"
+        },
+        {
+          "name": "Toolchain, formatting and Clippy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Rust tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the frozen harness",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build debug and release candidates",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check the protocol and Rust candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

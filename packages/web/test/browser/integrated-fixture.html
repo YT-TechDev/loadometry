@@ -1,0 +1,31 @@
+<body style="margin:12px;background:white">
+<main>
+  <h1>Integrated qualification fixture</h1>
+  <button type="button" id="icon-button"><span class="layout-slot" id="icon24" style="display:inline-block;width:24px;height:24px"></span>Preview icon</button>
+  <section id="padded" style="padding:11px;width:max-content">
+    <div class="layout-slot" id="small48" style="width:48px;height:48px"></div>
+  </section>
+  <section id="bordered" style="border:3px solid;padding:9px;width:max-content">
+    <div class="layout-slot" id="square160" style="width:160px;height:160px"></div>
+  </section>
+  <button type="button" id="open">Open dialog</button>
+  <dialog aria-label="Preview dialog">
+    <div class="layout-slot" id="wide320" style="width:320px;height:180px"></div>
+    <button type="button" id="dismiss" autofocus>Dismiss dialog</button>
+  </dialog>
+  <section style="display:flex;gap:8px">
+    <div class="layout-slot" id="tall45" style="writing-mode:vertical-rl;inline-size:130px;block-size:45px"></div>
+    <div class="layout-slot" id="fractional72" style="writing-mode:vertical-rl;inline-size:48.25px;block-size:72.5px"></div>
+  </section>
+  <label>Independent input <input id="entry"></label>
+  <button type="button" id="finish">Finish work</button>
+  <output id="result" role="status">Waiting for input</output>
+  <section id="scroll" aria-label="Independent scroll panel" tabindex="0" style="width:160px;height:48px;overflow:auto">
+    <div style="height:240px">Scrollable content</div>
+  </section>
+  <button type="button" id="finish-second">Finish separate work</button>
+  <output id="second-result" role="status">Waiting for separate work</output>
+  <section id="peers" style="display:grid;grid-template-columns:repeat(8,56px)" aria-label="Decorative previews"></section>
+  <div class="layout-slot" id="page-slot" style="width:100vw;height:100vh;margin-left:-12px"></div>
+</main>
+</body>

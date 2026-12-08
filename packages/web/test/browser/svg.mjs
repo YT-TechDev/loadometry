@@ -185,6 +185,8 @@ async function currentContext(page, inspect) {
       outstanding,
     };
   });
+  if (process.env.LOADOMETRY_4CA_TRACE)
+    console.log(JSON.stringify({ case: "R1/R2/R6/R8", observed }));
   assert.deepEqual(observed.resize, {
     unchanged: true,
     writes: 0,
@@ -535,6 +537,8 @@ async function nativeFailure(browser, origin, partial, inspect, modify) {
             .map(({ category, stage, cause }) => [category, stage, cause.name]),
         };
       }, motion);
+      if (process.env.LOADOMETRY_4CA_TRACE)
+        console.log(JSON.stringify({ case: "Q20/partial-init", result }));
       assert.deepEqual(result, {
         shell: false,
         settled: empty,
@@ -575,6 +579,10 @@ async function nativeFailure(browser, origin, partial, inspect, modify) {
             .map(({ category, stage, cause }) => [category, stage, cause.name]),
         };
       });
+      if (process.env.LOADOMETRY_4CA_TRACE)
+        console.log(
+          JSON.stringify({ case: "Q20/second-attached-write", result }),
+        );
       assert.deepEqual(result, {
         immediate: { root: false, shell: false },
         mutations: [{ attributes: 1, atCallback: false }],
