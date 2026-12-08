@@ -38,3 +38,5 @@ WebGL の renderer 文字列は Chromium で ANGLE/SwiftShader、WebKit で `App
 | ブラウザ数学 | 凍結数学ハーネスの Wasm と TypeScript が各 523 評価で成功。両経路の decimal tick 比較も成功。これは回帰確認。Q22 の TypeScript 性能比較は実施していない。 |
 | R3 と統合 | 既存 R3 と Phase 4C-A ランナーを locked 3 エンジンで再実行し成功。4C-A の Q14 は各エンジンで 1,000 周期を再実行。 |
 | 差分の境界 | 固定 main からの変更対象は、計測専用フィクスチャと Phase 4C-B の追加証拠。既存実装、採択文書、ロック、workflow、凍結 verifier・過去の証拠に差分がないことを確認。 |
+
+全台数の追加画像観測の予備試行では 3 エンジンの各 4 条件で結果画像を取得した。追加本測定は同じ実行環境と browser revision で行った。採集前に追加計画とコードのハッシュを記録した。[追加の固定入力](raw/visual-plan.sha256) · [追加試行](visual-addendum.md)

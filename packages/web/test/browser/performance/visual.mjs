@@ -83,7 +83,7 @@ async function transition(page, { selector, kind, label, directory }, trigger) {
   return { clip, samples, bracket: null };
 }
 
-export async function observeVisuals(page, count, delay, directory) {
+export async function observeStartupVisuals(page, count, delay, directory) {
   const record = {};
   for (const phase of ["cold", "warm"]) {
     await page.evaluate(() => loadometryPerformance.destroy());
@@ -107,6 +107,11 @@ export async function observeVisuals(page, count, delay, directory) {
       loadometryPerformance.startup(),
     );
   }
+  return record;
+}
+
+export async function observeInputVisuals(page, directory) {
+  const record = {};
   const button = await bounds(page, "#finish");
   const input = await bounds(page, "#entry");
   for (const kind of ["typing", "button"]) {
@@ -138,4 +143,10 @@ export async function observeVisuals(page, count, delay, directory) {
     assert.equal(record[kind].event?.kind, kind);
   }
   return record;
+}
+
+export async function observeVisuals(page, count, delay, directory) {
+  const startup = await observeStartupVisuals(page, count, delay, directory);
+  const input = await observeInputVisuals(page, directory);
+  return { ...startup, ...input };
 }

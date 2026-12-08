@@ -49,3 +49,5 @@ node packages/web/test/browser/integrated-qualification.mjs
 ```
 
 [Phase 4C-A の機能測定手順](../phase-4c-a/reproduce.md) · [実機手順](physical-device-procedure.md)
+
+全台数の可視入力対照を再現するコマンドと追加 raw のキーは別紙に記載した。追加観測は各エンジン 4 ブロックで、基本画像の 3 組とは独立している。[全台数の追加画像観測](visual-addendum.md)

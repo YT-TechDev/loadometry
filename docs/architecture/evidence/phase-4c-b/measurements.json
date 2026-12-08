@@ -73,6 +73,14 @@
         "cost": 4,
         "quiet": 4,
         "visual": 3
+      },
+      "additionalVisual": {
+        "path": "raw/visible-chromium.json.gz",
+        "sha256": "5115fe694eaf8918ba4845bbc8da10d126985a4b859e504bc8fa6f5658c238da",
+        "startedAt": "2026-12-08T16:12:36.792Z",
+        "completedAt": "2026-12-08T16:12:53.666Z",
+        "pairedBlocks": 4,
+        "rows": 16
       }
     },
     "webkit": {
@@ -99,6 +107,14 @@
         "cost": 4,
         "quiet": 4,
         "visual": 3
+      },
+      "additionalVisual": {
+        "path": "raw/visible-webkit.json.gz",
+        "sha256": "936a4c66665f4cba4bcd3da3dd31e5e59c28bb8ed23f7d4a366f4e7e151aaa78",
+        "startedAt": "2026-12-08T16:12:54.304Z",
+        "completedAt": "2026-12-08T16:13:13.261Z",
+        "pairedBlocks": 4,
+        "rows": 16
       }
     },
     "firefox": {
@@ -125,6 +141,14 @@
         "cost": 4,
         "quiet": 4,
         "visual": 3
+      },
+      "additionalVisual": {
+        "path": "raw/visible-firefox.json.gz",
+        "sha256": "dacd5da2b3b842a2f66b7cd84105a1e34073eed9c5d48283448b8d504685f0db",
+        "startedAt": "2026-12-08T16:13:14.045Z",
+        "completedAt": "2026-12-08T16:14:03.744Z",
+        "pairedBlocks": 4,
+        "rows": 16
       }
     }
   },
