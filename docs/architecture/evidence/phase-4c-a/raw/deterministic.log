@@ -1,0 +1,138 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> loadometry-web-foundation@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> loadometry-web-foundation@0.0.0 lint
+> biome check .
+
+test/browser/server.mjs:30:58 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    29 │ async function bootstrapScript(name) {
+  > 30 │   const source = await readFile(resolve(dist, "private", name + ".js"), "utf8");
+       │                                                          ^^^^^^^^^^^^
+    31 │   if (source.toLowerCase().includes("</script"))
+    32 │     throw new Error("Bootstrap cannot be inlined");
+  
+  i Unsafe fix: Use a template literal.
+  
+     28  28 │   
+     29  29 │   async function bootstrapScript(name) {
+     30     │ - ··const·source·=·await·readFile(resolve(dist,·"private",·name·+·".js"),·"utf8");
+         30 │ + ··const·source·=·await·readFile(resolve(dist,·"private",·`${name}.js`),·"utf8");
+     31  31 │     if (source.toLowerCase().includes("</script"))
+     32  32 │       throw new Error("Bootstrap cannot be inlined");
+  
+
+test/browser/server.mjs:33:10 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │   if (source.toLowerCase().includes("</script"))
+    32 │     throw new Error("Bootstrap cannot be inlined");
+  > 33 │   return "<script>" + source + "</script>";
+       │          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    34 │ }
+    35 │ 
+  
+  i Unsafe fix: Use a template literal.
+  
+     31  31 │     if (source.toLowerCase().includes("</script"))
+     32  32 │       throw new Error("Bootstrap cannot be inlined");
+     33     │ - ··return·"<script>"·+·source·+·"</script>";
+         33 │ + ··return·`<script>${source}</script>`;
+     34  34 │   }
+     35  35 │   
+  
+
+test/browser/server.mjs:70:32 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    68 │         file.endsWith(".js") &&
+    69 │         !file.startsWith(resolve(dist, "private") + sep) &&
+  > 70 │         !privilegedSources.has("/dist/" + file.slice(dist.length + 1))
+       │                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    71 │       ) {
+    72 │         body = await readFile(file);
+  
+  i Unsafe fix: Use a template literal.
+  
+     68  68 │           file.endsWith(".js") &&
+     69  69 │           !file.startsWith(resolve(dist, "private") + sep) &&
+     70     │ - ········!privilegedSources.has("/dist/"·+·file.slice(dist.length·+·1))
+         70 │ + ········!privilegedSources.has(`/dist/${file.slice(dist.length·+·1)}`)
+     71  71 │         ) {
+     72  72 │           body = await readFile(file);
+  
+
+Checked 42 files in 104ms. No fixes applied.
+Found 3 infos.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> loadometry-web-foundation@0.0.0 test
+> npm run build && node --test test/*.test.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> loadometry-web-foundation@0.0.0 build
+> tsc -p tsconfig.json && node test/browser/build-bootstrap.mjs
+
+✔ A · only a successful commit establishes the origin (2.490202ms)
+✔ A · readings are finite and monotonic in acquisition order (0.687041ms)
+✔ B · explicit pauses keep whole ticks and duplicates preserve the segment (0.316888ms)
+✔ A · reject multiplication and addition overflow before exposing a tick (0.25787ms)
+✔ B / T1 · a static commit anchors later full motion (11.312716ms)
+✔ C / R6 · obsolete frame cannot consume or replace the current request (1.260377ms)
+✔ D / Q10 · early timer rechecks the lower bound and withdrawal revokes it (1.108888ms)
+✔ E / R1 and R8 · reentry publishes only the latest staging at the next wake (1.548801ms)
+✔ F / Q11 · late init releases its original resource once (1.169524ms)
+✔ G / Q19 · invalid dimensions stop before acquisition (0.450027ms)
+✔ H / H-02 · preparation receives an immutable, owned admitted pose (3.19812ms)
+✔ Q06/Q09 · repeated samples and late wakes use the slot clock, not frame time (1.102134ms)
+✔ Q07 · safe tick boundary, and local failure on the next tick (1.976449ms)
+✔ Q08 · explicit pause holds time, application suppression does not (0.676008ms)
+✔ T2 · pause and resume before readiness or deadline add zero ticks (0.585879ms)
+✔ T3 · first commit holds B=0 while paused, including reduced motion (0.995083ms)
+✔ T4 · reducing motion does not freeze the running clock before explicit pause (0.699994ms)
+✔ T5 · a hidden or zero ready activation has no origin, including after replacement (1.042588ms)
+✔ T6 · hidden and zero size suppress work, with a running clock on restoration (0.842603ms)
+✔ T7 · combined pause, zero size and reduction in both restoration orders (0.881716ms)
+✔ T8 / R2 · reduction during moving prepare invalidates its sample and provisional origin (1.116965ms)
+✔ R1 · size changes away and back invalidate an already-open attempt (0.866312ms)
+✔ R3 · destroy detaches synchronously, releases idle resources, and fences entered resize (2.125833ms)
+ℹ commit → resize-enter → detach → unsubscribe → release-X → resize-exit → release-A
+✔ R4 · a generation-bound withdrawal removes an earlier commit during prepare (0.588892ms)
+✔ R5/R7 · replacement survives deferred cleanup failure and releases each original once (0.956216ms)
+ℹ commit → detach → unsubscribe → end-G-use → release-GA → release-GX → commit → cancel-frame → detach → unsubscribe → release-BX → release-BA
+✔ Q11/Q20 · partial initialization and late rejection settle only their own obligations (1.826235ms)
+✔ Q13 · detected slot or installed root loss is terminal in every checked state (1.344051ms)
+✔ Q14 · 1000 controlled cycles leave zero owned registrations, surfaces or acquisitions (52.683039ms)
+ℹ acquired=666 released=666 outstanding=0; timers=0 frames=0 subscriptions=0 attached=0
+✔ Q15 · unrelated slots retain their own duration, token and pose after a fault (2.710643ms)
+✔ Q16 · a second evaluator call that overwrites the shared buffer cannot change the open pose (0.776431ms)
+✔ Q17 · unknown preference and g=0 stay static and redraw once at fractional size (1.103346ms)
+✔ Q19 · input, mathematical and binding failures preserve their categories (1.501921ms)
+✔ Q20 · unsafe staging is refused and a partial native write is detached before cleanup (1.26585ms)
+✔ Q19 · a duplicate show after a fault has no retry authority (0.776865ms)
+✔ Q10 · long delays are staged without wrap and eligibility restoration rechecks the deadline (0.412591ms)
+✔ Q13/Q20 · retirement disarms, detaches, unsubscribes and then releases even during acquisition (1.23769ms)
+ℹ commit → cancel-frame → detach → unsubscribe → release-A
+✔ SVG envelope is the least upper binary64 sum for exact M-POSE magnitudes (1.638934ms)
+✔ Host admission rejects sign, overlap, drift, identity and cap violations before projection (1.19386ms)
+✔ binary64 contact and first positive gap choose different topology before narrowing (1.333549ms)
+✔ submitted vertices are centered and pre-clip contained at k=.90 and k=1 (56.445481ms)
+✔ face centroids follow exact sign-key order and one uniform fixed orthographic fit (2.580154ms)
+✔ SVG rejects invalid or unusable extents and unknown local palettes (0.38277ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.970151
