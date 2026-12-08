@@ -1,0 +1,1707 @@
+{
+  "baseline": {
+    "head": "0699bd31cb96e55476c4d3067efd189cb5116247",
+    "tree": "0ef0b84222b569aaca39291ddf94ab1ae41618a7"
+  },
+  "trialRuntimeDiffSha256": "be1ec41f7540af326eec7a43682fb9df9dd8584cb4f601087adeded99d6f9ade",
+  "browsers": {
+    "chromium": {
+      "version": "145.0.7632.6",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36",
+      "ordinaryWasm": {
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "control": "success",
+        "cubes": 8
+      },
+      "operationsMatchInSameOriginIframe": true,
+      "operations": [
+        {
+          "location": "Node.prototype",
+          "property": "ownerDocument",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get ownerDocument",
+          "source": "function get ownerDocument() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "parentNode",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get parentNode",
+          "source": "function get parentNode() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "isConnected",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get isConnected",
+          "source": "function get isConnected() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "firstChild",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get firstChild",
+          "source": "function get firstChild() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "defaultView",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get defaultView",
+          "source": "function get defaultView() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "appendChild",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "appendChild",
+          "source": "function appendChild() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "removeChild",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "removeChild",
+          "source": "function removeChild() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Element.prototype",
+          "property": "setAttribute",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "setAttribute",
+          "source": "function setAttribute() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Element.prototype",
+          "property": "attachShadow",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "attachShadow",
+          "source": "function attachShadow() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "createElement",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "createElement",
+          "source": "function createElement() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "createElementNS",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "createElementNS",
+          "source": "function createElementNS() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Window",
+          "property": "cancelAnimationFrame",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "cancelAnimationFrame",
+          "source": "function cancelAnimationFrame() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        },
+        {
+          "location": "Window",
+          "property": "clearTimeout",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "clearTimeout",
+          "source": "function clearTimeout() { [native code] }",
+          "accepted": true,
+          "trialAccepted": true
+        }
+      ],
+      "baseline": {
+        "local": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 16300,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.50815
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 32900,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.51645
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 49600,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5248
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 66200,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5331
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "iframeSlot": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 16699,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5083495
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 33300,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.51665
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 50000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.525
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 66699,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5333495
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "demo": {
+          "visualMounts": 6,
+          "status": "Visual active"
+        }
+      },
+      "unshippedTrial": {
+        "local": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 16500,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.50825
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 33100,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.51655
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 49800,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5249
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 66500,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.53325
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "iframeSlot": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 16500,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.50825
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 33200,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5166
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 49800,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5249
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 66500,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.53325
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "demo": {
+          "visualMounts": 6,
+          "status": "Visual active"
+        }
+      },
+      "legacyProbe": {
+        "mutationEvent": "undefined",
+        "observedSync": [],
+        "beforeMicrotask": 0,
+        "afterMicrotask": 6
+      },
+      "wrapperProbe": {
+        "native": {
+          "source": "function setAttribute() { [native code] }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "namedJS": {
+          "source": "setAttribute(name, value) { invoked++; return Reflect.apply(native, this, [name, value]); }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "boundNative": {
+          "source": "function () { [native code] }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "bound setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "boundJS": {
+          "source": "function () { [native code] }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "bound setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "renamedBoundNative": {
+          "source": "function () { [native code] }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "renamedBoundJS": {
+          "source": "function () { [native code] }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "proxy": {
+          "source": "function () { [native code] }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "invoked": 1,
+        "intended": null,
+        "foreign": "observed"
+      }
+    },
+    "webkit": {
+      "version": "26.0",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+      "ordinaryWasm": {
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "control": "success",
+        "cubes": 8
+      },
+      "operationsMatchInSameOriginIframe": true,
+      "operations": [
+        {
+          "location": "Node.prototype",
+          "property": "ownerDocument",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get ownerDocument",
+          "source": "function ownerDocument() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get ownerDocument",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "parentNode",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get parentNode",
+          "source": "function parentNode() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get parentNode",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "isConnected",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get isConnected",
+          "source": "function isConnected() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get isConnected",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "firstChild",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get firstChild",
+          "source": "function firstChild() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get firstChild",
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "defaultView",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get defaultView",
+          "source": "function defaultView() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get defaultView",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "appendChild",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "appendChild",
+          "source": "function appendChild() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: appendChild",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "removeChild",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "removeChild",
+          "source": "function removeChild() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: removeChild",
+          "trialAccepted": true
+        },
+        {
+          "location": "Element.prototype",
+          "property": "setAttribute",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "setAttribute",
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: setAttribute",
+          "trialAccepted": true
+        },
+        {
+          "location": "Element.prototype",
+          "property": "attachShadow",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "attachShadow",
+          "source": "function attachShadow() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: attachShadow",
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "createElement",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "createElement",
+          "source": "function createElement() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: createElement",
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "createElementNS",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "createElementNS",
+          "source": "function createElementNS() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: createElementNS",
+          "trialAccepted": true
+        },
+        {
+          "location": "Window",
+          "property": "cancelAnimationFrame",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "cancelAnimationFrame",
+          "source": "function cancelAnimationFrame() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: cancelAnimationFrame",
+          "trialAccepted": true
+        },
+        {
+          "location": "Window",
+          "property": "clearTimeout",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "clearTimeout",
+          "source": "function clearTimeout() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: clearTimeout",
+          "trialAccepted": true
+        }
+      ],
+      "baseline": {
+        "local": {
+          "events": {
+            "acquire": 1,
+            "allocated": 0,
+            "frameAttempts": 0,
+            "armed": 0,
+            "deliveries": 0,
+            "samples": [],
+            "commits": 0
+          },
+          "diagnostics": [
+            {
+              "category": "initialization",
+              "stage": "acquire",
+              "name": "Error",
+              "cause": "Unavailable native SVG operation: get ownerDocument"
+            }
+          ],
+          "children": 0,
+          "remaining": 0
+        },
+        "iframeSlot": {
+          "events": {
+            "acquire": 1,
+            "allocated": 0,
+            "frameAttempts": 0,
+            "armed": 0,
+            "deliveries": 0,
+            "samples": [],
+            "commits": 0
+          },
+          "diagnostics": [
+            {
+              "category": "initialization",
+              "stage": "acquire",
+              "name": "Error",
+              "cause": "Unavailable native SVG operation: get ownerDocument"
+            }
+          ],
+          "children": 0,
+          "remaining": 0
+        },
+        "demo": {
+          "visualMounts": 0,
+          "status": "Visual active"
+        }
+      },
+      "unshippedTrial": {
+        "local": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 58000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.529
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 63000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5315
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 80000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.54
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 96000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.548
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "iframeSlot": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 16000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.508
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 32000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.516
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 48000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.524
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 64000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.532
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "demo": {
+          "visualMounts": 6,
+          "status": "Visual active"
+        }
+      },
+      "legacyProbe": {
+        "mutationEvent": "undefined",
+        "observedSync": [],
+        "beforeMicrotask": 0,
+        "afterMicrotask": 6
+      },
+      "wrapperProbe": {
+        "native": {
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "namedJS": {
+          "source": "setAttribute(name, value) { invoked++; return Reflect.apply(native, this, [name, value]); }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "boundNative": {
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "bound setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "boundJS": {
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "bound setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "renamedBoundNative": {
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "renamedBoundJS": {
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "proxy": {
+          "source": "function ProxyObject() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "invoked": 1,
+        "intended": null,
+        "foreign": "observed"
+      }
+    },
+    "firefox": {
+      "version": "146.0.1",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0",
+      "ordinaryWasm": {
+        "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683",
+        "bytes": 11803,
+        "control": "success",
+        "cubes": 8
+      },
+      "operationsMatchInSameOriginIframe": true,
+      "operations": [
+        {
+          "location": "Node.prototype",
+          "property": "ownerDocument",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get ownerDocument",
+          "source": "function ownerDocument() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get ownerDocument",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "parentNode",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get parentNode",
+          "source": "function parentNode() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get parentNode",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "isConnected",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get isConnected",
+          "source": "function isConnected() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get isConnected",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "firstChild",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get firstChild",
+          "source": "function firstChild() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get firstChild",
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "defaultView",
+          "accessor": true,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "get defaultView",
+          "source": "function defaultView() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: get defaultView",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "appendChild",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "appendChild",
+          "source": "function appendChild() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: appendChild",
+          "trialAccepted": true
+        },
+        {
+          "location": "Node.prototype",
+          "property": "removeChild",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "removeChild",
+          "source": "function removeChild() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: removeChild",
+          "trialAccepted": true
+        },
+        {
+          "location": "Element.prototype",
+          "property": "setAttribute",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "setAttribute",
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: setAttribute",
+          "trialAccepted": true
+        },
+        {
+          "location": "Element.prototype",
+          "property": "attachShadow",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "attachShadow",
+          "source": "function attachShadow() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: attachShadow",
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "createElement",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "createElement",
+          "source": "function createElement() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: createElement",
+          "trialAccepted": true
+        },
+        {
+          "location": "Document.prototype",
+          "property": "createElementNS",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "createElementNS",
+          "source": "function createElementNS() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: createElementNS",
+          "trialAccepted": true
+        },
+        {
+          "location": "Window",
+          "property": "cancelAnimationFrame",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "cancelAnimationFrame",
+          "source": "function cancelAnimationFrame() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: cancelAnimationFrame",
+          "trialAccepted": true
+        },
+        {
+          "location": "Window",
+          "property": "clearTimeout",
+          "accessor": false,
+          "own": true,
+          "owner": "entry",
+          "descriptor": {
+            "configurable": true,
+            "enumerable": true,
+            "writable": true,
+            "set": "undefined"
+          },
+          "runtimeName": "clearTimeout",
+          "source": "function clearTimeout() {\n    [native code]\n}",
+          "accepted": "Unavailable native SVG operation: clearTimeout",
+          "trialAccepted": true
+        }
+      ],
+      "baseline": {
+        "local": {
+          "events": {
+            "acquire": 1,
+            "allocated": 0,
+            "frameAttempts": 0,
+            "armed": 0,
+            "deliveries": 0,
+            "samples": [],
+            "commits": 0
+          },
+          "diagnostics": [
+            {
+              "category": "initialization",
+              "stage": "acquire",
+              "name": "Error",
+              "cause": "Unavailable native SVG operation: get ownerDocument"
+            }
+          ],
+          "children": 0,
+          "remaining": 0
+        },
+        "iframeSlot": {
+          "events": {
+            "acquire": 1,
+            "allocated": 0,
+            "frameAttempts": 0,
+            "armed": 0,
+            "deliveries": 0,
+            "samples": [],
+            "commits": 0
+          },
+          "diagnostics": [
+            {
+              "category": "initialization",
+              "stage": "acquire",
+              "name": "Error",
+              "cause": "Unavailable native SVG operation: get ownerDocument"
+            }
+          ],
+          "children": 0,
+          "remaining": 0
+        },
+        "demo": {
+          "visualMounts": 0,
+          "status": "Visual active"
+        }
+      },
+      "unshippedTrial": {
+        "local": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 16000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.508
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 31000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5155
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 52000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.526
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 65000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5325
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "iframeSlot": {
+          "events": {
+            "acquire": 1,
+            "allocated": 1,
+            "frameAttempts": 6,
+            "armed": 6,
+            "deliveries": 5,
+            "samples": [
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 0,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 18000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.509
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 33000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.5165
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 50000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.525
+              },
+              {
+                "sample": {
+                  "kind": "timed",
+                  "ticks": 68000,
+                  "duration": 1500000
+                },
+                "status": "success",
+                "firstRho": 0.534
+              }
+            ],
+            "commits": 5
+          },
+          "diagnostics": [],
+          "children": 1,
+          "remaining": 0
+        },
+        "demo": {
+          "visualMounts": 6,
+          "status": "Visual active"
+        }
+      },
+      "legacyProbe": {
+        "mutationEvent": "undefined",
+        "observedSync": [],
+        "beforeMicrotask": 0,
+        "afterMicrotask": 6
+      },
+      "wrapperProbe": {
+        "native": {
+          "source": "function setAttribute() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "namedJS": {
+          "source": "setAttribute(name, value) { invoked++; return Reflect.apply(native, this, [name, value]); }",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "boundNative": {
+          "source": "function() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "bound setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "boundJS": {
+          "source": "function() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "bound setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "renamedBoundNative": {
+          "source": "function() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "renamedBoundJS": {
+          "source": "function() {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "proxy": {
+          "source": "function () {\n    [native code]\n}",
+          "own": {
+            "length": {
+              "value": 2,
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            },
+            "name": {
+              "value": "setAttribute",
+              "writable": false,
+              "enumerable": false,
+              "configurable": true
+            }
+          },
+          "sameProto": true
+        },
+        "invoked": 1,
+        "intended": null,
+        "foreign": "observed"
+      }
+    }
+  }
+}
