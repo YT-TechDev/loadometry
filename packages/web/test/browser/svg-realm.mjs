@@ -295,11 +295,20 @@ async function trustControls(page, origin) {
         calls++;
         throw new Error("Ambient operation used");
       };
-      const operations = [
+      const getters = [
         [window, "requestAnimationFrame"],
         [window, "cancelAnimationFrame"],
         [window, "setTimeout"],
         [window, "clearTimeout"],
+        [Node.prototype, "ownerDocument"],
+        [Node.prototype, "isConnected"],
+        [Document.prototype, "defaultView"],
+        [Document.prototype, "activeElement"],
+      ];
+      const descriptors = getters.map(([object, key]) =>
+        Object.getOwnPropertyDescriptor(object, key),
+      );
+      const operations = [
         [Performance.prototype, "now"],
         [ResizeObserver.prototype, "observe"],
         [ResizeObserver.prototype, "disconnect"],
@@ -324,6 +333,8 @@ async function trustControls(page, origin) {
       const startCalls = calls;
       let live;
       try {
+        for (const [object, key] of getters)
+          Object.defineProperty(object, key, { configurable: true, get: trap });
         for (let i = 0; i < operations.length; i++) replace(trap, i);
         slot.appendChild = trap;
         slot.removeChild = trap;
@@ -347,7 +358,24 @@ async function trustControls(page, origin) {
         host.destroy();
       } finally {
         originals.forEach(replace);
+        for (const [index, [object, key]] of getters.entries()) {
+          if (descriptors[index])
+            Object.defineProperty(object, key, descriptors[index]);
+          else Reflect.deleteProperty(object, key);
+        }
         remove(slot);
+      }
+      let delayCoercions = 0;
+      let invalidDelay;
+      try {
+        fixture.wake("timer", trap, {
+          [Symbol.toPrimitive]() {
+            delayCoercions++;
+            return 0;
+          },
+        });
+      } catch (error) {
+        invalidDelay = [error.category, error.stage];
       }
       return {
         cases,
@@ -358,6 +386,8 @@ async function trustControls(page, origin) {
         proxyGets,
         live,
         ambientCalls: calls - startCalls,
+        invalidDelay,
+        delayCoercions,
       };
     },
     { motion, marker },
@@ -382,6 +412,8 @@ async function trustControls(page, origin) {
     diagnostic: [],
   });
   assert.equal(result.ambientCalls, 0);
+  assert.equal(result.delayCoercions, 0);
+  assert.deepEqual(result.invalidDelay, ["initialization", "capability"]);
   console.log(
     "PASS post-capture wrappers, replaced globals, capabilities, HTML brands and deliberately late lookup control",
   );
@@ -514,46 +546,92 @@ async function reentry(page, origin, engine) {
   assert.equal(result.foreignAfterAppRemoval, "late-disconnect");
   assert.deepEqual(result.settled, { frames: 0, listeners: 0, live: [] });
 
-  await openControl(page);
-  await inspect(page, "#controlled");
-  const focused = await page.evaluate(() => {
-    const shell = caseSvg.element();
-    const root = svgUnderTest;
-    let before;
-    let blurs = 0;
-    shell.addEventListener("blur", () => {
-      blurs++;
-      before = root.isConnected;
+  for (const action of ["withdraw", "publish"]) {
+    await openControl(page);
+    await inspect(page, "#controlled");
+    const focused = await page.evaluate((action) => {
+      const shell = caseSvg.element();
+      const root = svgUnderTest;
+      let before;
+      let blurs = 0;
+      let diagnosticsAtDetach;
+      let focusWasSet = false;
+      const mutations = new MutationObserver(() => {});
+      mutations.observe(root, { attributes: true, subtree: true });
+      shell.addEventListener("blur", () => {
+        blurs++;
+        before = root.isConnected;
+      });
+      const focusShell = () => {
+        shell.removeAttribute("inert");
+        shell.tabIndex = 0;
+        shell.focus();
+        focusWasSet = document.activeElement === shell;
+      };
+      caseSvg.hooks.beforeDetach = () => {
+        diagnosticsAtDetach ??= requestSvg
+          .diagnostics()
+          .map(({ stage }) => stage);
+      };
+      if (action === "publish") {
+        caseSvg.hooks.beforeGuard = focusShell;
+        const originalError = window.Error;
+        let ambientConstruction = 0;
+        window.Error = function AmbientError(...args) {
+          ambientConstruction++;
+          return new originalError(...args);
+        };
+        try {
+          caseSvg.fire(385);
+        } finally {
+          window.Error = originalError;
+        }
+        if (ambientConstruction)
+          throw new Error("Ownership diagnostics used an ambient constructor");
+      } else {
+        focusShell();
+        requestSvg.withdraw();
+      }
+      const immediate = {
+        privateGone: !root.isConnected,
+        shellRemains: shell.isConnected,
+        blurs,
+        retained: requestSvg
+          .diagnostics()
+          .some(({ cause }) => cause?.outstandingMount === shell),
+      };
+      const diagnostics = requestSvg.diagnostics().map(({ stage }) => stage);
+      const writes = mutations.takeRecords().length;
+      mutations.disconnect();
+      shell.blur();
+      shell.remove();
+      caseSvg.destroy();
+      document.querySelector("#controlled").remove();
+      return {
+        focusWasSet,
+        immediate,
+        blurs,
+        before,
+        diagnosticsAtDetach,
+        diagnostics,
+        writes,
+      };
+    }, action);
+    assert.deepEqual(focused, {
+      focusWasSet: true,
+      immediate: {
+        privateGone: true,
+        shellRemains: true,
+        blurs: 0,
+        retained: true,
+      },
+      blurs: 1,
+      before: false,
+      diagnosticsAtDetach: [],
+      diagnostics: action === "publish" ? ["ownership", "detach"] : ["detach"],
+      writes: 0,
     });
-    shell.removeAttribute("inert");
-    shell.tabIndex = 0;
-    shell.focus();
-    const focused = document.activeElement === shell;
-    requestSvg.withdraw();
-    const immediate = {
-      privateGone: !root.isConnected,
-      shellRemains: shell.isConnected,
-      blurs,
-      retained: requestSvg
-        .diagnostics()
-        .some(({ cause }) => cause?.outstandingMount === shell),
-    };
-    shell.blur();
-    shell.remove();
-    document.querySelector("#controlled").remove();
-    return { focused, immediate, blurs, before };
-  });
-  assert.deepEqual(focused, {
-    focused: true,
-    immediate: {
-      privateGone: true,
-      shellRemains: true,
-      blurs: 0,
-      retained: true,
-    },
-    blurs: 1,
-    before: false,
-  });
+  }
   console.log(
     "PASS real visible writes, deferred observers, CE/coercion and blur controls, reparenting, outstanding foreign/focused shell identity",
   );
@@ -624,6 +702,138 @@ async function delayedAndAdopted(page, origin) {
   console.log(
     "PASS stale timer identity, old activation fencing and foreign-document adoption",
   );
+}
+
+async function abortAndLateRelease(page, origin) {
+  await page.goto(`${origin}/host`);
+  await loadControl(page);
+  const result = await page.evaluate(async (motion) => {
+    const slot = document.createElement("div");
+    slot.style.cssText = "width:160px;height:160px";
+    document.body.appendChild(slot);
+    const controlled = svgControl.create(slot, motion, 160, 160);
+    const events = controlled.events;
+    const owned = {};
+    let returned;
+    let resolveLate;
+    let releaseCount = 0;
+    let abortCount = 0;
+    const resource = new Promise((resolve) => {
+      resolveLate = resolve;
+    });
+    let released;
+    const settlement = new Promise((resolve) => {
+      released = resolve;
+    });
+    controlled.hooks.initialize = async (acquisitions, signal) => {
+      signal.addEventListener(
+        "abort",
+        () => {
+          abortCount++;
+          events.push(`abort:${signal.aborted}:${controlled.listeners.size}`);
+        },
+        { once: true },
+      );
+      await acquisitions.acquireAsync(
+        "late",
+        () => {
+          events.push("acquire:late");
+          return resource;
+        },
+        (value) => {
+          returned = value;
+          releaseCount++;
+          events.push("release:late");
+          released();
+          throw new Error("Old resource release fault");
+        },
+      );
+      events.push("settle:late");
+    };
+    const old = controlled.host.show();
+    const beforeAbort = controlled.outstanding();
+    let ambientAbort = 0;
+    const originalAbort = AbortController.prototype.abort;
+    AbortController.prototype.abort = () => {
+      ambientAbort++;
+    };
+    try {
+      old.withdraw();
+    } finally {
+      AbortController.prototype.abort = originalAbort;
+    }
+    const afterAbort = controlled.outstanding();
+    delete controlled.hooks.initialize;
+    const current = controlled.host.show();
+    await Promise.resolve();
+    controlled.fire(10);
+    const originalMount = controlled.element();
+    const currentWake = [...controlled.frames][0];
+
+    resolveLate(owned);
+    await settlement;
+    await Promise.resolve();
+    const currentPreserved =
+      controlled.element() === originalMount &&
+      controlled.frames.has(currentWake);
+    controlled.fire(385);
+    current.withdraw();
+    const afterWithdrawal = {
+      mounted: !!controlled.element(),
+      outstanding: controlled.outstanding(),
+      old: old.diagnostics().map(({ category, stage }) => [category, stage]),
+      current: current.diagnostics(),
+    };
+    const commitIds = controlled.commits.map(({ id }) => id);
+    controlled.destroy();
+    slot.remove();
+    return {
+      beforeAbort,
+      afterAbort,
+      abortCount,
+      ambientAbort,
+      releaseCount,
+      originalIdentity: owned === returned,
+      currentPreserved,
+      afterWithdrawal,
+      commitIds,
+      events,
+    };
+  }, motion);
+  const empty = { frames: 0, listeners: 0, live: [] };
+  assert.deepEqual(result.beforeAbort, {
+    frames: 0,
+    listeners: 1,
+    live: ["A1", "X1"],
+  });
+  assert.deepEqual(result.afterAbort, empty);
+  assert.equal(result.abortCount, 1);
+  assert.equal(result.ambientAbort, 0);
+  assert.equal(result.releaseCount, 1);
+  assert.equal(result.originalIdentity, true);
+  assert.equal(result.currentPreserved, true);
+  assert.deepEqual(result.commitIds, [2, 2]);
+  assert.deepEqual(result.afterWithdrawal, {
+    mounted: false,
+    outstanding: empty,
+    old: [["cleanup", "late"]],
+    current: [],
+  });
+  const order = [
+    "abort:true:0",
+    "release:A1",
+    "commit:2",
+    "release:late",
+    "settle:late",
+  ];
+  const positions = order.map((event) => result.events.indexOf(event));
+  assert.ok(
+    positions.every(
+      (index, i) => index >= 0 && (!i || index > positions[i - 1]),
+    ),
+  );
+  assert.ok(!result.events.includes("acquire:S1"));
+  console.log(JSON.stringify({ abortAndLateRelease: result }));
 }
 
 async function documentLifecycle(page, origin) {
@@ -849,6 +1059,7 @@ try {
       await exerciseSvg(page, browser, server.origin, inspect, inspectable);
       await reentry(page, server.origin, name);
       await delayedAndAdopted(page, server.origin);
+      await abortAndLateRelease(page, server.origin);
       await documentLifecycle(page, server.origin);
       await navigation(browser, server.origin);
     } finally {

@@ -117,13 +117,14 @@ const initialSignals: Signals = {
   preference: "unknown",
 };
 const createId = Symbol;
+const NativeError = Error;
 const NativeSet = Set;
 const NativeAbort = AbortController;
 const abort = uncurry(NativeAbort.prototype.abort);
 const signal = uncurry(
   descriptor(NativeAbort.prototype, "signal")?.get ??
     (() => {
-      throw new Error("AbortSignal unavailable");
+      throw new NativeError("AbortSignal unavailable");
     }),
 ) as (controller: AbortController) => AbortSignal;
 const commitTimeline = uncurry(Timeline.prototype.commit);
@@ -217,11 +218,15 @@ export class Host {
   }
 
   destroy(): void {
+    this.#destroy();
+  }
+
+  #destroy(diagnostic?: Diagnostic): void {
     const current = this.#active;
     this.#active = undefined;
     this.#platform = undefined;
     this.#failed = undefined;
-    if (current) this.#retire(current);
+    if (current) this.#retire(current, diagnostic);
   }
 
   #start(g: Generation): void {
@@ -261,7 +266,7 @@ export class Host {
           add(g.listeners, entry);
           const cancel = subscribe();
           if (g === this.#active) entry.cancel = cancel;
-          else this.#cleanup(g, "unsubscribe", cancel);
+          else this.#cleanup(g.diagnostics, "unsubscribe", cancel);
         },
       );
     } catch (cause) {
@@ -350,12 +355,11 @@ export class Host {
     }
     if (g !== this.#active) return false;
     if (owned) return true;
-    push(g.diagnostics, {
+    this.#destroy({
       category: "host",
       stage: "ownership",
-      cause: cause ?? new Error("Slot or surface lost"),
+      cause: cause ?? new NativeError("Slot or surface lost"),
     });
-    this.destroy();
     return false;
   }
 
@@ -463,16 +467,21 @@ export class Host {
         else this.#drive(g);
       });
       if (g[kind] === token) token.cancel = cancel;
-      else this.#cleanup(g, kind, cancel);
+      else this.#cleanup(g.diagnostics, kind, cancel);
     } catch (cause) {
       this.#fail(g, { category: "initialization", stage: kind, cause });
     }
   }
 
-  #disarm(g: Generation, kind: WakeKind): void {
+  #takeWake(g: Generation, kind: WakeKind): Cancel | undefined {
     const token = g[kind];
     g[kind] = undefined;
-    if (token?.cancel) this.#cleanup(g, kind, token.cancel);
+    return token?.cancel;
+  }
+
+  #disarm(g: Generation, kind: WakeKind): void {
+    const cancel = this.#takeWake(g, kind);
+    if (cancel) this.#cleanup(g.diagnostics, kind, cancel);
   }
 
   #update(g: Generation): void {
@@ -561,32 +570,44 @@ export class Host {
     if (g !== this.#active) return;
     this.#active = undefined;
     this.#failed = { id: g.id, receipt: g.receipt };
-    push(g.diagnostics, diagnostic);
-    this.#retire(g);
+    this.#retire(g, diagnostic);
   }
 
-  #retire(g: Generation): void {
+  #retire(g: Generation, diagnostic?: Diagnostic): void {
     g.ledger.retire();
-    this.#disarm(g, "timer");
-    this.#disarm(g, "frame");
+    const timer = this.#takeWake(g, "timer");
+    const frame = this.#takeWake(g, "frame");
     const { surface, controller } = g;
     g.surface = undefined;
     g.session = undefined;
     g.controller = undefined;
-    if (surface) this.#cleanup(g, "detach", () => surface.value.detach());
+
+    // Invalidate both wake identities before native cancellation. Publish
+    // diagnostics only after withdrawing the original visual.
+    const failures: Diagnostic[] = [];
+    if (timer) this.#cleanup(failures, "timer", timer);
+    if (frame) this.#cleanup(failures, "frame", frame);
+    if (surface)
+      this.#cleanup(failures, "detach", () => surface.value.detach());
+    if (diagnostic) push(g.diagnostics, diagnostic);
+    for (let index = 0; index < failures.length; index++)
+      push(g.diagnostics, failures[index]);
+
     forEach(g.listeners, (entry: Token) => {
-      if (entry.cancel) this.#cleanup(g, "unsubscribe", entry.cancel);
+      if (entry.cancel)
+        this.#cleanup(g.diagnostics, "unsubscribe", entry.cancel);
     });
     clear(g.listeners);
-    if (controller) this.#cleanup(g, "abort", () => abort(controller));
+    if (controller)
+      this.#cleanup(g.diagnostics, "abort", () => abort(controller));
     g.ledger.drain();
   }
 
-  #cleanup(g: Generation, stage: string, release: Cancel): void {
+  #cleanup(diagnostics: Diagnostic[], stage: string, release: Cancel): void {
     try {
       release();
     } catch (cause) {
-      push(g.diagnostics, { category: "cleanup", stage, cause });
+      push(diagnostics, { category: "cleanup", stage, cause });
     }
   }
 }

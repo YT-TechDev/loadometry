@@ -200,6 +200,8 @@ function capture(view: Window & typeof globalThis) {
   };
   const wake = (kind: "frame" | "timer", deliver: Cancel, ms = 0): Cancel => {
     if (!current()) throw new CapabilityError("Enrollment is inactive");
+    if (kind === "timer" && (!isInteger(ms) || ms < 0 || ms > 2_147_483_647))
+      throw new CapabilityError("Invalid native timer delay");
     let pending = true;
     const callback = () => {
       if (!pending) return;

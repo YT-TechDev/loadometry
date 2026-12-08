@@ -2,6 +2,7 @@ import { bind, compile } from "../../experiments/wasm.js";
 import { type Enrollment, enrolled } from "../../src/browser-native.js";
 import type { Motion, Sample } from "../../src/evaluator.js";
 import { Host, type Platform, type Signals } from "../../src/host.js";
+import type { Acquisitions } from "../../src/resources.js";
 import { svgPreparation } from "../../src/svg-geometry.js";
 import { svgSurface } from "../../src/svg-surface.js";
 
@@ -40,8 +41,13 @@ export async function loadControl(identity: Enrollment) {
       const commits: { id: number; staging: string }[] = [];
       const samples: Sample[] = [];
       const hooks: {
+        initialize?: (
+          resources: Acquisitions,
+          signal: AbortSignal,
+        ) => Promise<void>;
         prepare?: () => void;
         beforeGuard?: () => void;
+        beforeDetach?: () => void;
         alterStaging?: (staging: string) => string;
         failRelease?: boolean;
       } = {};
@@ -98,6 +104,7 @@ export async function loadControl(identity: Enrollment) {
               events.push(`commit:${id}`);
             },
             detach() {
+              hooks.beforeDetach?.();
               surface.detach();
               events.push(`detach:S${id}`);
             },
@@ -111,7 +118,7 @@ export async function loadControl(identity: Enrollment) {
       };
       const host = new Host(
         platform,
-        async (resources) => {
+        async (resources, signal) => {
           const id = ++serial;
           const acquire = (name: string) =>
             resources.acquire(
@@ -131,6 +138,7 @@ export async function loadControl(identity: Enrollment) {
             );
           const a = acquire("A");
           const x = acquire("X");
+          if (hooks.initialize) await hooks.initialize(resources, signal);
           const prepare = svgPreparation(motion, coefficient);
           return {
             evaluate(config, sample) {

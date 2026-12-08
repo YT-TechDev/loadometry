@@ -1,6 +1,6 @@
 # Phase 4B-R3 trusted realm bootstrap
 
-The candidate implements the Owner-approved Candidate A for the private, top-level demo. Local implementation and regression checks passed on the three locked Playwright engines. Independent disposition of LM-4B-R1-F01 remains pending. The implementation is constrained by the Candidate A conditions supplied in the task and confirmed by the Owner. The separately named R2 Markdown and raw observation file were unavailable to the execution session, so direct report reconciliation and R2 raw digest comparison are outstanding. Sites integration is **NOT VERIFIED**, physical iPhone Safari is **PENDING**, and Production and Release remain **NOT QUALIFIED**.
+The candidate implements the Owner-approved Candidate A for the private, top-level demo. Local implementation and regression checks passed on the three locked Playwright engines. Independent disposition of LM-4B-R1-F01 remains pending. The implementation follows the Candidate A conditions confirmed by the Owner and checked against the subsequently supplied R2 report. [R2 reconciliation and follow-up traces](r2-reconciliation.md) Sites integration is **NOT VERIFIED**, physical iPhone Safari is **PENDING**, and Production and Release remain **NOT QUALIFIED**.
 
 | Reference | Identity |
 | --- | --- |
