@@ -6,13 +6,11 @@ const waitMarker = (page, predicate, selector = marker) =>
 
 export async function exercise(page) {
   const browser = await page.evaluate(async () => {
-    const [{ Host }, { browserPlatform }, { stubSurfaces }, { bind, compile }] =
-      await Promise.all([
-        import("/dist/src/host.js"),
-        import("/dist/src/browser.js"),
-        import("/dist/test/browser/stub.js"),
-        import("/dist/experiments/wasm.js"),
-      ]);
+    const [{ Host }, { stubSurfaces }, { bind, compile }] = await Promise.all([
+      import("/dist/src/host.js"),
+      import("/dist/test/browser/stub.js"),
+      import("/dist/experiments/wasm.js"),
+    ]);
     const blob = await compile("/wasm/ordinary.wasm");
     const { evaluate } = bind(await WebAssembly.instantiate(blob.module));
     document.body.innerHTML = `
@@ -35,12 +33,12 @@ export async function exercise(page) {
         JSON.stringify({ context, sample, first: pose[0] }),
     });
     const host = new Host(
-      browserPlatform(slot, stubSurfaces(slot)),
+      loadometryFixture.platform(slot, stubSurfaces(slot)),
       init,
       motion,
     );
     const spare = new Host(
-      browserPlatform(second, stubSurfaces(second)),
+      loadometryFixture.platform(second, stubSurfaces(second)),
       init,
       motion,
     );
@@ -172,13 +170,10 @@ export async function exercise(page) {
     console.log("PASS native tab visibility transition");
   } else {
     observed = await page.evaluate((selector) => {
-      Object.defineProperty(document, "visibilityState", {
-        configurable: true,
-        value: "hidden",
-      });
+      globalThis.fixtureVisibility = "hidden";
       document.dispatchEvent(new Event("visibilitychange"));
       const removed = !document.querySelector(selector);
-      Reflect.deleteProperty(document, "visibilityState");
+      delete globalThis.fixtureVisibility;
       document.dispatchEvent(new Event("visibilitychange"));
       return removed;
     }, marker);
