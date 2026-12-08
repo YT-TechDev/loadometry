@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "target": {
+    "head": "a93d34bef7a65d08898527b3eaaefd09e4d225c4",
+    "tree": "d03a818e5699d2b393d546e2097e17b5f089311a"
+  },
+  "assets": {
+    "/svg": {
+      "raw": 44898,
+      "gzip": 12086,
+      "brotli": 10483,
+      "sha256": "aa26983ca013a38329a723f3af6eca430e8484f9391de4313670149e371a9723"
+    },
+    "/dist/test/browser/svg-demo.js": {
+      "raw": 2617,
+      "gzip": 905,
+      "brotli": 764,
+      "sha256": "ad3e691212db9c26f7cd7c7bb748d4bc47c61b2af3032a46381cc339cf743ad9"
+    },
+    "/dist/experiments/wasm.js": {
+      "raw": 3890,
+      "gzip": 1331,
+      "brotli": 1180,
+      "sha256": "3214ba39b97a132afd368a0d5e64b7579b7f564f05fcbbc52cf5db1b866e2a07"
+    },
+    "/dist/experiments/pose-input.js": {
+      "raw": 208,
+      "gzip": 141,
+      "brotli": 109,
+      "sha256": "bf64c426afe0850349d34e90f3b4821981e2deac02f68e4132c5b73a7ca6d121"
+    },
+    "/wasm/ordinary.wasm": {
+      "raw": 11803,
+      "gzip": 5442,
+      "brotli": 4978,
+      "sha256": "867f4ada6d0375e39273066a11ab5595401684fd61043ecda621fdc8bf535683"
+    },
+    "inline demo.js (part of /svg)": {
+      "raw": 40460,
+      "gzip": 10438,
+      "brotli": 9184,
+      "sha256": "a776fb85221fc9b7a6e8a40b25f5dbd26bd14c3312505b098d457822e3ffe604"
+    }
+  },
+  "locks": {
+    "Cargo.lock": "ff3ff5a1e607748b85f186625e8f556a89304ab27ceaf4e5e02c37e733f14a99",
+    "packages/web/experiments/wasm/Cargo.lock": "28b77b7a3aae3fd523657f598fe00e72c5fce5de2327fc1bf83e8297b8f2aa6c",
+    "packages/web/package-lock.json": "dabbd0135885303e6c09a1ea26904622747ec74eb2d0734aa1c71e64680ef819",
+    "rust-toolchain.toml": "980c9752cb40dca3265ce4e3e31de1c369b469c9837be059b806ea93fe76799d"
+  },
+  "engines": {
+    "chromium": {
+      "browserVersion": "145.0.7632.6",
+      "raw": {
+        "path": "raw/chromium.json.gz",
+        "sha256": "33450945747e05418eb90d57f5ed9c437bed82a982bc07576b346b45ea675148"
+      },
+      "pilot": {
+        "path": "raw/pilot-chromium.json.gz",
+        "sha256": "95149da856ab2880bc5725e8480228c334163f88a709a8673bcbe67f097828e0"
+      },
+      "startedAt": "2026-12-08T15:57:32.241Z",
+      "completedAt": "2026-12-08T15:59:30.046Z",
+      "rows": {
+        "primary": 24,
+        "diagnostics": 24,
+        "quiet": 16,
+        "visual": 6,
+        "transfers": 3
+      },
+      "pairedBlockCounts": {
+        "primary": 6,
+        "cost": 4,
+        "quiet": 4,
+        "visual": 3
+      },
+      "additionalVisual": {
+        "path": "raw/visible-chromium.json.gz",
+        "sha256": "5115fe694eaf8918ba4845bbc8da10d126985a4b859e504bc8fa6f5658c238da",
+        "startedAt": "2026-12-08T16:12:36.792Z",
+        "completedAt": "2026-12-08T16:12:53.666Z",
+        "pairedBlocks": 4,
+        "rows": 16
+      }
+    },
+    "webkit": {
+      "browserVersion": "26.0",
+      "raw": {
+        "path": "raw/webkit.json.gz",
+        "sha256": "813ef5197ea9f27db69dae8f3ffad4040493eafce54d6125a412515348e0edb1"
+      },
+      "pilot": {
+        "path": "raw/pilot-webkit.json.gz",
+        "sha256": "c9f1aa339f91f3851f53f2544145b746bf0d2d0f398c0ea6380e8a580f51c37a"
+      },
+      "startedAt": "2026-12-08T15:59:30.702Z",
+      "completedAt": "2026-12-08T16:01:46.417Z",
+      "rows": {
+        "primary": 24,
+        "diagnostics": 24,
+        "quiet": 16,
+        "visual": 6,
+        "transfers": 3
+      },
+      "pairedBlockCounts": {
+        "primary": 6,
+        "cost": 4,
+        "quiet": 4,
+        "visual": 3
+      },
+      "additionalVisual": {
+        "path": "raw/visible-webkit.json.gz",
+        "sha256": "936a4c66665f4cba4bcd3da3dd31e5e59c28bb8ed23f7d4a366f4e7e151aaa78",
+        "startedAt": "2026-12-08T16:12:54.304Z",
+        "completedAt": "2026-12-08T16:13:13.261Z",
+        "pairedBlocks": 4,
+        "rows": 16
+      }
+    },
+    "firefox": {
+      "browserVersion": "146.0.1",
+      "raw": {
+        "path": "raw/firefox.json.gz",
+        "sha256": "c6610eb1404ed434cc0b6dece36f9469ed64535b1732952645d2432805fb007c"
+      },
+      "pilot": {
+        "path": "raw/pilot-firefox.json.gz",
+        "sha256": "7a6ee2e9f6d8491c837653a817f5cd86cf96b7a1583cf8f1468b8443e31cd318"
+      },
+      "startedAt": "2026-12-08T16:01:47.101Z",
+      "completedAt": "2026-12-08T16:05:17.246Z",
+      "rows": {
+        "primary": 24,
+        "diagnostics": 24,
+        "quiet": 16,
+        "visual": 6,
+        "transfers": 3
+      },
+      "pairedBlockCounts": {
+        "primary": 6,
+        "cost": 4,
+        "quiet": 4,
+        "visual": 3
+      },
+      "additionalVisual": {
+        "path": "raw/visible-firefox.json.gz",
+        "sha256": "dacd5da2b3b842a2f66b7cd84105a1e34073eed9c5d48283448b8d504685f0db",
+        "startedAt": "2026-12-08T16:13:14.045Z",
+        "completedAt": "2026-12-08T16:14:03.744Z",
+        "pairedBlocks": 4,
+        "rows": 16
+      }
+    }
+  },
+  "captures": {
+    "path": "raw/captures.tar.gz",
+    "sha256": "bb3121dfed6796a855e9b51d8642d3e4a057f4b2d6ccae87cb36100b182af026"
+  },
+  "analysis": "packages/web/test/browser/performance/summarize.py"
+}
