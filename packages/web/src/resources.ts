@@ -1,3 +1,7 @@
+import { add, forEach, remove } from "./intrinsics.js";
+
+const NativeSet = Set;
+
 export interface Lease<T> {
   /** Holds this acquisition for exactly the synchronous call and its unwind. */
   use<R>(call: (resource: T) => R): R;
@@ -25,7 +29,7 @@ interface Entry {
 export class Ledger implements Acquisitions {
   #retired = false;
   #draining = false;
-  #entries = new Set<Entry>();
+  #entries = new NativeSet<Entry>();
 
   constructor(
     private readonly report: (stage: string, cause: unknown) => void,
@@ -63,13 +67,13 @@ export class Ledger implements Acquisitions {
 
   drain(): void {
     this.#draining = true;
-    for (const entry of this.#entries) this.#releaseIfIdle(entry);
+    forEach(this.#entries, (entry: Entry) => this.#releaseIfIdle(entry));
   }
 
   #reserve(stage: string): Entry {
     if (this.#retired) throw new Error("Acquisition owner has retired");
-    const entry = { stage, uses: 1 };
-    this.#entries.add(entry);
+    const entry = { stage, uses: 1, release: undefined };
+    add(this.#entries, entry);
     return entry;
   }
 
@@ -91,12 +95,12 @@ export class Ledger implements Acquisitions {
   #endUse(entry: Entry): void {
     entry.uses--;
     if (entry.uses === 0 && entry.release === undefined)
-      this.#entries.delete(entry);
+      remove(this.#entries, entry);
     this.#releaseIfIdle(entry);
   }
 
   #releaseIfIdle(entry: Entry): void {
-    if (!this.#draining || entry.uses !== 0 || !this.#entries.delete(entry))
+    if (!this.#draining || entry.uses !== 0 || !remove(this.#entries, entry))
       return;
     const release = entry.release;
     entry.release = undefined;

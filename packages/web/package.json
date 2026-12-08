@@ -7,14 +7,16 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node test/browser/build-bootstrap.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check .",
     "test": "npm run build && node --test test/*.test.mjs",
-    "test:browser": "node test/browser/run.mjs host && node test/browser/run.mjs svg"
+    "test:browser": "node test/browser/run.mjs host && node test/browser/run.mjs svg",
+    "test:browser:realm": "node test/browser/svg-realm.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.9",
+    "esbuild": "0.27.2",
     "playwright": "1.58.2",
     "typescript": "5.9.3"
   }

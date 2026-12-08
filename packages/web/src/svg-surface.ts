@@ -1,71 +1,32 @@
-import { native, unbind } from "./browser-native.js";
+import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Surface } from "./host.js";
 import { svgFaceCount, usableSvgExtent } from "./svg-geometry.js";
 
-const svgNamespace = "http://www.w3.org/2000/svg";
 const mint = ["#168b85", "#55c7ad", "#236375"] as const;
 const violet = ["#777bdc", "#aaa1ff", "#504f9d"] as const;
-const descriptor = Object.getOwnPropertyDescriptor;
+const NativeError = Error;
+const freeze = Object.freeze;
+const create = Object.create;
+const parse = JSON.parse;
+const isArray = Array.isArray;
+const minimum = Math.min;
+const float32 = Math.fround;
 
-function getter(prototype: object, name: string): () => unknown {
-  return native(
-    descriptor(prototype, name)?.get,
-    `get ${name}`,
-  ) as () => unknown;
-}
-
-function domOperations(slot: HTMLElement) {
-  const document = unbind(getter(Node.prototype, "ownerDocument"))(
-    slot,
-  ) as Document;
-  const view = unbind(getter(Document.prototype, "defaultView"))(document) as
-    | (Window & typeof globalThis)
-    | null;
-  if (!view) throw new Error("SVG slot has no browsing context");
-
-  const node = view.Node.prototype;
-  const element = view.Element.prototype;
-  const documentPrototype = view.Document.prototype;
-  const parent = unbind(getter(node, "parentNode"));
-  const first = unbind(getter(node, "firstChild"));
-  const ownerDocument = unbind(getter(node, "ownerDocument"));
-  const isConnected = unbind(getter(node, "isConnected"));
-  const defaultView = unbind(getter(documentPrototype, "defaultView"));
-  const append = unbind(native(node.appendChild<Node>, "appendChild"));
-  const remove = unbind(native(node.removeChild<Node>, "removeChild"));
-  const attr = unbind(native(element.setAttribute, "setAttribute"));
-  const attachShadow = unbind(native(element.attachShadow, "attachShadow"));
-  const createElement = unbind(
-    native(documentPrototype.createElement, "createElement"),
-  );
-  const createElementNS = unbind(
-    native(documentPrototype.createElementNS, "createElementNS"),
-  );
-
-  return {
-    connected: () =>
-      ownerDocument(slot) === document &&
-      defaultView(document) === view &&
-      isConnected(slot) === true,
-    parent,
-    first,
-    append,
-    remove,
-    attr,
-    element: () => createElement(document, "span") as HTMLSpanElement,
-    shadow: (mount: HTMLSpanElement) => attachShadow(mount, { mode: "closed" }),
-    svg: (name: "svg" | "path") =>
-      createElementNS(document, svgNamespace, name) as SVGElement,
-  };
+class RetainedMountError extends NativeError {
+  constructor(readonly outstandingMount: HTMLElement) {
+    super("SVG withdrawn; a focused, foreign or contaminated mount remains");
+  }
 }
 
 function decode(staging: string) {
   // The largest payload contains 192 finite binary32 coordinates.
   if (staging.length > 8192) throw new Error("Oversized SVG staging");
-  const data: unknown = JSON.parse(staging);
-  if (!Array.isArray(data) || (data.length !== 6 && data.length !== 27))
-    throw new Error("Unexpected SVG staging shape");
-  const [width, height, theme, ...faces] = data;
+  const data: unknown = parse(staging);
+  if (!isArray(data) || (data.length !== 6 && data.length !== 27))
+    throw new NativeError("Unexpected SVG staging shape");
+  const width: unknown = data[0];
+  const height: unknown = data[1];
+  const theme: unknown = data[2];
   if (
     typeof width !== "number" ||
     typeof height !== "number" ||
@@ -73,28 +34,32 @@ function decode(staging: string) {
     !usableSvgExtent(height) ||
     (theme !== "" && theme !== "violet")
   )
-    throw new Error("Invalid SVG context");
+    throw new NativeError("Invalid SVG context");
   const bounds = [
-    Math.min(width, Math.fround(width)),
-    Math.min(height, Math.fround(height)),
+    minimum(width, float32(width)),
+    minimum(height, float32(height)),
   ];
-  const paths = faces.map((face: unknown): string => {
-    if (
-      !Array.isArray(face) ||
-      face.length !== 8 ||
-      !face.every(
-        (value, index) =>
-          typeof value === "number" &&
-          value >= 0 &&
-          value <= bounds[index & 1] &&
-          value === Math.fround(value),
+  const paths: Record<number, string> = create(null);
+  for (let index = 0; index < svgFaceCount; index++) {
+    if (index + 3 >= data.length) {
+      paths[index] = "";
+      continue;
+    }
+    const face: unknown = data[index + 3];
+    if (!isArray(face) || face.length !== 8)
+      throw new NativeError("Invalid SVG face");
+    for (let axis = 0; axis < face.length; axis++) {
+      const value: unknown = face[axis];
+      if (
+        typeof value !== "number" ||
+        !(value >= 0 && value <= bounds[axis & 1]) ||
+        value !== float32(value)
       )
-    )
-      throw new Error("Invalid or out-of-bounds SVG face");
-    const [x0, y0, x1, y1, x2, y2, x3, y3] = face;
-    return `M${x0} ${y0}L${x1} ${y1}L${x2} ${y2}L${x3} ${y3}Z`;
-  });
-  while (paths.length < svgFaceCount) paths.push("");
+        throw new NativeError("Invalid or out-of-bounds SVG face");
+    }
+    paths[index] =
+      `M${face[0]} ${face[1]}L${face[2]} ${face[3]}L${face[4]} ${face[5]}L${face[6]} ${face[7]}Z`;
+  }
   return {
     staging,
     viewBox: `0 0 ${width} ${height}`,
@@ -103,7 +68,7 @@ function decode(staging: string) {
   };
 }
 
-function allocate(dom: ReturnType<typeof domOperations>) {
+function allocate(dom: ReturnType<typeof enrolled>) {
   // Every node remains detached on any acquisition failure. No consumer nodes,
   // custom elements, URL-valued attributes, stylesheets, or event handlers.
   const mount = dom.element();
@@ -121,12 +86,13 @@ function allocate(dom: ReturnType<typeof domOperations>) {
   dom.attr(svg, "height", "100%");
   dom.attr(svg, "focusable", "false");
   dom.attr(svg, "style", "display:block;overflow:hidden;pointer-events:none");
-  const paths = Array.from({ length: svgFaceCount }, (_, index) => {
+  const paths: Record<number, Element> = create(null);
+  for (let index = 0; index < svgFaceCount; index++) {
     const path = dom.svg("path");
     dom.attr(path, "fill", mint[index % 3]);
     dom.append(svg, path);
-    return path;
-  });
+    paths[index] = path;
+  }
   return {
     mount,
     shadow,
@@ -138,8 +104,10 @@ function allocate(dom: ReturnType<typeof domOperations>) {
   };
 }
 
-export function svgSurface(slot: HTMLElement): Surface {
-  const dom = domOperations(slot);
+export function svgSurface(enrollment: Enrollment, slot: HTMLElement): Surface {
+  const dom = enrolled(enrollment);
+  dom.assertSlot(slot);
+  const document = dom.ownerDocument(slot);
   let drawing: ReturnType<typeof allocate> | undefined = allocate(dom);
   let pending: ReturnType<typeof decode> | undefined;
   let withdrawalFailure: unknown;
@@ -149,8 +117,9 @@ export function svgSurface(slot: HTMLElement): Surface {
 
   const intact = () =>
     drawing !== undefined &&
-    dom.connected() &&
+    dom.slotIntact(slot) &&
     dom.first(drawing.mount) === null &&
+    !dom.focused(drawing.mount) &&
     dom.parent(drawing.mount) === (drawing.attached ? slot : null) &&
     dom.parent(drawing.svg) === (drawing.attached ? drawing.shadow : null);
 
@@ -161,10 +130,14 @@ export function svgSurface(slot: HTMLElement): Surface {
     // Remove the exclusively owned visual first, even if the shell was moved.
     if (dom.parent(svg) === shadow) dom.remove(shadow, svg);
     drawing.attached = false;
-    const parent = dom.parent(mount) as Node | null;
+    const parent = dom.parent(mount);
     if (!parent) return;
-    if (dom.first(mount) !== null)
-      throw new Error("Foreign content in SVG mount");
+    if (
+      dom.ownerDocument(mount) !== document ||
+      dom.first(mount) !== null ||
+      dom.focused(mount)
+    )
+      throw new RetainedMountError(mount);
     dom.remove(parent, mount);
   };
 
@@ -179,7 +152,9 @@ export function svgSurface(slot: HTMLElement): Surface {
       const data = pending;
       pending = undefined;
       if (!data || data.staging !== staging || !drawing || !intact())
-        throw new Error("SVG publication lacks prepared data or ownership");
+        throw new NativeError(
+          "SVG publication lacks prepared data or ownership",
+        );
       const { mount, shadow, svg, paths } = drawing;
       try {
         // Only captured native writes on inert, exclusively owned nodes.
@@ -218,5 +193,5 @@ export function svgSurface(slot: HTMLElement): Surface {
       drawing = undefined;
     },
   };
-  return Object.freeze(surface);
+  return freeze(surface);
 }

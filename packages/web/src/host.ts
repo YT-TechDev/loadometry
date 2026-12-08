@@ -7,6 +7,16 @@ import type {
   Sample,
 } from "./evaluator.js";
 import { ownPose, validMotion } from "./evaluator.js";
+import {
+  add,
+  clear,
+  descriptor,
+  forEach,
+  freeze,
+  push,
+  slice,
+  uncurry,
+} from "./intrinsics.js";
 import { type Acquisitions, type Lease, Ledger } from "./resources.js";
 
 export type Cancel = () => void;
@@ -77,7 +87,7 @@ export interface Request {
 }
 
 type HostDiagnostic = Exclude<Diagnostic, { category: "math" }>;
-type Token = { cancel?: Cancel };
+type Token = { cancel: Cancel | undefined };
 type WakeKind = "frame" | "timer";
 
 interface Generation {
@@ -106,6 +116,17 @@ const initialSignals: Signals = {
   visible: false,
   preference: "unknown",
 };
+const createId = Symbol;
+const NativeSet = Set;
+const NativeAbort = AbortController;
+const abort = uncurry(NativeAbort.prototype.abort);
+const signal = uncurry(
+  descriptor(NativeAbort.prototype, "signal")?.get ??
+    (() => {
+      throw new Error("AbortSignal unavailable");
+    }),
+) as (controller: AbortController) => AbortSignal;
+const commitTimeline = uncurry(Timeline.prototype.commit);
 const maxTimerDelay = 2_147_483_647;
 
 export class Host {
@@ -125,7 +146,7 @@ export class Host {
     private readonly delay = 0,
   ) {
     this.#platform = platform;
-    this.#motion = Object.freeze({ ...motion });
+    this.#motion = freeze({ ...motion });
   }
 
   show(): Request | undefined {
@@ -139,7 +160,7 @@ export class Host {
 
   replace(): Request | undefined {
     if (!this.#platform) return undefined;
-    const id = Symbol("activation");
+    const id = createId("activation");
     const diagnostics: Diagnostic[] = [];
     const receipt: Request = {
       withdraw: () => {
@@ -150,7 +171,7 @@ export class Host {
         this.#retire(current);
       },
       pause: (paused) => this.#setPaused(id, paused),
-      diagnostics: () => diagnostics.slice(),
+      diagnostics: () => slice(diagnostics) as Diagnostic[],
     };
     const generation: Generation = {
       id,
@@ -158,14 +179,20 @@ export class Host {
       diagnostics,
       timeline: new Timeline(),
       ledger: new Ledger((stage, cause) =>
-        diagnostics.push({ category: "cleanup", stage, cause }),
+        push(diagnostics, { category: "cleanup", stage, cause }),
       ),
-      listeners: new Set(),
+      listeners: new NativeSet(),
       signals: initialSignals,
       revision: {},
       dirty: true,
       starting: true,
       submitted: false,
+      requestedAt: undefined,
+      frame: undefined,
+      timer: undefined,
+      controller: undefined,
+      session: undefined,
+      surface: undefined,
     };
 
     // Reserve the replacement first. Cleanup may synchronously issue newer intent.
@@ -230,8 +257,8 @@ export class Host {
         (signals) => this.#observe(g, signals),
         (subscribe) => {
           if (g !== this.#active) return;
-          const entry: Token = {};
-          g.listeners.add(entry);
+          const entry: Token = { cancel: undefined };
+          add(g.listeners, entry);
           const cancel = subscribe();
           if (g === this.#active) entry.cancel = cancel;
           else this.#cleanup(g, "unsubscribe", cancel);
@@ -323,7 +350,7 @@ export class Host {
     }
     if (g !== this.#active) return false;
     if (owned) return true;
-    g.diagnostics.push({
+    push(g.diagnostics, {
       category: "host",
       stage: "ownership",
       cause: cause ?? new Error("Slot or surface lost"),
@@ -389,10 +416,10 @@ export class Host {
   }
 
   async #acquire(g: Generation): Promise<void> {
-    const controller = new AbortController();
+    const controller = new NativeAbort();
     g.controller = controller;
     try {
-      const session = await this.initialize(g.ledger, controller.signal);
+      const session = await this.initialize(g.ledger, signal(controller));
       if (g !== this.#active) return;
       if (
         typeof session?.evaluate !== "function" ||
@@ -407,7 +434,9 @@ export class Host {
       const lease = g.ledger.acquire(
         "surface",
         () => platform.surface(),
-        (surface) => surface.release?.(),
+        (surface) => {
+          if (descriptor(surface, "release")) surface.release?.();
+        },
       );
       if (!this.#checkOwnership(g)) return;
       g.surface = lease.use((value) => ({ value, lease }));
@@ -424,7 +453,7 @@ export class Host {
     kind: WakeKind,
     register: (deliver: () => void) => Cancel,
   ): void {
-    const token: Token = {};
+    const token: Token = { cancel: undefined };
     g[kind] = token;
     try {
       const cancel = register(() => {
@@ -460,7 +489,7 @@ export class Host {
       return;
     const attempt = {};
     const revision = g.revision;
-    const context = Object.freeze({
+    const context = freeze({
       width: g.signals.width,
       height: g.signals.height,
       theme: this.#theme,
@@ -479,8 +508,8 @@ export class Host {
       const now = this.#now(platform);
       const ticks = g.timeline.tick(now);
       const sample: Sample = this.#static(g)
-        ? Object.freeze({ kind: "direct", phase: 0 })
-        : Object.freeze({
+        ? freeze({ kind: "direct", phase: 0 })
+        : freeze({
             kind: "timed",
             ticks,
             duration: this.#motion.duration,
@@ -504,13 +533,15 @@ export class Host {
       if (!fresh()) return;
       surface.lease.use((owned) => {
         stage = "stage";
-        const discard = owned.stage?.(staging);
+        const discard = descriptor(owned, "stage")
+          ? owned.stage?.(staging)
+          : undefined;
         try {
           if (!this.#checkOwnership(g) || !fresh()) return;
           stage = "publish";
           owned.publish(staging);
           g.submitted = true;
-          g.timeline.commit(now);
+          commitTimeline(g.timeline, now);
           g.dirty = false;
         } finally {
           discard?.();
@@ -530,7 +561,7 @@ export class Host {
     if (g !== this.#active) return;
     this.#active = undefined;
     this.#failed = { id: g.id, receipt: g.receipt };
-    g.diagnostics.push(diagnostic);
+    push(g.diagnostics, diagnostic);
     this.#retire(g);
   }
 
@@ -543,11 +574,11 @@ export class Host {
     g.session = undefined;
     g.controller = undefined;
     if (surface) this.#cleanup(g, "detach", () => surface.value.detach());
-    for (const entry of g.listeners) {
+    forEach(g.listeners, (entry: Token) => {
       if (entry.cancel) this.#cleanup(g, "unsubscribe", entry.cancel);
-    }
-    g.listeners.clear();
-    if (controller) this.#cleanup(g, "abort", () => controller.abort());
+    });
+    clear(g.listeners);
+    if (controller) this.#cleanup(g, "abort", () => abort(controller));
     g.ledger.drain();
   }
 
@@ -555,7 +586,7 @@ export class Host {
     try {
       release();
     } catch (cause) {
-      g.diagnostics.push({ category: "cleanup", stage, cause });
+      push(g.diagnostics, { category: "cleanup", stage, cause });
     }
   }
 }

@@ -1,10 +1,11 @@
 import { bind, compile } from "../../experiments/wasm.js";
+import { type Enrollment, enrolled } from "../../src/browser-native.js";
 import type { Motion, Sample } from "../../src/evaluator.js";
 import { Host, type Platform, type Signals } from "../../src/host.js";
 import { svgPreparation } from "../../src/svg-geometry.js";
 import { svgSurface } from "../../src/svg-surface.js";
 
-export async function loadControl() {
+export async function loadControl(identity: Enrollment) {
   const artifact = await compile("/wasm/ordinary.wasm");
   const { evaluate } = bind(await WebAssembly.instantiate(artifact.module));
   const exports = WebAssembly.Module.exports(artifact.module).map(
@@ -19,7 +20,10 @@ export async function loadControl() {
       width: number,
       height: number,
       coefficient = 0.9,
+      delay = 0,
     ) {
+      const realm = enrolled(identity);
+      realm.assertSlot(slot);
       let now = 0;
       let signals: Signals = {
         width,
@@ -29,6 +33,7 @@ export async function loadControl() {
       };
       let serial = 0;
       const frames = new Set<() => void>();
+      const timers = new Set<() => void>();
       const listeners = new Set<(state: Signals) => void>();
       const live = new Set<string>();
       const events: string[] = [];
@@ -45,7 +50,7 @@ export async function loadControl() {
 
       const platform: Platform = {
         now: () => now,
-        connected: () => slot.isConnected,
+        connected: () => realm.slotIntact(slot),
         frame(deliver) {
           const frame = () => {
             frames.delete(frame);
@@ -56,8 +61,15 @@ export async function loadControl() {
             frames.delete(frame);
           };
         },
-        timeout() {
-          throw new Error("This test control expects immediate activation");
+        timeout(_delay, deliver) {
+          const timer = () => {
+            timers.delete(timer);
+            deliver();
+          };
+          timers.add(timer);
+          return () => {
+            timers.delete(timer);
+          };
         },
         watch(notify, acquire) {
           acquire(() => {
@@ -70,7 +82,7 @@ export async function loadControl() {
         },
         surface() {
           const id = serial;
-          const surface = svgSurface(slot);
+          const surface = svgSurface(identity, slot);
           live.add(`S${id}`);
           events.push(`acquire:S${id}`);
           return {
@@ -144,16 +156,33 @@ export async function loadControl() {
           };
         },
         motion,
+        delay,
       );
+      const destroy = () => {
+        host.destroy();
+        untrack();
+      };
+      const untrack = realm.track(destroy);
       return {
-        host,
+        host: {
+          show: () => host.show(),
+          replace: () => host.replace(),
+          destroy,
+          theme: (theme: string) => host.theme(theme),
+          suppress: (suppressed: boolean) => host.suppress(suppressed),
+        },
         hooks,
         live,
         events,
         commits,
         samples,
         frames,
+        timers,
         listeners,
+        destroy,
+        setTime(time: number) {
+          now = time;
+        },
         element,
         notify(patch: Partial<Signals>) {
           signals = { ...signals, ...patch };

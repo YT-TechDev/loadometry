@@ -7,8 +7,7 @@ const empty = { frames: 0, listeners: 0, live: [] };
 
 export async function loadControl(page) {
   return page.evaluate(async () => {
-    const { loadControl } = await import("/dist/test/browser/svg-control.js");
-    globalThis.svgControl = await loadControl();
+    globalThis.svgControl = await loadometryFixture.loadControl();
     return { sha256: svgControl.sha256, exports: svgControl.exports };
   });
 }
@@ -70,9 +69,9 @@ export async function openControl(page, config = motion, coefficient = 0.9) {
 const counts = (events, entry) =>
   events.filter((event) => event === entry).length;
 
-async function currentContext(page) {
+async function currentContext(page, inspect) {
   await openControl(page);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const observed = await page.evaluate(async () => {
     const root = svgUnderTest;
     const paths = [...root.children];
@@ -225,9 +224,9 @@ async function currentContext(page) {
   );
 }
 
-async function retirement(page) {
+async function retirement(page, inspect) {
   await openControl(page);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const observed = await page.evaluate(async (motion) => {
     const root = svgUnderTest;
     const paths = [...root.children];
@@ -342,9 +341,9 @@ async function retirement(page) {
   );
 }
 
-async function ownershipAndRefusal(page) {
+async function ownershipAndRefusal(page, inspect) {
   await openControl(page);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const lost = await page.evaluate(() => {
     caseSvg.element().remove();
     caseSvg.host.theme("violet");
@@ -366,7 +365,7 @@ async function ownershipAndRefusal(page) {
   });
   await page.locator("#controlled").evaluate((slot) => slot.remove());
   await openControl(page);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const guarded = await page.evaluate(() => {
     let during;
     caseSvg.hooks.beforeGuard = () => {
@@ -389,7 +388,7 @@ async function ownershipAndRefusal(page) {
   });
   await page.locator("#controlled").evaluate((slot) => slot.remove());
   await openControl(page);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const foreign = await page.evaluate(() => {
     let disconnected = 0;
     customElements.define(
@@ -466,8 +465,12 @@ async function ownershipAndRefusal(page) {
       const fixture = svgControl.create(slot, motion, 48, 48);
       const request = fixture.host.show();
       await Promise.resolve();
+      fixture.fire(10);
+      const attached = !!fixture.element();
+      request.withdraw();
       const result = {
         calls,
+        attached,
         shell: !!fixture.element(),
         settled: fixture.outstanding(),
         diagnostics: request
@@ -482,20 +485,21 @@ async function ownershipAndRefusal(page) {
   }, motion);
   assert.deepEqual(provenance, {
     calls: 0,
+    attached: true,
     shell: false,
     settled: empty,
-    diagnostics: [["initialization", "acquire"]],
+    diagnostics: [],
   });
   console.log(
-    "PASS SVG terminal root loss, guarded stage lifetime, foreign-node handling, staging validation, and fail-closed native provenance",
+    "PASS SVG terminal root loss, guarded stage lifetime, foreign-node handling, staging validation, and captured native provenance",
   );
 }
 
-async function nativeFailure(browser, origin, partial) {
+async function nativeFailure(browser, origin, partial, inspect, modify) {
   const context = await browser.newContext();
   try {
     const page = await context.newPage();
-    await page.route("**/dist/src/svg-surface.js", async (route) => {
+    await page.route("**/host", async (route) => {
       const response = await route.fetch();
       const script = await response.text();
       const [find, inject] = partial
@@ -508,7 +512,10 @@ async function nativeFailure(browser, origin, partial) {
             'dom.attr(paths[index], index === 1 && drawing.attached ? " " : "d", data.paths[index]);',
           ];
       assert.equal(script.split(find).length, 2, "one native failure site");
-      await route.fulfill({ response, body: script.replace(find, inject) });
+      await route.fulfill({
+        response,
+        body: modify(script.replace(find, inject)),
+      });
     });
     await page.goto(`${origin}/host`);
     await loadControl(page);
@@ -536,7 +543,7 @@ async function nativeFailure(browser, origin, partial) {
       });
     } else {
       await openControl(page);
-      await exposeSvg(page, "#controlled");
+      await inspect(page, "#controlled");
       const result = await page.evaluate(async () => {
         const mutations = [];
         const observer = new MutationObserver((records) => {
@@ -582,9 +589,9 @@ async function nativeFailure(browser, origin, partial) {
   }
 }
 
-async function paint(page) {
+async function paint(page, inspect) {
   await openControl(page);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const slot = page.locator("#controlled");
   const hits = [];
   for (const [ms, rho, faces] of [
@@ -685,7 +692,7 @@ async function paint(page) {
   });
 
   await openControl(page, { ...motion, h: 1, g: Number.EPSILON }, 1);
-  await exposeSvg(page, "#controlled");
+  await inspect(page, "#controlled");
   const nearContact = await page.evaluate(() => {
     const count = () =>
       [...svgUnderTest.children].filter((node) => node.getAttribute("d"))
@@ -717,7 +724,7 @@ async function paint(page) {
     }),
   );
   console.log(
-    "PASS SVG real Chromium paint, independent ray masks and negative controls, parsed viewBox containment, clip and ordinary Wasm near-contact topology",
+    "PASS SVG browser paint, independent ray masks and negative controls, parsed viewBox containment, clip and ordinary Wasm near-contact topology",
   );
 }
 
@@ -729,13 +736,13 @@ export async function waitForMounts(page, count) {
   );
 }
 
-async function ordinaryAnimation(page, origin) {
+async function ordinaryAnimation(page, origin, inspect) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${origin}/svg`);
   await waitForMounts(page, 6);
-  await exposeSvg(page, "#wide", "wideSvg");
-  await exposeSvg(page, "#fractional", "fractionalSvg");
+  await inspect(page, "#wide", "wideSvg");
+  await inspect(page, "#fractional", "fractionalSvg");
   const initial = await page.evaluate(() => {
     const slot = document.querySelector("#fractional");
     const shell = slot.firstElementChild;
@@ -853,18 +860,26 @@ async function ordinaryAnimation(page, origin) {
   );
 }
 
-export async function exerciseSvg(page, browser, origin) {
+export async function exerciseSvg(
+  page,
+  browser,
+  origin,
+  inspect = exposeSvg,
+  modify = (html) => html,
+) {
   const artifact = await loadControl(page);
   assert.ok(!artifact.exports.some((name) => name.startsWith("test_")));
-  console.log(JSON.stringify({ chromium: browser.version(), wasm: artifact }));
-  await currentContext(page);
-  await retirement(page);
-  await ownershipAndRefusal(page);
-  await nativeFailure(browser, origin, true);
-  await nativeFailure(browser, origin, false);
+  console.log(
+    JSON.stringify({ browserVersion: browser.version(), wasm: artifact }),
+  );
+  await currentContext(page, inspect);
+  await retirement(page, inspect);
+  await ownershipAndRefusal(page, inspect);
+  await nativeFailure(browser, origin, true, inspect, modify);
+  await nativeFailure(browser, origin, false, inspect, modify);
   console.log(
     "PASS SVG detached partial initialization and real native failure after one attached write, before observer delivery",
   );
-  await paint(page);
-  await ordinaryAnimation(page, origin);
+  await paint(page, inspect);
+  await ordinaryAnimation(page, origin, inspect);
 }

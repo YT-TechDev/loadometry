@@ -24,11 +24,7 @@ export async function captureSvg(page, browser, origin) {
   await mkdir(destination, { recursive: true });
   const path = (name) => resolve(destination, name);
 
-  const demoScript = "**/dist/test/browser/svg-demo.js";
-  await page.route(demoScript, (route) =>
-    route.fulfill({ contentType: "text/javascript", body: "export {};" }),
-  );
-  await page.goto(`${origin}/svg`);
+  await page.goto(`${origin}/svg-fixture`);
   const evaluator = await loadControl(page);
   const slots = await page.evaluate(async () => {
     globalThis.captureHosts = [...document.querySelectorAll(".slot")].map(
@@ -84,7 +80,6 @@ export async function captureSvg(page, browser, origin) {
     for (const { fixture } of captureHosts) fixture.host.destroy();
   });
 
-  await page.unroute(demoScript);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(`${origin}/svg`);
   await waitForMounts(page, slots.length);

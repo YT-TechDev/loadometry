@@ -16,6 +16,23 @@ export const conformanceWasm = resolve(
 const benchmark =
   '<script type="module" src="/dist/test/browser/benchmark.js"></script>';
 
+const privilegedSources = new Set([
+  "/dist/src/browser-native.js",
+  "/dist/src/browser.js",
+  "/dist/src/svg-surface.js",
+  "/dist/src/svg-prototype.js",
+  "/dist/test/browser/svg-bootstrap.js",
+  "/dist/test/browser/fixture-bootstrap.js",
+  "/dist/test/browser/svg-control.js",
+]);
+
+async function bootstrapScript(name) {
+  const source = await readFile(resolve(dist, "private", name + ".js"), "utf8");
+  if (source.toLowerCase().includes("</script"))
+    throw new Error("Bootstrap cannot be inlined");
+  return "<script>" + source + "</script>";
+}
+
 export async function startServer(port = 0, host = "127.0.0.1") {
   const server = http.createServer(async (request, response) => {
     const { pathname } = new URL(request.url, "http://localhost");
@@ -23,8 +40,15 @@ export async function startServer(port = 0, host = "127.0.0.1") {
       const file = resolve(dist, `.${pathname.slice("/dist".length)}`);
       let body;
       let type;
-      if (pathname === "/svg") {
-        body = await readFile(new URL("./svg-demo.html", import.meta.url));
+      if (pathname === "/svg" || pathname === "/svg-fixture") {
+        const html = await readFile(
+          new URL("./svg-demo.html", import.meta.url),
+          "utf8",
+        );
+        const script = await bootstrapScript(
+          pathname === "/svg" ? "demo" : "fixture",
+        );
+        body = html.replace("<!-- loadometry-bootstrap -->", () => script);
         type = "text/html; charset=utf-8";
       } else if (
         pathname === "/" ||
@@ -32,14 +56,18 @@ export async function startServer(port = 0, host = "127.0.0.1") {
         pathname === "/conformance" ||
         pathname === "/measure"
       ) {
-        body = `<!doctype html><meta charset="utf-8"><title>Loadometry Phase 4A fixture</title>${
+        const script =
+          pathname === "/conformance" ? "" : await bootstrapScript("fixture");
+        body = `<!doctype html><meta charset="utf-8"><title>Loadometry Phase 4A fixture</title>${script}${
           pathname === "/" ? benchmark : ""
         }`;
         type = "text/html; charset=utf-8";
       } else if (
         pathname.startsWith("/dist/") &&
         file.startsWith(dist + sep) &&
-        file.endsWith(".js")
+        file.endsWith(".js") &&
+        !file.startsWith(resolve(dist, "private") + sep) &&
+        !privilegedSources.has("/dist/" + file.slice(dist.length + 1))
       ) {
         body = await readFile(file);
         type = "text/javascript";

@@ -59,6 +59,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.22.3
@@ -77,13 +78,18 @@ jobs:
           cargo fmt --manifest-path packages/web/experiments/wasm/Cargo.toml -- --check
           cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm
           cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm-conformance --features conformance
-      - name: Install Playwright's locked Chromium revision
+      - name: Install locked Chromium, WebKit and Firefox
         working-directory: packages/web
-        run: npm exec -- playwright install --with-deps chromium
+        run: npm exec -- playwright install --with-deps chromium webkit firefox
       - name: Browser Host fixture and frozen mathematical comparison
         run: |
+          git show -s --format='Web CI checkout %H tree %T parents %P' HEAD
           sha256sum -c docs/architecture/evidence/phase-4a/SHA256SUMS
-          sha256sum -c docs/architecture/evidence/phase-4a-r1/SHA256SUMS
+          # Verify the archived workflow from fixed main and everything else
+          # from the current checkout. The historical manifest stays frozen.
+          prior_workflow="$RUNNER_TEMP/phase-4a-r1-rust-core.yml"
+          git show 5d6c57d3c4bcf72c7c7d47cec7274a1e7b31fc99:.github/workflows/rust-core.yml > "$prior_workflow"
+          sed "s|  \.github/workflows/rust-core\.yml$|  $prior_workflow|" docs/architecture/evidence/phase-4a-r1/SHA256SUMS | sha256sum -c -
           npm --prefix packages/web run test:browser
           node packages/web/test/browser/evaluator-input.mjs
           for backend in wasm typescript; do
@@ -92,3 +98,6 @@ jobs:
             cat "$LOADOMETRY_BROWSER_LOG"
             LOADOMETRY_BROWSER_LOG= python3 -B packages/web/test/browser/decimal_ticks.py "$backend"
           done
+      - name: Trusted SVG realm compatibility and lifecycle
+        working-directory: packages/web
+        run: npm run test:browser:realm

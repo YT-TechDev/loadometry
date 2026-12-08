@@ -1,14 +1,14 @@
 import { bind, compile } from "../../experiments/wasm.js";
 import type { Request } from "../../src/host.js";
-import { svgPrototype } from "../../src/svg-prototype.js";
+import type { DemoIntegration } from "./svg-bootstrap.js";
 
-async function run(status: HTMLOutputElement) {
+async function start(status: HTMLOutputElement, integration: DemoIntegration) {
   const { module } = await compile("/wasm/ordinary.wasm");
   const { evaluate } = bind(await WebAssembly.instantiate(module));
   const hosts = Array.from(
     document.querySelectorAll<HTMLElement>(".slot"),
     (slot) => {
-      const host = svgPrototype(
+      const host = integration.mount(
         slot,
         {
           h: 0.5,
@@ -60,19 +60,15 @@ async function run(status: HTMLOutputElement) {
   document.getElementById("button")?.addEventListener("click", () => {
     status.value = "Button activated";
   });
-  window.addEventListener(
-    "pagehide",
-    () => {
-      for (const host of hosts) host.destroy();
-    },
-    { once: true },
-  );
   activate();
 }
 
-const status = document.querySelector<HTMLOutputElement>("#status");
-if (status) {
-  void run(status).catch(() => {
-    status.value = "Wasm initialization failed";
-  });
+export function run(integration: DemoIntegration) {
+  const status = document.querySelector<HTMLOutputElement>("#status");
+  if (status) {
+    void start(status, integration).catch((cause) => {
+      status.value =
+        cause instanceof Error ? cause.message : "Initialization failed";
+    });
+  }
 }

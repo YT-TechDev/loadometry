@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { stdin } from "node:process";
 import { chromium } from "playwright";
 import { startServer } from "./server.mjs";
@@ -27,6 +28,22 @@ try {
         reducedMotion: "no-preference",
       });
       const page = await context.newPage();
+      if (mode === "host") {
+        await page.route("**/host", async (route) => {
+          const response = await route.fetch();
+          const html = await response.text();
+          const visibility =
+            /visible: \(\) => (readVisibility\(\w+\)) === "visible"/;
+          assert.match(html, visibility);
+          await route.fulfill({
+            response,
+            body: html.replace(
+              visibility,
+              'visible: () => (globalThis.fixtureVisibility ?? $1) === "visible"',
+            ),
+          });
+        });
+      }
       const route = mode === "svg" || mode === "svg-capture" ? "host" : mode;
       await page.goto(`${server.origin}/${route}`);
       if (mode === "conformance") {

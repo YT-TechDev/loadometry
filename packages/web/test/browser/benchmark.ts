@@ -1,4 +1,3 @@
-import { browserPlatform } from "../../src/browser.js";
 import type {
   Evaluate,
   Evaluation,
@@ -91,7 +90,7 @@ async function mount(count: number, evaluate: Evaluate, redraws: number) {
     slot.style.cssText = `width:${width}px;height:${height}px;flex:none`;
     group.append(slot);
     return new Host(
-      browserPlatform(slot, stubSurfaces(slot)),
+      loadometryFixture.platform(slot, stubSurfaces(slot)),
       async () => ({
         evaluate,
         prepare(pose, context, sample) {
