@@ -147,6 +147,7 @@ export function fixture(options = {}) {
     },
     options.motion ?? motion,
     options.delay,
+    options.integration,
   );
   return {
     host,

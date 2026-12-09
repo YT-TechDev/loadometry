@@ -13,13 +13,16 @@ type BlockObject = Track<"pingPong", "linear" | "easeInOutSine"> &
   Readonly<{ halfEdge?: number; gap?: number }>;
 type OrbitObject = Track<"repeat", "linear"> &
   Readonly<{ count?: number; radius?: number; size?: number }>;
+type BlockInput = BlockObject &
+  Readonly<{ count?: never; radius?: never; size?: never }>;
+type OrbitInput = OrbitObject & Readonly<{ halfEdge?: never; gap?: never }>;
 
 type CommonConfig = Readonly<{ version?: 1; playback?: FixedPlayback }>;
 
 export type MotionConfig = CommonConfig &
   (
-    | Readonly<{ preset: "block"; object?: BlockObject }>
-    | Readonly<{ preset: "orbit"; object?: OrbitObject }>
+    | Readonly<{ preset: "block"; object?: BlockInput }>
+    | Readonly<{ preset: "orbit"; object?: OrbitInput }>
   );
 
 export type NormalizedConfig = Readonly<{

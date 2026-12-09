@@ -12,6 +12,7 @@ import {
   ActivationHost,
   type ActivationStatus,
   type Cancel,
+  type CleanupDiagnostics,
   type DiagnosticSummary,
   Host,
   type Platform,
@@ -36,7 +37,6 @@ export type LoaderErrorCode =
   | "evaluation"
   | "presentation"
   | "clock"
-  | "cleanup"
   | "destroyed";
 
 export interface LoaderFailure {
@@ -57,13 +57,14 @@ export interface Loader {
   resume(): void;
   getConfig(): NormalizedConfig;
   getState(): LoaderState;
+  getDiagnostics(): CleanupDiagnostics;
   destroy(): void;
 }
 
 export interface LoaderOptions {
   readonly container: HTMLElement;
   readonly config: MotionConfig;
-  readonly delayMs?: number;
+  readonly delayMs?: number | undefined;
 }
 
 export interface LoaderBackends {
@@ -83,6 +84,7 @@ const owners = new WeakMap<HTMLElement, object>();
 const getOwner = uncurry(WeakMap.prototype.get);
 const setOwner = uncurry(WeakMap.prototype.set);
 const deleteOwner = uncurry(WeakMap.prototype.delete);
+const cleanupDiagnostics = uncurry(ActivationHost.prototype.cleanupDiagnostics);
 const inspect = uncurry(ActivationHost.prototype.inspect);
 const request = uncurry(ActivationHost.prototype.request);
 const show = uncurry(ActivationHost.prototype.show);
@@ -125,8 +127,6 @@ function failure(diagnostic: DiagnosticSummary): LoaderFailure {
       };
     case "presentation":
       return { code: "presentation", message: "Loader presentation failed" };
-    case "cleanup":
-      return { code: "cleanup", message: "Loader resource cleanup failed" };
   }
 }
 
@@ -154,6 +154,7 @@ export function loaderHandle(
     pause: () => setPaused(true),
     resume: () => setPaused(false),
     getConfig: () => snapshotConfig(config),
+    getDiagnostics: () => cleanupDiagnostics(host),
     getState() {
       const { status, paused, diagnostic } = inspect(host);
       return diagnostic
@@ -185,7 +186,7 @@ function blockHost(
     }),
     motion,
     delay,
-    retire,
+    { onTerminal: retire },
   );
 }
 
@@ -216,7 +217,7 @@ function orbitHost(
       },
     },
     delay,
-    retire,
+    { onTerminal: retire },
   );
 }
 

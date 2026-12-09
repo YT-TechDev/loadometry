@@ -175,6 +175,7 @@ test("D1 reduced and unknown motion are static; suspension preserves logical tim
 test("D1 reports deferred cleanup after destroy without reviving retired state", async () => {
   const pending = deferred();
   const f = fixture({
+    integration: { onTerminal() {} },
     async initialize(resources, _signal, session) {
       await resources.acquireAsync(
         "late",
@@ -192,11 +193,131 @@ test("D1 reports deferred cleanup after destroy without reviving retired state",
   assert.deepEqual(loader.getState(), { status: "destroyed", paused: false });
   pending.resolve();
   await settle();
-  assert.deepEqual(loader.getState(), {
-    status: "destroyed",
-    paused: false,
-    error: { code: "cleanup", message: "Loader resource cleanup failed" },
+  assert.deepEqual(loader.getState(), { status: "destroyed", paused: false });
+  assert.deepEqual(loader.getDiagnostics(), {
+    cleanup: [{ activationId: "1", code: "cleanup" }],
+    droppedCleanupCount: 0,
   });
+  assert.equal(f.surfaces.length + f.frames.size + f.listeners.size, 0);
+});
+
+test("D1 attributes late cleanup across retired generations during replacement and after destroy", async () => {
+  const pending = [deferred(), deferred()];
+  const releases = [];
+  const privateCause = { retiredResource: {} };
+  const f = fixture({
+    integration: { onTerminal() {} },
+    async initialize(resources, _signal, session) {
+      const activation = f.initCount;
+      if (activation > pending.length) return session;
+      const result = pending[activation - 1];
+      const failed = resources.acquireAsync(
+        "late failure",
+        () => result.promise,
+        () => {
+          releases.push([activation, "failed"]);
+          throw privateCause;
+        },
+      );
+      const peer = resources.acquireAsync(
+        "late peer",
+        () => result.promise,
+        () => {
+          releases.push([activation, "released"]);
+        },
+      );
+      await Promise.all([failed, peer]);
+      return session;
+    },
+  });
+  const loader = loaderHandle(config, f.host);
+  loader.show();
+  const firstReceipt = f.host.request();
+  loader.show();
+  loader.hide();
+  loader.show();
+  loader.hide();
+  loader.show();
+  await settle();
+  f.frame(10);
+  assert.deepEqual(loader.getState(), { status: "submitted", paused: false });
+
+  pending[1].resolve();
+  await settle();
+  assert.deepEqual(releases, [
+    [2, "failed"],
+    [2, "released"],
+  ]);
+  assert.deepEqual(loader.getState(), { status: "submitted", paused: false });
+  const earlier = loader.getDiagnostics?.();
+  assert.deepEqual(earlier, {
+    cleanup: [{ activationId: "2", code: "cleanup" }],
+    droppedCleanupCount: 0,
+  });
+  assert.equal(f.surfaces[0].attached, true);
+
+  loader.destroy();
+  assert.equal(f.surfaces[0].attached, false);
+  pending[0].resolve();
+  await settle();
+  assert.deepEqual(releases, [
+    [2, "failed"],
+    [2, "released"],
+    [1, "failed"],
+    [1, "released"],
+  ]);
+  assert.deepEqual(loader.getState(), { status: "destroyed", paused: false });
+  const final = loader.getDiagnostics();
+  assert.deepEqual(final, {
+    cleanup: [
+      { activationId: "2", code: "cleanup" },
+      { activationId: "1", code: "cleanup" },
+    ],
+    droppedCleanupCount: 0,
+  });
+  assert.equal(earlier.cleanup.length, 1);
+  assert.notEqual(earlier.cleanup[0], final.cleanup[0]);
+  assert.deepEqual(firstReceipt.diagnostics(), []);
+  assert.equal(f.commits.length, 1);
+  assert.equal(f.frames.size + f.timers.size + f.listeners.size, 0);
+});
+
+test("D1 bounds retained cleanup reports without changing release attempts", async () => {
+  const releases = [];
+  const f = fixture({
+    integration: { onTerminal() {} },
+    async initialize(resources, _signal, session) {
+      const activation = f.initCount;
+      resources.acquire(
+        "retired",
+        () => activation,
+        (id) => {
+          releases.push(id);
+          throw new Error("private cleanup detail");
+        },
+      );
+      return session;
+    },
+  });
+  const loader = loaderHandle(config, f.host);
+  for (let index = 0; index < 35; index++) {
+    loader.show();
+    loader.hide();
+  }
+  loader.destroy();
+  await settle();
+  assert.deepEqual(
+    releases,
+    Array.from({ length: 35 }, (_, index) => index + 1),
+  );
+  assert.deepEqual(loader.getDiagnostics(), {
+    cleanup: releases.slice(3).map((id) => ({
+      activationId: String(id),
+      code: "cleanup",
+    })),
+    droppedCleanupCount: 3,
+  });
+  assert.deepEqual(loader.getState(), { status: "destroyed", paused: false });
   assert.equal(f.surfaces.length + f.frames.size + f.listeners.size, 0);
 });
 

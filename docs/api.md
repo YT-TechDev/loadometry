@@ -238,6 +238,8 @@ Normalized default-valued playback fields remain admissible. Legacy Block omissi
 
 The admitted options are `container`, `config` and the integer runtime option `delayMs` (default 0). Config accepts version 1 or omission, a supported preset, optional default-valued playback, and the preset-specific object fields in the table. `durationMs` defaults to 1500. Explicit camera and material fields are rejected. Normalization copies the input and reports version, playback and object defaults. Export with `JSON.stringify(loader.getConfig())` and import via `JSON.parse` into the same validator.
 
+Omit optional configuration properties to use their defaults. The Web TypeScript project checks this rule with `exactOptionalPropertyTypes`. The private input types also exclude the other preset's geometry fields when the caller assigns a variable. Other extra fields can still pass through structural assignment, casts or untyped input. Runtime validation checks all input, including parsed JSON, for allowed fields and values.
+
 For example, this D1 input uses the default fixed view and material with five larger spheres and a 2.2-second cycle.
 
 ```json
@@ -248,4 +250,12 @@ For example, this D1 input uses the default fixed view and material with five la
 }
 ```
 
-The private handle implements the seven runtime operations in the table. Explicit hide discards activation time and pause intent. An explicit show after an activation failure retries, and destroy releases the slot for a separate new handle. See the [development guide](development.md#private-d1-browser-example) for the browser example. Independent tracks, camera customization and configuration replacement remain proposed extensions.
+The private handle implements the runtime operations in the table and the cleanup reporting below. Explicit hide discards activation time and pause intent. An explicit show after an activation failure retries, and destroy releases the slot for a separate new handle. Independent tracks, camera customization and configuration replacement remain proposed extensions. See the [development guide](development.md#private-d1-browser-example) for the browser example.
+
+### Private cleanup diagnostics
+
+`getDiagnostics()` returns a detached snapshot with `cleanup` entries and a `droppedCleanupCount`. Each entry has `code: "cleanup"` and a decimal-string `activationId`. The ID is local to the handle and starts at `"1"`. It advances only when the Host starts a new generation, including an explicit retry. Failures from multiple releases in one generation share the same ID.
+
+The handle retains the 32 most recently reported cleanup failures in report order. Each eviction increments `droppedCleanupCount` up to `Number.MAX_SAFE_INTEGER`. Reads leave the history available, and deferred failures can add entries after hide, replacement or destroy. The history stores only the cleanup code and activation ID. The legacy Host receipt keeps its existing diagnostic interface.
+
+`getState()` continues to report lifecycle status and operational failures. Cleanup reports cannot change that state or the result of application work. The caller can read `getDiagnostics()` after destroy to inspect late cleanup failures.

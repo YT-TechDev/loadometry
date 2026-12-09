@@ -121,12 +121,40 @@ export type ActivationStatus =
 interface ActivationState {
   readonly status: ActivationStatus;
   readonly paused: boolean;
-  readonly diagnostic?: DiagnosticSummary;
+  readonly diagnostic: DiagnosticSummary | undefined;
 }
 
-export type DiagnosticSummary = Readonly<
-  Pick<Diagnostic, "category" | "stage">
->;
+export interface DiagnosticSummary {
+  readonly category: Exclude<Diagnostic["category"], "cleanup">;
+  readonly stage: Diagnostic["stage"];
+}
+
+export interface CleanupDiagnostic {
+  readonly activationId: string;
+  readonly code: "cleanup";
+}
+
+export interface CleanupDiagnostics {
+  readonly cleanup: readonly CleanupDiagnostic[];
+  readonly droppedCleanupCount: number;
+}
+
+interface CleanupHistory {
+  readonly entries: CleanupDiagnostic[];
+  oldest: number;
+  dropped: number;
+  ordinal: bigint;
+}
+
+interface DiagnosticSlot {
+  value: DiagnosticSummary | undefined;
+}
+
+/** Declarative loaders retain summaries instead of legacy raw receipts. */
+interface LoaderIntegration {
+  readonly onTerminal: Cancel;
+}
+
 type HostDiagnostic = Exclude<Diagnostic, { category: "math" }>;
 type Report = (diagnostic: Diagnostic) => void;
 type Token = { cancel: Cancel | undefined };
@@ -144,12 +172,14 @@ interface Generation<Frame, Success> {
   dirty: boolean;
   starting: boolean;
   submitted: boolean;
-  requestedAt?: number;
-  frame?: Token;
-  timer?: Token;
-  controller?: AbortController;
-  session?: FrameSession<Frame, Success>;
-  surface?: { readonly value: Surface; readonly lease: Lease<Surface> };
+  requestedAt: number | undefined;
+  frame: Token | undefined;
+  timer: Token | undefined;
+  controller: AbortController | undefined;
+  session: FrameSession<Frame, Success> | undefined;
+  surface:
+    | { readonly value: Surface; readonly lease: Lease<Surface> }
+    | undefined;
 }
 
 const initialSignals: Signals = {
@@ -171,6 +201,37 @@ const signal = uncurry(
 ) as (controller: AbortController) => AbortSignal;
 const commitTimeline = uncurry(Timeline.prototype.commit);
 const maxTimerDelay = 2_147_483_647;
+const maxCleanupEntries = 32;
+const maxSafeInteger = Number.MAX_SAFE_INTEGER;
+
+function recordCleanup(history: CleanupHistory, activationId: string): void {
+  const entry = freeze({ activationId, code: "cleanup" } as const);
+  const { entries, oldest } = history;
+  if (entries.length < maxCleanupEntries) {
+    push(entries, entry);
+    return;
+  }
+  entries[oldest] = entry;
+  history.oldest = (oldest + 1) % maxCleanupEntries;
+  if (history.dropped < maxSafeInteger) history.dropped++;
+}
+
+function generationReporter(
+  legacy: Diagnostic[] | undefined,
+  summary: DiagnosticSlot,
+  history: CleanupHistory | undefined,
+): Report {
+  const activationId = history ? `${++history.ordinal}` : "";
+  return (diagnostic) => {
+    if (legacy) push(legacy, diagnostic);
+    const { category, stage } = diagnostic;
+    if (category === "cleanup") {
+      if (history) recordCleanup(history, activationId);
+    } else {
+      summary.value ??= freeze({ category, stage });
+    }
+  };
+}
 
 /** Owns one presentation generation independently of the preset's frame shape. */
 export class ActivationHost<
@@ -181,13 +242,12 @@ export class ActivationHost<
   #platform: Platform | undefined;
   readonly #adapter: Adapter<Init, Frame, Success>;
   readonly #delay: number;
+  readonly #cleanupHistory: CleanupHistory | undefined;
   #onTerminal: Cancel | undefined;
   #clock = new MonotonicClock();
   #active: Generation<Frame, Success> | undefined;
   #failed: Pick<Generation<Frame, Success>, "id" | "receipt"> | undefined;
-  #lastDiagnostic: { value: DiagnosticSummary | undefined } = {
-    value: undefined,
-  };
+  #lastDiagnostic: DiagnosticSlot = { value: undefined };
   #attempt: object | undefined;
   #suppressed = false;
   #theme = "";
@@ -196,12 +256,15 @@ export class ActivationHost<
     platform: Platform,
     adapter: Adapter<Init, Frame, Success>,
     delay = 0,
-    onTerminal?: Cancel,
+    integration?: LoaderIntegration,
   ) {
     this.#platform = platform;
     this.#adapter = adapter;
     this.#delay = delay;
-    this.#onTerminal = onTerminal;
+    this.#onTerminal = integration?.onTerminal;
+    this.#cleanupHistory = integration
+      ? { entries: [], oldest: 0, dropped: 0, ordinal: 0n }
+      : undefined;
   }
 
   inspect(): ActivationState {
@@ -223,6 +286,22 @@ export class ActivationHost<
     return this.#active?.receipt ?? this.#failed?.receipt;
   }
 
+  cleanupDiagnostics(): CleanupDiagnostics {
+    const history = this.#cleanupHistory;
+    const cleanup: CleanupDiagnostic[] = [];
+    if (history) {
+      const { entries, oldest } = history;
+      for (let index = 0; index < entries.length; index++) {
+        const entry = entries[(oldest + index) % maxCleanupEntries];
+        push(cleanup, freeze({ ...entry }));
+      }
+    }
+    return freeze({
+      cleanup: freeze(cleanup),
+      droppedCleanupCount: history?.dropped ?? 0,
+    });
+  }
+
   show(): Request | undefined {
     if (this.#active) {
       const current = this.#active;
@@ -235,20 +314,15 @@ export class ActivationHost<
   replace(): Request | undefined {
     if (!this.#platform) return undefined;
     const id = createId("activation");
-    const diagnostics: Diagnostic[] = [];
-    const summary: { value: DiagnosticSummary | undefined } = {
-      value: undefined,
-    };
-    const report: Report = (diagnostic) => {
-      push(diagnostics, diagnostic);
-      const { category, stage } = diagnostic;
-      if (
-        !summary.value ||
-        (summary.value.category === "cleanup" && category !== "cleanup")
-      ) {
-        summary.value = freeze({ category, stage });
-      }
-    };
+    const diagnostics: Diagnostic[] | undefined = this.#cleanupHistory
+      ? undefined
+      : [];
+    const summary: DiagnosticSlot = { value: undefined };
+    const report = generationReporter(
+      diagnostics,
+      summary,
+      this.#cleanupHistory,
+    );
     const receipt: Request = {
       withdraw: () => {
         if (this.#failed?.id === id) this.#failed = undefined;
@@ -258,7 +332,8 @@ export class ActivationHost<
         this.#retire(current);
       },
       pause: (paused) => this.#setPaused(id, paused),
-      diagnostics: () => slice(diagnostics) as Diagnostic[],
+      diagnostics: () =>
+        diagnostics ? (slice(diagnostics) as Diagnostic[]) : [],
     };
     const generation: Generation<Frame, Success> = {
       id,
@@ -713,7 +788,7 @@ export class Host extends ActivationHost<
     initialize: Initialize,
     motion: Motion,
     delay = 0,
-    onTerminal?: Cancel,
+    integration?: LoaderIntegration,
   ) {
     const configuration = freeze({ ...motion });
     super(
@@ -742,7 +817,7 @@ export class Host extends ActivationHost<
         },
       },
       delay,
-      onTerminal,
+      integration,
     );
   }
 }
