@@ -162,24 +162,24 @@ All numeric values are finite; normalize negative zero. Bounds are inclusive unl
 | phase | 0 | normalized cycle position in [0,1) |
 | easing | easeInOutSine for Block; linear otherwise | listed Easing values, subject to capability |
 | loop | Block pingPong; other objects repeat | repeat, pingPong, subject to continuity |
-| yawDeg / pitchDeg / rollDeg | 0 for new spatial view | [-360,360] each |
+| yawDeg / pitchDeg / rollDeg | 20 / 25 / 0 for new spatial view | [-360,360] each |
 | zoom | 1 | [0.25,1]; zoom above 1 requires a separately approved fit/clip policy |
 | camera.motion | fixed | supported path or explicit unsupported-config |
 | custom axis | required for orbit | finite components [-1,1], nonzero; stable normalization |
 | angleDeg | 360 for orbit | [0,360] |
-| color | #8b5cf6 | six-digit hexadecimal RGB |
+| color | #8b5cf6 for spatial presets | six-digit hexadecimal RGB |
 | opacity | 1 | [0,1] |
 | lighting | soft | none, soft, subject to capability |
 | delayMs (runtime option) | 0 | integer [0,60000] |
 
-For the fixed Block profile, omission of the camera means the existing analytic view, not yaw/pitch/roll zero. Default Block fit remains H-06. Do not route an explicit arbitrary camera, a different lighting model or unsupported opacity through the qualified fixed-view adapter. Unsupported combinations fail explicitly rather than silently falling back. Spatial fit must use a stable bounded envelope over the supported motion/view domain; zoom must not violate containment in the default fit policy. Zoom above 1 is not admitted by the initial fit policy.
+For the fixed Block profile, omission of the camera means the existing analytic view, not yaw/pitch/roll zero. Default Block fit remains H-06. The default Block palette is the existing mint palette; no arbitrary RGB or new material is synthesized by the legacy adapter. Normalization of omitted legacy Block camera/material preserves their omission (it does not fill spatial defaults); a normalized legacy config must re-import without changing profile. Do not route an explicit arbitrary camera, a different lighting model or unsupported opacity through the qualified fixed-view adapter. Unsupported combinations fail explicitly rather than silently falling back. Spatial fit must use a stable bounded envelope over the supported motion/view domain; zoom must not violate containment in the default fit policy. Zoom above 1 is not admitted by the initial fit policy.
 
 ### Preset geometry
 
 | Preset | Proposed defaults and ranges |
 | --- | --- |
 | Block | halfEdge 0.5 [1/1024,1]; gap 0.75 [0,4] (accepted internal domain) |
-| Orbit | count 8 [1,32]; radius 1.5 [0.25,3]; size 0.25 [0.05,0.5]; require size <= radius/2 |
+| Orbit | count 8 [1,32]; radius 1.5 [0.25,3]; size 0.25 [0.05,0.5]; require size <= radius/2 and the D1 disjointness bound below |
 | Helix | count 12 [2,32]; turns 2 [1,4]; radius 1 [0.25,3]; height 2 [0.25,4] |
 | Crystal | size 1 [0.25,2]; pulse 0.15 [0,0.5] |
 | Wave | count 9 [2,32]; amplitude 0.5 [0,2]; wavelength 4 [2,16] |
@@ -222,4 +222,16 @@ Configuration and invalid-container failures are synchronous typed errors (a sta
 
 Use a private factory bound to the existing R3 enrollment for the first vertical slice, not an arbitrary late-import shim. Keep that enrollment and native capability table private. The final ordinary npm experience remains a product goal, with a separate proposed trust-profile decision described in [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md). No Wasm delivery format or package export is adopted here.
 
-Start with default Block plus a simple Orbit adapter, JSON validation and show/hide/pause/resume/destroy. Implement only admitted settings. Add advanced reconfiguration, camera, reset and remaining presets in bounded increments after the corresponding contract amendments. See [architecture](architecture.md) and [roadmap](roadmap.md).
+Start with the following explicitly limited D1 candidate. No production feature claim is made until it passes its targeted tests and is adopted.
+
+| D1 capability | Block adapter | Orbit adapter |
+| --- | --- | --- |
+| Preset geometry | Existing exact h/g contract | Equal-radius solid spheres on a ring in XZ; center i = (R cos(theta+2pi i/N), 0, R sin(theta+2pi i/N)), theta = 2pi p. For N>=2 require size < R sin(pi/N) to keep distinct spheres disjoint; reject non-admitted combinations. |
+| Playback | Default speed/rate 1, forward, phase 0, pingPong, Linear/Sine, integer µs D | Default speed/rate 1, forward, phase 0, repeat, Linear, integer µs D; phase from exact remainder t mod D before division. |
+| View | Existing H-05/06 fixed analytic view; no explicit camera/material fields | Fixed orthographic spatial default orientation and stable envelope from radius+size; no animated camera or explicit orientation change yet. |
+| Appearance | Existing mint palette | Fixed default violet RGB, opaque solid spheres with simple orientation-consistent shading; no configurable opacity or lighting yet. |
+| Runtime | create, show, hide, pause, resume, getConfig, getState, destroy | Same minimal handle |
+
+Normalized default-valued playback fields remain admissible. Legacy Block omissions and default spatial view/material must round-trip without introducing an unsupported override. Keep non-admitted values and operations explicit: the private D1 type and runtime expose only supported fields/operations; the complete proposed type above is a target, not a declaration of D1 capabilities. For an explicit retry of a failed Block activation, withdraw its failed receipt before asking the legacy Host to show again. Use a simple correct spatial renderer; Canvas 2D projected opaque spheres with deterministic depth ordering is a candidate for this restricted non-intersecting geometry. Validate projection/visibility against representative overlapping projections rather than assume a general painter-order proof. No general scene graph is required.
+
+Before writing the Orbit evaluator/adapter, record its small numerical/fit/visibility contract and Owner-approved scope in the relevant amendment. Implement the admitted D1 subset, then add advanced reconfiguration, camera, reset and remaining presets in bounded increments after the corresponding contract amendments. See [architecture](architecture.md) and [roadmap](roadmap.md).
