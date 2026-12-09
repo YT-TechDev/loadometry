@@ -33,7 +33,7 @@ Owned evaluated frame + presentation context
 Renderer (projection, visibility, drawing, resources)
 ```
 
-These are logical boundaries, not a requirement for separate packages or a general scene graph. Reuse the accepted portable Rust computational boundary and TypeScript host responsibilities. Decide the minimum frame representation from Block and one spatial preset before broad abstraction. No new public ABI is assumed.
+The proposed [API foundation](api.md) and [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md) define the configuration/runtime boundary and first vertical slice. These are logical boundaries, not a requirement for separate packages or a general scene graph. Reuse the accepted portable Rust computational boundary and TypeScript host responsibilities. Decide the minimum frame representation from Block and one spatial preset before broad abstraction. No new public ABI is assumed.
 
 Preserve the existing Block evaluator and fixed-view SVG path without weakening their invariants. Do not apply its occlusion proof to arbitrary views. A new renderer must provide the actual capabilities required by its supported configuration, with explicit failure and fallback behavior; it must not own a second animation clock.
 

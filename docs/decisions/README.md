@@ -11,3 +11,7 @@ This index identifies binding decisions without copying or changing their source
 | Host and rendering | [ADR-0005](../../research/architecture/ADR-0005-host-and-rendering-boundaries.md) |
 
 An archive path does not change an accepted decision's authority. New proposals and Owner-approved amendments belong in this directory; identify their status and affected clauses explicitly. The [current architecture](../architecture.md) is a working summary, not a superseding decision.
+
+## Proposed decisions
+
+- [ADR-0006 — Declarative configuration and runtime foundation](ADR-0006-declarative-api-foundation.md) (Proposed; no existing decision is superseded).
