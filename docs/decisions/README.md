@@ -19,3 +19,5 @@ An archive path does not change an accepted decision's authority. New proposals 
 ## Proposed decisions
 
 - [ADR-0006 — Declarative configuration and runtime foundation](ADR-0006-declarative-api-foundation.md) (Proposed; no existing decision is superseded).
+- [ADR-0008 — Public API and integration profile](ADR-0008-public-api-integration-profile.md) (Proposed in Phase 5A; trusted-application-realm profile, public surface, error model and scoped amendments P-1–P-9; no existing decision is superseded).
+- [ADR-0009 — Package and Wasm delivery](ADR-0009-package-wasm-delivery.md) (Proposed in Phase 5A; embedded Wasm, no module sharing in v0.1.0, CSP, browser floor and artifact identity; no existing decision is superseded).

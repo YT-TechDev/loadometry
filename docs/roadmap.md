@@ -4,7 +4,7 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
-D4 starts from main `41107a2f30254ca39e5b9dbb5e1c24e6749b1087`, tree `e8e9bb713c1f404610c6dcb87db4211698c372a9`. Its core and web jobs succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48331666846)
+Phase 5A starts from main `d94b65c73fc9ccc9663215aa7b6bed607f09ddfa`, tree `4a557b17b6b3844ba47ea2e9b4572c8d83b4a1ed`. Its main CI succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48380872889)
 
 - Accepted architecture and private Block mathematical/Host/SVG foundation are integrated.
 - Phase 4C-A/B functional and software performance evidence is integrated.
@@ -15,7 +15,8 @@ D4 starts from main `41107a2f30254ca39e5b9dbb5e1c24e6749b1087`, tree `e8e9bb713c
 - D1 integrated private Block and Orbit loaders after the independent D1-Q-R2 review returned READY with G0–G6 PASS and all three findings resolved. [PR #13](https://github.com/YT-TechDev/loadometry/pull/13)
 - D2 integrated independent tracks, Orbit camera composition, live configuration replacement, reset and a private playground. Independent D2-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #14](https://github.com/YT-TechDev/loadometry/pull/14) · [D2 contract](specifications/motion-d2.md)
 - D3 integrated Helix, Crystal, Wave and Particle and extended the playground to the six-preset catalog. Independent D3-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #15](https://github.com/YT-TechDev/loadometry/pull/15) · [D3 contract and capabilities](specifications/preset-catalog-d3.md)
-- D4 measured the integrated runtime and screened Canvas 2D, attribute-write elision and compiled-module sharing. It changed no runtime code. The Owner approved Option A of [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) and integrated [PR #16](https://github.com/YT-TechDev/loadometry/pull/16): SVG/CSS for all six presets in v0.1.0 (Accepted). Independent D4-Q returned REVISE for evidence integrity and documentation; D4-R1 corrected the workload labels, CPU accounting, initialization, trial and module-sharing criterion reporting without new measurements. [D4 evidence](../research/evidence/phase-4d-d4/README.md) · Public API and Wasm delivery remain open.
+- D4 measured the integrated runtime and screened Canvas 2D, attribute-write elision and compiled-module sharing. It changed no runtime code. The Owner approved Option A of [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) and integrated [PR #16](https://github.com/YT-TechDev/loadometry/pull/16): SVG/CSS for all six presets in v0.1.0 (Accepted). Independent D4-Q returned REVISE for evidence integrity and documentation; D4-R1 corrected the workload labels, CPU accounting, initialization, trial and module-sharing criterion reporting without new measurements. [D4 evidence](../research/evidence/phase-4d-d4/README.md)
+- Phase 5A recorded the Accepted ADR-0007 status and proposed the public entry and delivery: [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md) (trusted-application-realm profile, public surface, amendments P-1–P-9), [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) (embedded Wasm, no module sharing in v0.1.0, CSP, browser floor, reproducible artifact) and the [public API specification](specifications/public-api-5a.md), all Proposed. Module sharing failed its preregistered Chromium criterion. It changed no runtime code. [Phase 5A evidence](../research/evidence/phase-5a/README.md) · [Phase 5B plan](phase-5b-plan.md) (Proposed; not authorized)
 
 ## Proposed implementation order
 
@@ -27,7 +28,7 @@ D4 starts from main `41107a2f30254ca39e5b9dbb5e1c24e6749b1087`, tree `e8e9bb713c
 | D2 · Motion composition | Independent playback and camera tracks, continuous rate changes, validated live editing and an interactive browser example |
 | D3 · Preset catalog | Remaining presets, meaningful customization, small-size previews and graceful unsupported-configuration behavior |
 | D4 · Renderer and runtime refinement | Select and improve the production path based on actual integrated workload and product needs |
-| 5 · Developer experience | Package integration, examples, Playground and user-facing reference docs |
+| 5 · Developer experience | 5A: public API, integration profile and delivery design (Proposed). 5B: unpublished package, packed-tarball acceptance and package-content checks per the [plan](phase-5b-plan.md). Then examples, Playground and user-facing reference docs |
 | 6 · Release qualification | Resolve applicable remaining obligations, validate delivered artifacts and supported environments, obtain Owner approval for publication |
 
 This proposed sequencing emphasizes usable implementations over speculative optimization. Each increment must obey applicable accepted contracts and approved amendments. Renderer-specific correctness and lifecycle checks occur when that renderer is introduced, not solely at release. Do not imply that an unadopted API or renderer is a completed feature.
@@ -49,6 +50,7 @@ The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.
 | D2Q-N01 | Non-blocking D2-Q observation for actual-size visual acceptance: a one-ULP difference between legacy timed and composed Block evaluation near contact can change the exact SVG topology classification; no epsilon contact decision |
 | D3Q-N01 | Non-blocking D3-Q observation: limited 24 px mark separation and Crystal facet readability; amplitude-zero Wave viewed along its axis can project its nine marks almost onto one another (permitted by the view-space mark contract; no domain restriction) |
 | D4 software evidence | Physical-device cadence, CPU and initialization; supported instance counts; dark-background contrast of the darkest preset tones; Wasm artifact binary reproducibility; any Canvas 2D contingency or factory-scoped Wasm module needs its own approval, prospective criteria and evidence ([ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md)) |
+| Phase 5A software evidence | Silent presentation failure under strict `style-src` (Owner decision S-1); iframe and BFCache behavior in Profile B; Profile B late-capture validation and independent trust review; Next.js, webpack and other consumers NOT VERIFIED; release Wasm reproducibility at different paths (cause identified, not yet implemented); real network and physical-device initialization. Module sharing was not recommended for v0.1.0 by its preregistered criteria ([evidence](../research/evidence/phase-5a/README.md)) |
 
 Historical G5b and G5c implementation evidence applies to the existing mathematical contract; new mathematical operations require their own applicable validation. Keep earlier findings, qualified scopes and evidence intact. For an expanded architecture, explicitly map retained, amended and inapplicable requirements with Owner approval. No remaining gate is closed here.
 
