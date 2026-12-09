@@ -8,7 +8,7 @@ The next product direction is a small catalog of presets with declarative, JSON-
 
 ## Status
 
-The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form the accepted baseline. The private D2 candidate demonstrates live Block and Orbit settings and independent Orbit object and camera motion. The expanded catalog, public API, renderer selection and distribution remain proposals. [D2 motion playground](docs/development.md#private-d2-motion-playground)
+The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form the accepted baseline. The private D3 candidate demonstrates the six-preset catalog and independent object and camera tracks for the five spatial presets. Public API, production renderer selection and distribution remain open. [Motion playground](docs/development.md#private-motion-playground)
 
 ## Documentation
 

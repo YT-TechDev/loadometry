@@ -14,12 +14,33 @@ export type Track = Readonly<{
   easing?: Easing;
 }>;
 export type NormalizedTrack = Required<Track>;
-type BlockObject = Track & Readonly<{ halfEdge?: number; gap?: number }>;
-type OrbitObject = Track &
-  Readonly<{ count?: number; radius?: number; size?: number }>;
-type BlockInput = BlockObject &
-  Readonly<{ count?: never; radius?: never; size?: never }>;
-type OrbitInput = OrbitObject & Readonly<{ halfEdge?: never; gap?: never }>;
+
+export const presets = freeze([
+  "block",
+  "orbit",
+  "helix",
+  "crystal",
+  "wave",
+  "particle",
+] as const);
+export type Preset = (typeof presets)[number];
+type SpatialPreset = Exclude<Preset, "block">;
+type Geometry = {
+  block: { halfEdge?: number; gap?: number };
+  orbit: { count?: number; radius?: number; size?: number };
+  helix: { count?: number; turns?: number; radius?: number; height?: number };
+  crystal: { size?: number; pulse?: number };
+  wave: { count?: number; amplitude?: number; wavelength?: number };
+  particle: { count?: number; radius?: number; seed?: number };
+};
+type GeometryKey = { [P in Preset]: keyof Geometry[P] }[Preset];
+type ObjectInput<P extends Preset> = Track &
+  Readonly<
+    Geometry[P] &
+      Partial<Record<Exclude<GeometryKey, keyof Geometry[P]>, never>>
+  >;
+type NormalizedObject<P extends Preset> = NormalizedTrack &
+  Readonly<Required<Geometry[P]>>;
 
 const orbitDirections = [
   "left",
@@ -63,22 +84,25 @@ type CommonConfig = Readonly<{
 }>;
 
 export type MotionConfig = CommonConfig &
-  (
-    | Readonly<{ preset: "block"; object?: BlockInput; camera?: never }>
-    | Readonly<{ preset: "orbit"; object?: OrbitInput; camera?: Camera }>
-  );
+  {
+    [P in Preset]: Readonly<{
+      preset: P;
+      object?: ObjectInput<P>;
+      camera?: P extends "block" ? never : Camera;
+    }>;
+  }[Preset];
+
+type NormalizedPreset<P extends Preset> = {
+  [K in P]: Readonly<{ preset: K; object: NormalizedObject<K> }>;
+}[P];
 
 export type NormalizedConfig = Readonly<{
   version: 1;
   playback: NormalizedPlayback;
 }> &
   (
-    | Readonly<{ preset: "block"; object: Required<BlockObject> }>
-    | Readonly<{
-        preset: "orbit";
-        object: Required<OrbitObject>;
-        camera: NormalizedCamera;
-      }>
+    | NormalizedPreset<"block">
+    | (NormalizedPreset<SpatialPreset> & Readonly<{ camera: NormalizedCamera }>)
   );
 
 export class LoaderConfigError extends Error {
@@ -223,6 +247,10 @@ function normalizePlayback(data: Data): NormalizedPlayback {
 const trackKeys = ["durationMs", "rate", "phase", "loop", "easing"] as const;
 const blockKeys = [...trackKeys, "halfEdge", "gap"] as const;
 const orbitKeys = [...trackKeys, "count", "radius", "size"] as const;
+const helixKeys = [...trackKeys, "count", "turns", "radius", "height"] as const;
+const crystalKeys = [...trackKeys, "size", "pulse"] as const;
+const waveKeys = [...trackKeys, "count", "amplitude", "wavelength"] as const;
+const particleKeys = [...trackKeys, "count", "radius", "seed"] as const;
 
 function normalizeTrack(
   data: Data,
@@ -248,8 +276,13 @@ function normalizeTrack(
 
 const loopChoices = ["repeat", "pingPong"] as const;
 const easingChoices = ["linear", "easeInOutSine", "easeInOutCubic"] as const;
+const spatialTrackDefaults = freeze({
+  durationMs: 1500,
+  loop: "repeat",
+  easing: "linear",
+} as const);
 
-function normalizeBlock(data: Data): Required<BlockObject> {
+function normalizeBlock(data: Data): NormalizedObject<"block"> {
   const object = member(data, "object", blockKeys);
   const track = normalizeTrack(object, {
     durationMs: 1500,
@@ -266,7 +299,7 @@ function normalizeBlock(data: Data): Required<BlockObject> {
   });
 }
 
-function normalizeOrbit(data: Data): Required<OrbitObject> {
+function normalizeOrbit(data: Data): NormalizedObject<"orbit"> {
   const object = member(data, "object", orbitKeys);
   const count = numberField(object, "count", 8, 1, 32, true);
   const radius = numberField(object, "radius", 1.5, 0.25, 3);
@@ -277,15 +310,69 @@ function normalizeOrbit(data: Data): Required<OrbitObject> {
     );
   }
   return freeze({
-    ...normalizeTrack(object, {
-      durationMs: 1500,
-      loop: "repeat",
-      easing: "linear",
-    }),
+    ...normalizeTrack(object, spatialTrackDefaults),
     count,
     radius,
     size,
   });
+}
+
+function normalizeHelix(data: Data): NormalizedObject<"helix"> {
+  const object = member(data, "object", helixKeys);
+  return freeze({
+    ...normalizeTrack(object, spatialTrackDefaults),
+    count: numberField(object, "count", 12, 2, 32, true),
+    turns: numberField(object, "turns", 2, 1, 4),
+    radius: numberField(object, "radius", 1, 0.25, 3),
+    height: numberField(object, "height", 2, 0.25, 4),
+  });
+}
+
+function normalizeCrystal(data: Data): NormalizedObject<"crystal"> {
+  const object = member(data, "object", crystalKeys);
+  return freeze({
+    ...normalizeTrack(object, spatialTrackDefaults),
+    size: numberField(object, "size", 1, 0.25, 2),
+    pulse: numberField(object, "pulse", 0.15, 0, 0.5),
+  });
+}
+
+function normalizeWave(data: Data): NormalizedObject<"wave"> {
+  const object = member(data, "object", waveKeys);
+  return freeze({
+    ...normalizeTrack(object, spatialTrackDefaults),
+    count: numberField(object, "count", 9, 2, 32, true),
+    amplitude: numberField(object, "amplitude", 0.5, 0, 2),
+    wavelength: numberField(object, "wavelength", 4, 2, 16),
+  });
+}
+
+function normalizeParticle(data: Data): NormalizedObject<"particle"> {
+  const object = member(data, "object", particleKeys);
+  return freeze({
+    ...normalizeTrack(object, spatialTrackDefaults),
+    count: numberField(object, "count", 32, 1, 64, true),
+    radius: numberField(object, "radius", 1.5, 0.25, 3),
+    seed: numberField(object, "seed", 0, 0, 4_294_967_295, true),
+  });
+}
+
+function normalizeSpatialPreset(
+  preset: SpatialPreset,
+  data: Data,
+): NormalizedPreset<SpatialPreset> {
+  switch (preset) {
+    case "orbit":
+      return { preset, object: normalizeOrbit(data) };
+    case "helix":
+      return { preset, object: normalizeHelix(data) };
+    case "crystal":
+      return { preset, object: normalizeCrystal(data) };
+    case "wave":
+      return { preset, object: normalizeWave(data) };
+    case "particle":
+      return { preset, object: normalizeParticle(data) };
+  }
 }
 
 function readAxis(value: unknown): Axis {
@@ -379,6 +466,10 @@ function normalizeCamera(data: Data): NormalizedCamera {
   });
 }
 
+function isPreset(value: string): value is Preset {
+  return includes(presets, value);
+}
+
 export function normalizeConfig(input: unknown): NormalizedConfig {
   const data = readRecord(input, "config", [
     "version",
@@ -395,24 +486,25 @@ export function normalizeConfig(input: unknown): NormalizedConfig {
   }
   const preset = data.preset;
   if (typeof preset !== "string") invalid("A preset name is required");
-  if (preset !== "block" && preset !== "orbit")
-    unsupported("Unsupported preset");
+  if (!isPreset(preset)) unsupported("Unsupported preset");
   if (owns(data, "material")) unsupported("Material overrides are unsupported");
   if (preset === "block" && owns(data, "camera"))
     unsupported("Block uses the fixed analytic view");
-  const playback = normalizePlayback(data);
+  const common = {
+    version: 1 as const,
+    preset,
+    playback: normalizePlayback(data),
+  };
   return preset === "block"
-    ? freeze({ version: 1, preset, playback, object: normalizeBlock(data) })
+    ? freeze({ ...common, preset, object: normalizeBlock(data) })
     : freeze({
-        version: 1,
-        preset,
-        playback,
-        object: normalizeOrbit(data),
+        ...common,
+        ...normalizeSpatialPreset(preset, data),
         camera: normalizeCamera(data),
       });
 }
 
-export function snapshotConfig(config: NormalizedConfig): NormalizedConfig {
+export function snapshotConfig<C extends NormalizedConfig>(config: C): C {
   const playback = { ...config.playback };
   if (config.preset === "block")
     return { ...config, playback, object: { ...config.object } };

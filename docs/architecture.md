@@ -6,10 +6,10 @@ This is the current navigation and design summary, not a replacement for accepte
 
 | Boundary | Current baseline |
 | --- | --- |
-| Mathematical Core | Portable Rust for Block pose, easing, interpolation and Orbit camera evaluation |
+| Mathematical Core | Portable Rust for Block pose, easing, interpolation and spatial-preset geometry, motion and camera projection |
 | Web evaluation | Private Wasm and TypeScript experiment paths |
 | Web Host | TypeScript lifecycle, clock, scheduling, generation and resource ownership |
-| Presentation | Fixed orthographic Block SVG with exact contact and bounded painter order, plus an opaque-disc surface for Orbit |
+| Presentation | Fixed orthographic Block SVG, opaque sphere discs for Orbit, ordered marks for Helix, Wave and Particle, and convex facets for Crystal |
 | Browser integration | R3 early trusted document bootstrap and private surface capabilities |
 
 The existing Block mathematics has independently qualified conformance evidence. The integrated Host/SVG path has bounded functional and performance evidence, not complete production or release qualification. See [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.md) and [Phase 4C-B findings](../research/architecture/evidence/phase-4c-b/findings.md).
@@ -20,7 +20,7 @@ The declarative factory binds each handle to early R3 document enrollment. The s
 
 Block evaluates the eight fixed-view cubes through the existing pose and admission path. Orbit composes ring motion with the inverse camera orientation in portable Rust, orders the resulting centers by depth and stages the opaque discs inside a fit derived from the ring envelope. Both use the private Orbit-enabled Wasm build. The ordinary and conformance builds continue to support baseline fixtures. [D1 Orbit contract](specifications/orbit-d1.md)
 
-Live edits revise the current presentation or replace the generation when the preset or Orbit count changes. The resource ledger retires obsolete surfaces and attributes deferred cleanup failures to their original activations. [D2 integration boundary](api.md#d2-integration-boundary)
+D3 projects Helix, Crystal, Wave and Particle with the same centered orthographic camera in Rust. Opaque SVG ellipses use a specified depth order for view-facing marks. Convex Crystal emits visible projected polygons with a fixed facet palette. The resource ledger retires obsolete surfaces and attributes deferred cleanup failures to their original activations. A preset change or a variable-cardinality preset's count change replaces the generation. [D3 contract](specifications/preset-catalog-d3.md)
 
 ## Proposed expansion
 

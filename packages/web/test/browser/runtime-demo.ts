@@ -1,7 +1,9 @@
 import type {
   MotionConfig,
+  NormalizedCamera,
   NormalizedConfig,
   NormalizedTrack,
+  Preset,
 } from "../../src/config.js";
 import type { Loader, LoaderOptions } from "../../src/loader.js";
 
@@ -30,11 +32,106 @@ const configurations = {
       camera: { motion: { type: "swing", durationMs: 3600 } },
     },
   },
+  helix: {
+    default: { preset: "helix" },
+    motion: {
+      preset: "helix",
+      object: { durationMs: 2300 },
+      camera: { motion: { type: "swing", durationMs: 5600 } },
+    },
+    custom: {
+      preset: "helix",
+      object: { count: 18, turns: 2.5, radius: 0.75, height: 3 },
+    },
+  },
+  crystal: {
+    default: { preset: "crystal" },
+    motion: {
+      preset: "crystal",
+      object: { durationMs: 2400 },
+      camera: { motion: { type: "up", durationMs: 7100 } },
+    },
+    custom: { preset: "crystal", object: { size: 1.5, pulse: 0.4 } },
+  },
+  wave: {
+    default: { preset: "wave" },
+    motion: {
+      preset: "wave",
+      object: { durationMs: 1800 },
+      camera: { motion: { type: "swing", durationMs: 5900 } },
+    },
+    custom: {
+      preset: "wave",
+      object: { count: 15, amplitude: 1.25, wavelength: 6 },
+    },
+  },
+  particle: {
+    default: { preset: "particle" },
+    motion: {
+      preset: "particle",
+      object: { durationMs: 3000 },
+      camera: { motion: { type: "diagonalLeft", durationMs: 6800 } },
+    },
+    custom: {
+      preset: "particle",
+      object: { count: 48, radius: 2, seed: 2026 },
+    },
+  },
 } as const satisfies Record<
-  string,
+  Preset,
   Record<"default" | "motion" | "custom", MotionConfig>
 >;
 
+type GeometryField = Readonly<{
+  label: string;
+  min: number;
+  max: number;
+  integer?: true;
+}>;
+
+type GeometryFields = {
+  [P in Preset]: Record<
+    Exclude<
+      keyof Extract<NormalizedConfig, { preset: P }>["object"],
+      keyof NormalizedTrack
+    >,
+    GeometryField
+  >;
+};
+
+const geometry: GeometryFields = {
+  block: {
+    halfEdge: { label: "Half edge", min: 1 / 1024, max: 1 },
+    gap: { label: "Gap", min: 0, max: 4 },
+  },
+  orbit: {
+    count: { label: "Count", min: 1, max: 32, integer: true },
+    radius: { label: "Ring radius", min: 0.25, max: 3 },
+    size: { label: "Sphere radius", min: 0.05, max: 0.5 },
+  },
+  helix: {
+    count: { label: "Count", min: 2, max: 32, integer: true },
+    turns: { label: "Turns", min: 1, max: 4 },
+    radius: { label: "Helix radius", min: 0.25, max: 3 },
+    height: { label: "Height", min: 0.25, max: 4 },
+  },
+  crystal: {
+    size: { label: "Size", min: 0.25, max: 2 },
+    pulse: { label: "Pulse", min: 0, max: 0.5 },
+  },
+  wave: {
+    count: { label: "Count", min: 2, max: 32, integer: true },
+    amplitude: { label: "Amplitude", min: 0, max: 2 },
+    wavelength: { label: "Wavelength (element spacings)", min: 2, max: 16 },
+  },
+  particle: {
+    count: { label: "Count", min: 1, max: 64, integer: true },
+    radius: { label: "Cloud radius", min: 0.25, max: 3 },
+    seed: { label: "Seed", min: 0, max: 4294967295, integer: true },
+  },
+};
+
+const presets = Object.keys(configurations) as Preset[];
 const cameraTrackDefaults = {
   durationMs: 5000,
   rate: 1,
@@ -44,9 +141,6 @@ const cameraTrackDefaults = {
 } as const;
 
 type CreateLoader = (options: LoaderOptions) => Loader;
-type Preset = keyof typeof configurations;
-type Orbit = Extract<NormalizedConfig, { preset: "orbit" }>;
-type Camera = Orbit["camera"];
 
 function mountPanel(preset: Preset, createLoader: CreateLoader) {
   const panel = document.getElementById(preset);
@@ -89,9 +183,23 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
   const cameraTrack = find<HTMLElement>(".camera-track");
   const customAxis = find<HTMLElement>(".custom-axis");
   const cameraNote = find<HTMLElement>(".camera-note");
+  const geometryControls = find<HTMLElement>(".geometry-fields");
+  const fields = Object.entries<GeometryField>(geometry[preset]);
 
   cameraControls.hidden = preset === "block";
-  find<HTMLElement>(".block-note").hidden = preset === "orbit";
+  find<HTMLElement>(".block-note").hidden = preset !== "block";
+  find<HTMLElement>(".orbit-note").hidden = preset !== "orbit";
+  for (const [name, { label, min, max, integer }] of fields) {
+    const control = document.createElement("input");
+    control.type = "number";
+    control.name = name;
+    control.min = String(min);
+    control.max = String(max);
+    control.step = integer ? "1" : "any";
+    const caption = document.createElement("label");
+    caption.append(label, control);
+    geometryControls.append(caption);
+  }
   let loader: Loader | undefined;
   let current: MotionConfig = configurations[preset].motion;
 
@@ -155,7 +263,7 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
     cameraNote.hidden = cameraNote.textContent === "";
   }
 
-  function writeCamera(camera: Camera) {
+  function writeCamera(camera: NormalizedCamera) {
     set("yaw", camera.yawDeg);
     set("pitch", camera.pitchDeg);
     set("roll", camera.rollDeg);
@@ -174,8 +282,8 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
     set("angle", motion.type === "orbit" ? motion.angleDeg : 360);
   }
 
-  function readCamera(): Camera {
-    const type = read("cameraType") as Camera["motion"]["type"];
+  function readCamera(): NormalizedCamera {
+    const type = read("cameraType") as NormalizedCamera["motion"]["type"];
     const view = {
       yawDeg: number("yaw"),
       pitchDeg: number("pitch"),
@@ -200,9 +308,11 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
       set("speed", config.playback.speed);
       set("direction", config.playback.direction);
       writeTrack("object", config.object);
-      if (config.preset === "orbit") writeCamera(config.camera);
+      const values: Readonly<Record<string, number | string>> = config.object;
+      for (const [name] of fields) set(name, values[name]);
+      if (config.preset !== "block") writeCamera(config.camera);
     }
-    const motion = config.preset === "orbit" && config.camera.motion;
+    const motion = config.preset !== "block" && config.camera.motion;
     const cameraMs = motion && motion.type !== "fixed" ? motion.durationMs : 0;
     summary.textContent =
       `Object ${config.object.durationMs.toLocaleString("en")} ms` +
@@ -232,16 +342,20 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
       direction: read("direction") as NormalizedConfig["playback"]["direction"],
     };
     const track = readTrack("object");
-    const proposal =
-      config.preset === "orbit"
-        ? {
-            ...config,
-            playback,
-            object: { ...config.object, ...track },
-            camera: readCamera(),
-          }
-        : { ...config, playback, object: { ...config.object, ...track } };
-    loader.configure(proposal);
+    const shape = Object.fromEntries(
+      fields.map(([name]) => [name, number(name)]),
+    );
+    function editConfig<T extends NormalizedConfig>(snapshot: T): T {
+      const edited = {
+        ...snapshot,
+        playback,
+        object: { ...snapshot.object, ...track, ...shape },
+      };
+      return snapshot.preset === "block"
+        ? edited
+        : { ...edited, camera: readCamera() };
+    }
+    loader.configure(editConfig(config));
     reflect(loader.getConfig(), false);
     set("example", "");
     report("Configuration applied.");
@@ -333,7 +447,8 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
               typeof imported === "object" &&
               imported !== null &&
               "preset" in imported &&
-              (imported.preset === "block" || imported.preset === "orbit") &&
+              typeof imported.preset === "string" &&
+              Object.hasOwn(configurations, imported.preset) &&
               imported.preset !== preset
             ) {
               report(
@@ -357,6 +472,73 @@ function mountPanel(preset: Preset, createLoader: CreateLoader) {
   guard(mount);
 }
 
+function mountCatalog(createLoader: CreateLoader) {
+  const catalog = document.querySelector<HTMLElement>(".catalog");
+  const cards = catalog?.querySelector<HTMLElement>(".catalog-cards");
+  const size = catalog?.querySelector<HTMLSelectElement>(
+    "[name=comparisonSize]",
+  );
+  const motion = catalog?.querySelector<HTMLSelectElement>(
+    "[name=comparisonMotion]",
+  );
+  const editorGroup = document.getElementById("preset-editors");
+  if (!catalog || !cards || !size || !motion || !editorGroup) return;
+
+  const editors = new Set<Preset>(["block", "orbit"]);
+  const previews = new Map<
+    Preset,
+    { button: HTMLButtonElement; loader: Loader }
+  >();
+
+  const select = (preset: Preset) => {
+    editorGroup.dataset.selected = preset;
+    for (const [name, { button }] of previews) {
+      const selected = name === preset;
+      button.ariaExpanded = String(selected);
+      const editor = document.getElementById(name);
+      if (editor) editor.hidden = !selected;
+    }
+    if (!editors.has(preset)) {
+      mountPanel(preset, createLoader);
+      editors.add(preset);
+    }
+  };
+
+  for (const preset of presets) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.preset = preset;
+    button.ariaExpanded = String(editors.has(preset));
+    const slot = document.createElement("div");
+    slot.className = "catalog-slot";
+    button.textContent =
+      document.getElementById(`${preset}-title`)?.textContent ?? preset;
+    const card = document.createElement("div");
+    card.className = "catalog-card";
+    card.append(slot, button);
+    cards.append(card);
+    const loader = createLoader({
+      container: slot,
+      config: configurations[preset].default,
+    });
+    previews.set(preset, { button, loader });
+    button.addEventListener("click", () => select(preset));
+    loader.show();
+  }
+
+  size.addEventListener("change", () => {
+    catalog.style.setProperty("--comparison-size", `${size.value}px`);
+  });
+  motion.addEventListener("change", () => {
+    for (const { loader } of previews.values()) {
+      if (motion.value === "hold") {
+        loader.pause();
+        loader.reset();
+      } else loader.resume();
+    }
+  });
+}
+
 export function run(createLoader: CreateLoader) {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   const motion = document.getElementById("motion");
@@ -371,4 +553,5 @@ export function run(createLoader: CreateLoader) {
   updatePreference();
   mountPanel("block", createLoader);
   mountPanel("orbit", createLoader);
+  mountCatalog(createLoader);
 }

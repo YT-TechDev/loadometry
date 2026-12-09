@@ -100,6 +100,20 @@ impl Rotation {
 }
 
 impl Camera {
+    pub(crate) fn centered_projection(self) -> Result<Rotation, Failure> {
+        // Only Orbit needs the legacy default-view arithmetic. The catalog
+        // uses the same rotation for every view, including the fixed default.
+        Ok(self
+            .projection()?
+            .unwrap_or_else(|| self.base_rotation().normalized()))
+    }
+
+    fn base_rotation(self) -> Rotation {
+        Rotation::axis_angle(Z, self.roll_deg)
+            .compose(Rotation::axis_angle(X, self.pitch_deg))
+            .compose(Rotation::axis_angle(Y, self.yaw_deg))
+    }
+
     /// A missing rotation selects the D1 projection arithmetic exactly.
     pub(crate) fn projection(self) -> Result<Option<Rotation>, Failure> {
         if ![self.yaw_deg, self.pitch_deg, self.roll_deg]
@@ -153,9 +167,6 @@ impl Camera {
         {
             return Ok(None);
         }
-        let base = Rotation::axis_angle(Z, self.roll_deg)
-            .compose(Rotation::axis_angle(X, self.pitch_deg))
-            .compose(Rotation::axis_angle(Y, self.yaw_deg));
-        Ok(Some(motion.compose(base).normalized()))
+        Ok(Some(motion.compose(self.base_rotation()).normalized()))
     }
 }

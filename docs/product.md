@@ -27,7 +27,7 @@ The library is Web-first, framework-independent and container-relative. Native R
 | Wave | Traveling motion through ordered elements |
 | Particle | Deterministic convergence, dispersal or orbital motion |
 
-The private D2 candidate demonstrates fixed-view Block and independently animated Orbit object and camera tracks. Both previews support live editing and normalized JSON import/export. Helix, Crystal, Wave and Particle remain product targets for v0.1.0. [Current API subset](api.md#d2-integration-boundary)
+The private D3 candidate demonstrates the six presets, with independent object and camera tracks for the five spatial presets. The playground supports actual-size comparison, live editing and normalized JSON import/export. [Current private capabilities](api.md#d3-integration-boundary)
 
 ## Proposed customization
 

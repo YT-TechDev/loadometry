@@ -66,12 +66,16 @@ pub extern "C" fn timed(t: i64, d: i64, h: f64, g: f64, easing: u32) -> u32 {
 mod orbit {
     use super::{Failure, RefCell, result, store_pose};
     use loadometry_core::{
+        catalog::{Frame as CatalogFrame, Geometry, evaluate as evaluate_catalog},
         motion::{CycleSample, Easing, block_pose, track_position as reduce_track},
         orbit::{Camera, CameraPath, Frame, ObjectSample, evaluate, evaluate_composed},
     };
 
     thread_local! {
         static ORBIT_OUTPUT: RefCell<[f64; 32 * 3]> = const { RefCell::new([0.0; 32 * 3]) };
+        // Two header fields followed by at most 64 six-value mark records
+        // or 12 seven-value facet records. No references cross the binding.
+        static CATALOG_OUTPUT: RefCell<[f64; 2 + 64 * 6]> = const { RefCell::new([0.0; 2 + 64 * 6]) };
     }
 
     fn sample(raw: u64, ping_pong: u32, easing: u32) -> Result<CycleSample, Failure> {
@@ -90,6 +94,34 @@ mod orbit {
             raw,
             ping_pong,
             easing,
+        })
+    }
+
+    fn camera(
+        [yaw_deg, pitch_deg, roll_deg]: [f64; 3],
+        path_id: u32,
+        axis: [f64; 3],
+        angle_deg: f64,
+        sample: CycleSample,
+    ) -> Result<Camera, Failure> {
+        let path = match path_id {
+            0 => CameraPath::Fixed,
+            1 => CameraPath::Left,
+            2 => CameraPath::Right,
+            3 => CameraPath::Up,
+            4 => CameraPath::Down,
+            5 => CameraPath::DiagonalRight,
+            6 => CameraPath::DiagonalLeft,
+            7 => CameraPath::Swing,
+            8 => CameraPath::Orbit { axis, angle_deg },
+            _ => return Err(Failure::InvalidInput),
+        };
+        Ok(Camera {
+            yaw_deg,
+            pitch_deg,
+            roll_deg,
+            path,
+            sample,
         })
     }
 
@@ -160,31 +192,99 @@ mod orbit {
             } else {
                 return Err(Failure::InvalidInput);
             };
-            let path = match camera_path {
-                0 => CameraPath::Fixed,
-                1 => CameraPath::Left,
-                2 => CameraPath::Right,
-                3 => CameraPath::Up,
-                4 => CameraPath::Down,
-                5 => CameraPath::DiagonalRight,
-                6 => CameraPath::DiagonalLeft,
-                7 => CameraPath::Swing,
-                8 => CameraPath::Orbit {
-                    axis: [axis_x, axis_y, axis_z],
-                    angle_deg,
+            let view = camera(
+                [yaw_deg, pitch_deg, roll_deg],
+                camera_path,
+                [axis_x, axis_y, axis_z],
+                angle_deg,
+                sample(camera_raw, camera_ping_pong, camera_easing)?,
+            )?;
+            evaluate_composed(object, view, count, radius, size)
+        })();
+        result(frame, store_frame)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn catalog_output_ptr() -> usize {
+        CATALOG_OUTPUT.with_borrow(|output| output.as_ptr() as usize)
+    }
+
+    fn store_catalog(frame: CatalogFrame) {
+        CATALOG_OUTPUT.with_borrow_mut(|output| {
+            output[0] = frame.extent();
+            let marks = frame.marks();
+            let facets = frame.facets();
+            output[1] = (marks.len() + facets.len()) as f64;
+            for (mark, fields) in marks.iter().zip(output[2..].chunks_exact_mut(6)) {
+                let [x, y, z] = mark.center;
+                let [rx, ry] = mark.radii;
+                fields.copy_from_slice(&[mark.index as f64, x, y, z, rx, ry]);
+            }
+            for (facet, fields) in facets.iter().zip(output[2..].chunks_exact_mut(7)) {
+                let [[ax, ay], [bx, by], [cx, cy]] = facet.vertices;
+                fields.copy_from_slice(&[facet.index as f64, ax, ay, bx, by, cx, cy]);
+            }
+        });
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn catalog_composed(
+        kind: u32,
+        count: usize,
+        first: f64,
+        second: f64,
+        third: f64,
+        seed: u32,
+        object_raw: u64,
+        object_ping_pong: u32,
+        object_easing: u32,
+        yaw_deg: f64,
+        pitch_deg: f64,
+        roll_deg: f64,
+        camera_path: u32,
+        axis_x: f64,
+        axis_y: f64,
+        axis_z: f64,
+        angle_deg: f64,
+        camera_raw: u64,
+        camera_ping_pong: u32,
+        camera_easing: u32,
+    ) -> u32 {
+        let frame = (|| {
+            let geometry = match kind {
+                0 => Geometry::Helix {
+                    count,
+                    turns: first,
+                    radius: second,
+                    height: third,
+                },
+                1 => Geometry::Crystal {
+                    size: first,
+                    pulse: second,
+                },
+                2 => Geometry::Wave {
+                    count,
+                    amplitude: first,
+                    wavelength: second,
+                },
+                3 => Geometry::Particle {
+                    count,
+                    radius: first,
+                    seed,
                 },
                 _ => return Err(Failure::InvalidInput),
             };
-            let camera = Camera {
-                yaw_deg,
-                pitch_deg,
-                roll_deg,
-                path,
-                sample: sample(camera_raw, camera_ping_pong, camera_easing)?,
-            };
-            evaluate_composed(object, camera, count, radius, size)
+            let object = sample(object_raw, object_ping_pong, object_easing)?;
+            let view = camera(
+                [yaw_deg, pitch_deg, roll_deg],
+                camera_path,
+                [axis_x, axis_y, axis_z],
+                angle_deg,
+                sample(camera_raw, camera_ping_pong, camera_easing)?,
+            )?;
+            evaluate_catalog(geometry, object, view)
         })();
-        result(frame, store_frame)
+        result(frame, store_catalog)
     }
 }
 

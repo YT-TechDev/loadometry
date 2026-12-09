@@ -1,10 +1,10 @@
 # API and configuration foundation
 
-**Proposed** for v0.1.0. The private D2 candidate extends the integrated Block and Orbit runtime. Public exports and the broader catalog remain proposals. [D2 integration boundary](#d2-integration-boundary) · [PR #13](https://github.com/YT-TechDev/loadometry/pull/13)
+**Proposed** for v0.1.0. The private D3 candidate implements the initial catalog of six presets. Public exports and delivery remain open. [D3 integration boundary](#d3-integration-boundary)
 
 ## Developer experience
 
-Use a preset with defaults or reuse a JSON-compatible configuration exported from the playground. Keep the DOM, callbacks, renderer selection and runtime state outside serialized motion data. [Private motion playground](development.md#private-d2-motion-playground)
+Use a preset with defaults or reuse a JSON-compatible configuration exported from the playground. Keep the DOM, callbacks, renderer selection and runtime state outside serialized motion data. [Private motion playground](development.md#private-motion-playground)
 
 ```ts
 // Illustrative API; the public module entry and bootstrap are not yet adopted.
@@ -116,11 +116,11 @@ interface LoaderOptions {
 declare function createLoader(options: LoaderOptions): Loader;
 ```
 
-These sketches describe the proposed public API. The private D2 types and validator admit the implemented subset. [D2 integration boundary](#d2-integration-boundary)
+These sketches describe the proposed public API. The private types and validator enforce the capability matrix and exclude other presets' geometry fields. [D3 integration boundary](#d3-integration-boundary)
 
 ## JSON format
 
-This configuration works in the private D2 playground. Orbit completes an object traversal every 2000 logical milliseconds and a camera traversal every 5000 logical milliseconds before global speed is applied.
+This configuration works in the private motion playground. Orbit completes an object traversal every 2000 logical milliseconds and a camera traversal every 5000 logical milliseconds before global speed is applied.
 
 ```json
 {
@@ -162,7 +162,7 @@ All numeric values are finite; normalize negative zero. Bounds are inclusive unl
 | durationMs | object 1500, camera 5000 | integer 1–4,294,967 ms. Multiply by 1000 exactly for µs |
 | phase | 0 | normalized cycle position in [0,1) |
 | easing | easeInOutSine for Block, linear otherwise | listed Easing values, subject to capability |
-| loop | Block pingPong, Orbit object repeat, camera path dependent | repeat, pingPong, subject to continuity |
+| loop | Block pingPong, spatial object repeat, camera path dependent | repeat, pingPong, subject to continuity |
 | yawDeg / pitchDeg / rollDeg | 20 / 25 / 0 for new spatial view | [-360,360] each |
 | zoom | 1 | [0.25,1]. Higher zoom requires an approved fit and clip policy |
 | camera.motion | fixed | supported path or explicit unsupported-config |
@@ -177,7 +177,7 @@ Block uses the H-05 analytic view, H-06 fit and the mint palette. Its normalized
 
 ### Preset geometry
 
-| Preset | Proposed defaults and ranges |
+| Preset | Private defaults and ranges |
 | --- | --- |
 | Block | halfEdge 0.5 [1/1024,1]; gap 0.75 [0,4] (accepted internal domain) |
 | Orbit | count 8 [1,32], radius 1.5 [0.25,3], size 0.25 [0.05,0.5]. Size must satisfy both size <= radius/2 and the D1 disjointness bound |
@@ -186,7 +186,7 @@ Block uses the H-05 analytic view, H-06 fit and the mint palette. Its normalized
 | Wave | count 9 [2,32]; amplitude 0.5 [0,2]; wavelength 4 [2,16] |
 | Particle | count 32 [1,64]; radius 1.5 [0.25,3]; seed 0 [0,4294967295] |
 
-Private Orbit retains the D1 separation rules within these domains. The four later presets each require a preview and geometry semantics before implementation. [D1 separation rules](specifications/orbit-d1.md#input-and-repeat)
+Orbit retains the D1 separation rules within these domains. Helix, Crystal, Wave and Particle admit every combination of their own geometry fields within the listed bounds. Helix turns and Wave wavelength are real-valued. [D1 separation rules](specifications/orbit-d1.md#input-and-repeat) · [D3 geometry and rendering contract](specifications/preset-catalog-d3.md)
 
 ## Motion semantics
 
@@ -196,9 +196,9 @@ For repeat use p=c. For ping-pong use p=2c on the first half and p=2(1-c) on the
 
 Legacy configurations retain integer-microsecond evaluation. The D2 contract defines extended cursor quantization, elapsed-time checks and boundary comparisons. [D2 clock and tracks](specifications/motion-d2.md#clock-and-tracks)
 
-Orbit uses right-handed active rotations on column vectors. In the base orientation, apply yaw about +Y, pitch about +X, then roll about +Z, yielding Rz(roll) Rx(pitch) Ry(yaw). Camera motion premultiplies this base orientation as a world-axis rotation. Apply the inverse orientation to project into the centered orthographic view. All configuration angles are in degrees. Block retains the H-05 analytic view.
+Spatial presets use right-handed active rotations on column vectors. In the base orientation, apply yaw about +Y, pitch about +X, then roll about +Z, yielding Rz(roll) Rx(pitch) Ry(yaw). Camera motion premultiplies this base orientation as a world-axis rotation. Apply the inverse orientation to project into the centered orthographic view. All configuration angles are in degrees. Block retains the H-05 analytic view.
 
-Orbit camera paths are `fixed`, `left`/`right` (negative/positive Y), `up`/`down` (positive/negative X), `diagonalRight`/`diagonalLeft` (normalized axes [-1,1,0] / [-1,-1,0]), `swing` (Y axis, −30° to +30°) and custom `orbit`. Full orbits use 360° times the eased traversal phase and default to repeat. Swing defaults to ping-pong. Custom orbits use the configured angle times the eased traversal phase. Custom angles strictly between 0° and 360° default to ping-pong and reject repeat. A zero-angle custom orbit defaults to repeat. Fixed motion accepts only its `type` field.
+Spatial camera paths are `fixed`, `left`/`right` (negative/positive Y), `up`/`down` (positive/negative X), `diagonalRight`/`diagonalLeft` (normalized axes [-1,1,0] / [-1,-1,0]), `swing` (Y axis, −30° to +30°) and custom `orbit`. Full orbits use 360° times the eased traversal phase and default to repeat. Swing defaults to ping-pong. Custom orbits use the configured angle times the eased traversal phase. Custom angles strictly between 0° and 360° default to ping-pong and reject repeat. A zero-angle custom orbit defaults to repeat. Fixed motion accepts only its `type` field.
 
 ## Lifecycle and updates
 
@@ -215,19 +215,23 @@ Orbit camera paths are `fixed`, `left`/`right` (negative/positive Y), `up`/`down
 
 The first successful commit establishes the clock origin. Delay and initialization before that commit accrue no time. Once established, hidden/zero-size/reduced-motion suspension does not pause logical time unless explicitly paused; reduced motion displays a stable approved direct pose, with no recurring animation wake. Unknown motion preference takes the conservative static path. Returning to motion evaluates current logical time. Hide differs from suspension: hide discards the activation and restarts on next show.
 
-Same-preset configure preserves both raw cycle cursors at one sampled transition time, including when direction, duration, rate or loop changes. Changes to loop, easing or geometry can change the resulting pose at that phase. A change of configured phase reanchors only that track. Camera path type changes restart only the camera track. Preset replacement starts a new generation with configured initial phases. Orbit count changes replace the surface and retain the current raw positions unless another setting reanchors a track. Both structural replacements withdraw obsolete visuals synchronously and start a fresh delay while preserving explicit pause. Nonstructural edits retain the active timeline and existing resources.
+Same-preset configure preserves both raw cycle cursors at one sampled transition time, including when direction, duration, rate or loop changes. Changes to loop, easing or geometry can change the resulting pose at that phase. A change of configured phase reanchors only that track. Camera path type changes restart only the camera track. Preset replacement starts a new generation with configured initial phases. Orbit, Helix, Wave and Particle count changes replace the surface and retain the current raw positions unless another setting reanchors a track. Both structural replacements withdraw obsolete visuals synchronously and start a fresh delay while preserving explicit pause. Nonstructural edits retain the active timeline and existing resources.
 
 Configuration and invalid-container failures throw synchronous typed errors with a stable code and message. Malformed settings, invalid values and disjointness violations report `invalid-config`. Unsupported presets, camera paths, materials and repeat on non-closing paths report `unsupported-config`. Initialization, clock, evaluation and presentation failures retire the affected generation, expose a failed state and withdraw its visuals. Cleanup diagnostics report retirement failures independently of the application's result.
 
-## D2 integration boundary
+## D3 integration boundary
 
-Fixed-view Block SVG and Orbit opaque discs both accept global speed and direction, object duration, rate, phase, easing and closing loops. Orbit also accepts centered orthographic camera settings and an independent camera track. [D2 capability matrix](specifications/motion-d2.md#camera-and-capability)
+All six presets accept global speed and direction, object duration, rate, phase, three easings and closing loops. The five spatial presets accept centered orthographic camera settings and an independent camera track. Material overrides remain unsupported. [Six-preset capability matrix](specifications/preset-catalog-d3.md#capability-matrix) · [D2 track contract](specifications/motion-d2.md)
 
 The private factory remains bound to the R3 early enrollment. It accepts `container`, `config` and optional integer `delayMs`. Its handle adds `configure()` and `reset()` to the D1 operations. [Cleanup diagnostics](#private-cleanup-diagnostics)
 
-Export with `JSON.stringify(loader.getConfig())` and import by passing the parsed config to `configure()` or `createLoader()`. The snapshot includes version and applicable defaults. Orbit emits its default or configured camera settings and preserves custom axis components for round-trip. The evaluator normalizes the axis during projection. [Motion playground](development.md#private-d2-motion-playground)
+Export with `JSON.stringify(loader.getConfig())` and import by passing the parsed config to `configure()` or `createLoader()`. The snapshot includes version and applicable defaults. Each spatial preset emits its default or configured camera settings and preserves custom axis components for round-trip. The evaluator normalizes the axis during projection. [Motion playground](development.md#private-motion-playground)
 
-Omit optional configuration properties to use defaults. The Web TypeScript project enforces this with `exactOptionalPropertyTypes`. The private input types exclude the other preset's geometry fields even for variable assignments. Runtime validation also checks structural assignments, casts and untyped JSON.
+Omit optional configuration properties to use defaults. The Web TypeScript project enforces this with `exactOptionalPropertyTypes`. The private input types exclude other presets' geometry fields even for variable assignments. Runtime validation also checks structural assignments, casts and untyped JSON.
+
+## D2 integration boundary
+
+D2 established independent tracks, spatial camera composition for Orbit, reset and live configuration replacement. Block and Orbit retain the D2 behaviors and the applicable earlier exact evaluation paths. [D2 contract](specifications/motion-d2.md) · [D2 integration PR](https://github.com/YT-TechDev/loadometry/pull/14)
 
 ## D1 integration boundary
 

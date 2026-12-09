@@ -1,6 +1,12 @@
 import { browserPlatform } from "./browser.js";
 import { type Enrollment, enrolled } from "./browser-native.js";
 import {
+  type EvaluateCatalog,
+  ownCatalogFrame,
+  prepareCatalog,
+} from "./catalog.js";
+import { catalogSurface } from "./catalog-surface.js";
+import {
   LoaderConfigError,
   type MotionConfig,
   type NormalizedConfig,
@@ -83,6 +89,10 @@ export interface LoaderBackends {
     resources: Acquisitions,
     signal: AbortSignal,
   ): Promise<RuntimeEvaluation<EvaluateOrbit>>;
+  initializeCatalog(
+    resources: Acquisitions,
+    signal: AbortSignal,
+  ): Promise<RuntimeEvaluation<EvaluateCatalog>>;
 }
 
 const NativeError = Error;
@@ -192,7 +202,8 @@ type RuntimePlatform = Omit<Platform, "surface"> & {
 
 type Backend =
   | ({ preset: "block" } & RuntimeEvaluation<EvaluateBlock>)
-  | ({ preset: "orbit" } & RuntimeEvaluation<EvaluateOrbit>);
+  | ({ preset: "orbit" } & RuntimeEvaluation<EvaluateOrbit>)
+  | ({ preset: "catalog" } & RuntimeEvaluation<EvaluateCatalog>);
 
 type StageFrame = (context: Context) => string;
 type Evaluated = { status: "success"; admit(): StageFrame };
@@ -212,12 +223,18 @@ function cameraTrack(
   config: NormalizedConfig,
   ticks = 0,
 ): TrackCursor | undefined {
-  if (config.preset === "orbit" && config.camera.motion.type !== "fixed")
+  if (config.preset !== "block" && config.camera.motion.type !== "fixed")
     return new TrackCursor(config.camera.motion, config.playback, ticks);
   return undefined;
 }
 
-/** Both presets use the same Host and cleanup history across configuration changes. */
+function surfaceCount(config: NormalizedConfig): number | undefined {
+  if (config.preset === "block" || config.preset === "crystal")
+    return undefined;
+  return config.object.count;
+}
+
+/** Presets share the Host and cleanup history across configuration changes. */
 export function runtimeLoader(
   initial: NormalizedConfig,
   platform: RuntimePlatform,
@@ -239,18 +256,30 @@ export function runtimeLoader(
       // D2 adapters supply their own durations from cursor anchors.
       duration: 1,
       get still() {
-        return config.preset === "block" && config.object.gap === 0;
+        if (config.preset === "block") return config.object.gap === 0;
+        if (config.preset !== "wave" || config.object.amplitude !== 0)
+          return false;
+        const { motion } = config.camera;
+        return (
+          motion.type === "fixed" ||
+          (motion.type === "orbit" && motion.angleDeg === 0)
+        );
       },
       async initialize(resources, signal) {
-        return config.preset === "block"
-          ? {
-              preset: "block",
-              ...(await backends.initializeBlock(resources, signal)),
-            }
-          : {
-              preset: "orbit",
-              ...(await backends.initializeOrbit(resources, signal)),
-            };
+        if (config.preset === "block")
+          return {
+            preset: "block",
+            ...(await backends.initializeBlock(resources, signal)),
+          };
+        if (config.preset === "orbit")
+          return {
+            preset: "orbit",
+            ...(await backends.initializeOrbit(resources, signal)),
+          };
+        return {
+          preset: "catalog",
+          ...(await backends.initializeCatalog(resources, signal)),
+        };
       },
       session(backend) {
         if (
@@ -294,6 +323,45 @@ export function runtimeLoader(
                 admit() {
                   const pose = ownPose(result.pose, motion, selected);
                   return (context) => prepare(pose, context, sample);
+                },
+              };
+            },
+            admit: (result) => result.admit(),
+            prepare: (stage, context) => stage(context),
+          };
+        }
+
+        if (backend.preset === "catalog") {
+          return {
+            advance: backend.advance,
+            evaluate(sample) {
+              const current = config;
+              if (current.preset === "block" || current.preset === "orbit")
+                throw new NativeError("Obsolete catalog evaluator");
+              const { camera: view, object: settings } = current;
+              const selected =
+                sample.kind === "direct"
+                  ? sample
+                  : {
+                      kind: "composed" as const,
+                      raw: object.position(sample.ticks, backend.advance),
+                      loop: settings.loop,
+                      easing: settings.easing,
+                    };
+              const raw =
+                sample.kind === "timed" && camera
+                  ? camera.position(sample.ticks, backend.advance)
+                  : 0n;
+              const result = backend.evaluate(current, selected, {
+                ...view,
+                raw,
+              });
+              if (result.status === "failure") return result;
+              return {
+                status: "success",
+                admit() {
+                  const frame = ownCatalogFrame(result.frame, current);
+                  return (context) => prepareCatalog(frame, view.zoom, context);
                 },
               };
             },
@@ -376,9 +444,7 @@ export function runtimeLoader(
         config.preset !== next.preset;
       const structural =
         config.preset !== next.preset ||
-        (config.preset === "orbit" &&
-          next.preset === "orbit" &&
-          config.object.count !== next.object.count);
+        surfaceCount(config) !== surfaceCount(next);
       revise(
         host,
         (ticks, advance) => {
@@ -396,8 +462,8 @@ export function runtimeLoader(
             advance,
           );
           const nextCamera =
-            config.preset === "orbit" &&
-            next.preset === "orbit" &&
+            config.preset !== "block" &&
+            next.preset !== "block" &&
             camera &&
             next.camera.motion.type !== "fixed" &&
             config.camera.motion.type === next.camera.motion.type
@@ -473,7 +539,9 @@ export function loaderFactory(
         (current: NormalizedConfig) =>
           current.preset === "block"
             ? svgSurface(enrollment, slot)
-            : orbitSurface(enrollment, slot, current.object),
+            : current.preset === "orbit"
+              ? orbitSurface(enrollment, slot, current.object)
+              : catalogSurface(enrollment, slot, current),
       );
       const ownedLoader = runtimeLoader(
         config,

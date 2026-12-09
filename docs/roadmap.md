@@ -4,7 +4,7 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
-D2 starts from main `8fbf943ae4624eb08d143fd4dfedea5b10f0a1ef`, tree `16a86a3aec30c85a64865bafe43b35eab32e8116`. Its core and web jobs succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48290555651)
+D3 starts from main `4ebe143c5b8dfa3c5e55d013c8508aa556eba0c8`, tree `bd9728fb8d44fc60ab9dfd543acbe188b770d5bb`. Its core and web jobs succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48311332359)
 
 - Accepted architecture and private Block mathematical/Host/SVG foundation are integrated.
 - Phase 4C-A/B functional and software performance evidence is integrated.
@@ -13,7 +13,8 @@ D2 starts from main `8fbf943ae4624eb08d143fd4dfedea5b10f0a1ef`, tree `16a86a3aec
 - Phase 4D-C1 [shared-renderer experiment](../research/experiments/shared-renderer/README.md), originally [PR #10](https://github.com/YT-TechDev/loadometry/pull/10), is preserved as research, not a production decision or a prerequisite to API-first development.
 - [PR #12](https://github.com/YT-TechDev/loadometry/pull/12) approved the scoped D1 working direction. [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md) retains its Proposed status.
 - D1 integrated private Block and Orbit loaders after the independent D1-Q-R2 review returned READY with G0–G6 PASS and all three findings resolved. [PR #13](https://github.com/YT-TechDev/loadometry/pull/13)
-- The private D2 candidate adds independent tracks, Orbit camera composition, live configuration replacement, reset and a motion playground. D2 is submitted for Owner review. Public API, Wasm delivery and production renderer selection remain open. [D2 contract and capabilities](specifications/motion-d2.md)
+- D2 integrated independent tracks, Orbit camera composition, live configuration replacement, reset and a private playground. Independent D2-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #14](https://github.com/YT-TechDev/loadometry/pull/14) · [D2 contract](specifications/motion-d2.md)
+- The private D3 candidate adds Helix, Crystal, Wave and Particle, and extends the playground to the six-preset catalog. Public API, Wasm delivery and production renderer selection remain open. [D3 contract and capabilities](specifications/preset-catalog-d3.md)
 
 ## Proposed implementation order
 
@@ -44,6 +45,7 @@ The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.
 | Q22 | Physical-device presentation and input, matched cold/warm delivery and runtime observations |
 | LM-2A-F01 | Wasm delivery decision and physical cold-start evidence |
 | LM-2B-F01, LM-2C-F01 | Remaining contact and small-size visual acceptance |
+| D2Q-N01 | Non-blocking D2-Q observation for actual-size visual acceptance |
 
 Historical G5b and G5c implementation evidence applies to the existing mathematical contract; new mathematical operations require their own applicable validation. Keep earlier findings, qualified scopes and evidence intact. For an expanded architecture, explicitly map retained, amended and inapplicable requirements with Owner approval. No remaining gate is closed here.
 

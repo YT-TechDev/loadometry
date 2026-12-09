@@ -51,9 +51,9 @@ npm --prefix packages/web test
 
 For browser integration changes, build the private ordinary and conformance Wasm experiments and install the locked browser engines as specified in CI. Then run the applicable browser, evaluator and realm checks. Browser setup or infrastructure failures are not product-test failures; investigate the actual failed step before remediation.
 
-### Private D2 motion playground
+### Private motion playground
 
-Build the Orbit-enabled private Wasm variant from the repository root. The fixture inlines the trusted R3 bootstrap before it loads the playground.
+Build the private spatial-preset Wasm variant (`orbit-d1` build feature) from the repository root. The fixture inlines the trusted R3 bootstrap before it loads the playground.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -65,18 +65,21 @@ npm --prefix packages/web run build
 node packages/web/test/browser/run.mjs serve
 ```
 
-Visit `http://127.0.0.1:3000/runtime`. Each panel has its own loader, configuration and size controls. Start with the Orbit motion study to see two distinct traversal durations, then pause and edit the object or camera phase to inspect a fixed pose. Use Reset to restore the configured initial phases. The size selector includes 24, 48, 96 and 160 CSS px. Change the system reduced-motion preference to exercise the static presentation and restoration.
+Visit `http://127.0.0.1:3000/runtime`. Use the comparison to view all six presets, then select one to edit its geometry and tracks. The Orbit motion study illustrates two traversal durations. Pause and edit the object or camera phase to inspect a fixed pose. Use Reset to restore the configured initial phases. The size selectors include 24, 48, 96 and 160 CSS px. Change the system reduced-motion preference to exercise static presentation and restoration.
 
-Use Import JSON to apply a full replacement to the matching panel and Export JSON to read back the normalized settings. An unsupported setup reports the validation error and retains the last admitted configuration. Destroy and Remount exercise slot release and reacquisition.
+Use Import JSON to apply a full configuration and Export JSON to read back the normalized settings. An unsupported setup reports the validation error and retains the last admitted configuration. Destroy and Remount exercise slot release and reacquisition.
 
-Use the locked Playwright browser builds for targeted headless checks.
+The targeted headless checks also load the ordinary Wasm build for the Block regression comparison. Build it alongside the spatial-preset variant and install the locked Playwright engines.
 
 ```sh
+cargo build --release --locked --target wasm32-unknown-unknown \
+  --manifest-path packages/web/experiments/wasm/Cargo.toml \
+  --target-dir target/web-wasm
 npm --prefix packages/web exec -- playwright install --with-deps chromium webkit firefox
 npm --prefix packages/web run test:browser:runtime
 ```
 
-These checks exercise software browser presentation. Physical-device visual and performance qualification remains in the [roadmap backlog](roadmap.md#qualification-backlog).
+The [D3 captures](../research/evidence/phase-4d-d3/README.md) show the actual playground at each size and document reproduction. Physical-device visual and performance qualification remains in the [roadmap backlog](roadmap.md#qualification-backlog).
 
 ### Visual and performance work
 

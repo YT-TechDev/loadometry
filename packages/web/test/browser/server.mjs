@@ -33,6 +33,8 @@ const privilegedSources = new Set([
   "/dist/src/loader.js",
   "/dist/src/browser-loader.js",
   "/dist/src/orbit-surface.js",
+  "/dist/src/catalog.js",
+  "/dist/src/catalog-surface.js",
   "/dist/src/runtime-wasm.js",
 ]);
 

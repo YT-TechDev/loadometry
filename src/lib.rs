@@ -6,6 +6,8 @@
 #![forbid(unsafe_code)]
 
 mod camera;
+#[doc(hidden)]
+pub mod catalog;
 mod easing;
 mod interpolation;
 #[doc(hidden)]

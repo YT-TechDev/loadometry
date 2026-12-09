@@ -22,11 +22,57 @@
   h1 { margin: 2px 0 10px; font: 400 clamp(2.7rem, 5.6vw, 4.9rem)/1 Georgia, serif; letter-spacing: -.065em; }
   h2 { margin: 0; font-size: 1.25rem; font-weight: 630; }
   #motion { margin: 0; color: var(--muted); font-size: .85rem; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
-  .panel { --accent: #baf0db; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #1d2029; }
-  #orbit { --accent: #d6c5ff; }
-  .heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: center; }
   label { min-width: 0; color: var(--muted); font-size: .82rem; }
+  button, select, input, textarea {
+    min-width: 0;
+    max-width: 100%;
+    color: inherit;
+    background: var(--inset);
+    border: 1px solid #535969;
+    border-radius: 6px;
+    padding: .38rem .55rem;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  button, select { cursor: pointer; }
+  button { color: var(--accent); font-weight: 580; }
+  button:hover:not(:disabled), select:hover { background: #313646; }
+  button:disabled { opacity: .45; cursor: default; }
+  .catalog { --comparison-size: 48px; margin-bottom: 16px; }
+  .catalog-controls { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+  .catalog-controls label { display: flex; align-items: center; gap: 7px; }
+  .catalog-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(90px, calc(var(--comparison-size) + 16px))), 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .catalog-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 6px;
+    padding: 8px 4px 4px;
+    background: var(--inset);
+    border: 1px solid #535969;
+    border-radius: 8px;
+  }
+  .catalog-card:has(button[aria-expanded="true"]) { background: #292d3a; border-color: #aab4d4; }
+  .catalog-card:hover { background: #313646; }
+  .catalog-card button { background: none; border-color: transparent; padding: 2px 7px; font-size: .85rem; }
+  .catalog-card button::after { content: ""; position: absolute; inset: 0; }
+  .catalog-slot { display: block; width: var(--comparison-size); height: var(--comparison-size); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+  .cards[data-selected] { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .panel { --accent: #baf0db; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #1d2029; }
+  #orbit, [data-preset="orbit"] { --accent: #d6c5ff; }
+  #helix, [data-preset="helix"] { --accent: #ffaecb; }
+  #crystal, [data-preset="crystal"] { --accent: #9edcfb; }
+  #wave, [data-preset="wave"] { --accent: #ffd596; }
+  #particle, [data-preset="particle"] { --accent: #d9ed96; }
+  [data-preset="block"] { --accent: #baf0db; }
+  .heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: center; }
   .heading label, .stage-settings label { display: flex; align-items: center; gap: 7px; }
   .stage {
     display: grid;
@@ -47,21 +93,6 @@
   .stage-settings { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
   .stage-settings p { margin: 0; color: var(--muted); font-size: .79rem; font-variant-numeric: tabular-nums; }
   .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  button, select, input, textarea {
-    min-width: 0;
-    max-width: 100%;
-    color: inherit;
-    background: var(--inset);
-    border: 1px solid #535969;
-    border-radius: 6px;
-    padding: .38rem .55rem;
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  button, select { cursor: pointer; }
-  button { color: var(--accent); font-weight: 580; }
-  button:hover:not(:disabled), select:hover { background: #313646; }
-  button:disabled { opacity: .45; cursor: default; }
   .primary { color: #151720; border-color: var(--accent); background: var(--accent); }
   .primary:hover:not(:disabled) { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -98,13 +129,51 @@
     <h1>Motion Playground</h1>
     <p id="motion">Reading system motion preference…</p>
   </header>
-  <div class="cards">
+  <section class="catalog panel" id="catalog" aria-labelledby="catalog-title">
+    <div class="heading">
+      <h2 id="catalog-title">Preset comparison</h2>
+      <div class="catalog-controls">
+        <label>Size
+          <select name="comparisonSize">
+            <option value="24">24 px</option>
+            <option value="48" selected>48 px</option>
+            <option value="96">96 px</option>
+            <option value="160">160 px</option>
+          </select>
+        </label>
+        <label>Motion
+          <select name="comparisonMotion">
+            <option value="play">Follow system</option>
+            <option value="hold">Hold at start</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="catalog-cards"></div>
+  </section>
+  <div class="cards" id="preset-editors">
     <section class="panel" id="block" aria-labelledby="block-title">
       <h2 id="block-title">Block</h2>
       <div class="stage"><div class="slot"></div></div>
     </section>
     <section class="panel" id="orbit" aria-labelledby="orbit-title">
       <h2 id="orbit-title">Orbit</h2>
+      <div class="stage"><div class="slot"></div></div>
+    </section>
+    <section class="panel" id="helix" aria-labelledby="helix-title" hidden>
+      <h2 id="helix-title">Helix</h2>
+      <div class="stage"><div class="slot"></div></div>
+    </section>
+    <section class="panel" id="crystal" aria-labelledby="crystal-title" hidden>
+      <h2 id="crystal-title">Crystal</h2>
+      <div class="stage"><div class="slot"></div></div>
+    </section>
+    <section class="panel" id="wave" aria-labelledby="wave-title" hidden>
+      <h2 id="wave-title">Wave</h2>
+      <div class="stage"><div class="slot"></div></div>
+    </section>
+    <section class="panel" id="particle" aria-labelledby="particle-title" hidden>
+      <h2 id="particle-title">Particle</h2>
       <div class="stage"><div class="slot"></div></div>
     </section>
   </div>
@@ -137,6 +206,11 @@
     <button type="button" data-action="resume">Resume</button>
     <button type="button" data-action="reset">Reset</button>
   </div>
+  <fieldset class="settings">
+    <legend>Geometry</legend>
+    <div class="fields geometry-fields"></div>
+    <p class="note orbit-note">Sphere radius must keep neighboring spheres disjoint.</p>
+  </fieldset>
   <fieldset class="settings">
     <legend>Playback</legend>
     <div class="fields">
