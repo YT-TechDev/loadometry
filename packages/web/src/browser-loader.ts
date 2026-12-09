@@ -3,8 +3,10 @@ import { descriptor, uncurry } from "./intrinsics.js";
 import { loaderFactory } from "./loader.js";
 import type { Acquisitions } from "./resources.js";
 import { bindBlock, bindOrbit, bindTrack } from "./runtime-wasm.js";
+import type { AdvanceTrack } from "./track.js";
 
 const NativeError = Error;
+const apply = Reflect.apply;
 const fetchResource = uncurry(globalThis.fetch);
 const compileWasm = WebAssembly.compileStreaming;
 const Instance = WebAssembly.Instance;
@@ -39,10 +41,12 @@ export function browserLoaderFactory(enrollment: Enrollment, wasmUrl: string) {
         },
       );
       return {
-        evaluate: (...args: Args) =>
-          binding.use((value) => value.evaluate(...args)),
-        advance: (...args: Parameters<ReturnType<typeof bindTrack>>) =>
-          binding.use((value) => value.advance(...args)),
+        evaluate: (...args: Args): Result =>
+          binding.use((value) => apply(value.evaluate, undefined, args)),
+        advance: ((raw, elapsed, cycleUs, velocity) =>
+          binding.use((value) =>
+            value.advance(raw, elapsed, cycleUs, velocity),
+          )) satisfies AdvanceTrack,
       };
     };
 
