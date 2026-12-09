@@ -10,9 +10,9 @@ The original `docs/architecture/` subtree was relocated intact to [architecture/
 - [Original adoption and development gates](architecture/adoption-and-development-gates.md).
 - [All archived evidence and provenance](architecture/evidence/README.md), including the legacy mathematical fixtures and Phase 2–4 records.
 - [Integrated functional coverage](architecture/evidence/phase-4c-a/coverage.md) and [software performance findings](architecture/evidence/phase-4c-b/findings.md).
-- [Shared WebGL2 experiment (separate PR #10)](https://github.com/YT-TechDev/loadometry/pull/10). It is not integrated by this relocation.
+- [Shared WebGL2 experiment](experiments/shared-renderer/README.md), preserved from [PR #10](https://github.com/YT-TechDev/loadometry/pull/10). The original observation run and source revision remain the evidence authority; this is not a production renderer decision.
 
-Use [docs/decisions](../docs/decisions/README.md) and [docs/specifications](../docs/specifications/README.md) to locate still-binding contracts. New research evidence should live in `research/evidence/` and standalone research prototypes in `research/experiments/` when needed. Do not modify archived originals to update progress or make their old links appear current. Active conformance tools and private Web evaluator fixtures remain at their existing paths because they participate in builds and CI.
+Use [docs/decisions](../docs/decisions/README.md) and [docs/specifications](../docs/specifications/README.md) to locate still-binding contracts. New research evidence should live in `research/evidence/` and standalone research prototypes in `research/experiments/`. Do not modify archived originals to update progress or make their old links appear current. Active conformance tools and private Web evaluator fixtures remain at their existing paths because they participate in builds and CI.
 
 ## Legacy reproduction layout
 

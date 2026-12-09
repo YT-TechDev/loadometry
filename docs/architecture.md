@@ -48,7 +48,7 @@ Preserve the existing Block evaluator and fixed-view SVG path without weakening 
 | Delivery | Wasm loading, CSP, package entry and R3 integration remain undecided |
 | Host | Reuse lifecycle guarantees; document any proposed new trust profile separately |
 
-Shared WebGL2 is not adopted. Phase 4D-C1 [Draft PR #10](https://github.com/YT-TechDev/loadometry/pull/10) reports a one-context experiment with promising small workloads but degraded frame intervals at larger counts. Its evidence is software-browser-only and does not establish performance on physical GPUs, nor a general renderer ranking. Do not turn this into a prerequisite for another open-ended renderer benchmark.
+Shared WebGL2 is not adopted. The archived [Phase 4D-C1 shared-renderer experiment](../research/experiments/shared-renderer/README.md) reports a one-context experiment with promising small workloads but degraded frame intervals at larger counts. Its evidence is software-browser-only and does not establish performance on physical GPUs, nor a general renderer ranking. Do not turn this into a prerequisite for another open-ended renderer benchmark.
 
 ## Normative references
 

@@ -10,7 +10,7 @@ Baseline inspected: main `283562b8cd580ec0b2d5258cb7b41a1e99233ee1`; [main CI](h
 - Phase 4C-A/B functional and software performance evidence is integrated.
 - Phase 4D-A/B Creative Lab experiments reportedly demonstrate six presets and independent camera/object control; not production-qualified.
 - Phase 4D-C production planning remains proposed. Its original design documents have not been integrated.
-- Phase 4D-C1 [Draft PR #10](https://github.com/YT-TechDev/loadometry/pull/10) is a separate shared-renderer experiment, not a production decision or a prerequisite to this documentation work.
+- Phase 4D-C1 [shared-renderer experiment](../research/experiments/shared-renderer/README.md), originally [PR #10](https://github.com/YT-TechDev/loadometry/pull/10), is preserved as research, not a production decision or a prerequisite to API-first development.
 - Current focus: product and API-first foundation. No npm package, public API or expanded production renderer is adopted by this document.
 
 ## Proposed implementation order
