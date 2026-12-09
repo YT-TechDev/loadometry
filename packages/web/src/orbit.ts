@@ -1,6 +1,8 @@
+import type { NormalizedCameraMotion } from "./config.js";
 import type { Sample } from "./evaluator.js";
 import type { Context, FrameResult } from "./host.js";
 import { push } from "./intrinsics.js";
+import type { ComposedSample } from "./track.js";
 
 export interface OrbitGeometry {
   readonly count: number;
@@ -10,9 +12,18 @@ export interface OrbitGeometry {
 
 type Center = readonly [number, number, number];
 export type OrbitFrame = readonly Center[];
+export interface OrbitView {
+  readonly yawDeg: number;
+  readonly pitchDeg: number;
+  readonly rollDeg: number;
+  readonly motion: NormalizedCameraMotion;
+  readonly raw: bigint;
+}
+
 export type EvaluateOrbit = (
   geometry: OrbitGeometry,
-  sample: Sample,
+  sample: Sample | ComposedSample,
+  view?: OrbitView,
 ) => FrameResult<OrbitFrame>;
 
 const NativeError = Error;
@@ -57,13 +68,13 @@ export function ownOrbitFrame(
 }
 
 /** Produces primitive staging in back-to-front order. Coordinates are CSS px. */
-export function orbitPreparation(geometry: OrbitGeometry) {
+export function orbitPreparation(geometry: OrbitGeometry, zoom = 1) {
   const { radius, size } = geometry;
   return (frame: OrbitFrame, { width, height }: Context): string => {
     if (!usableOrbitExtent(width) || !usableOrbitExtent(height))
       throw new NativeError("Unusable Orbit content extent");
 
-    const scale = (0.45 * min(width, height)) / (radius + size);
+    const scale = ((0.45 * min(width, height)) / (radius + size)) * zoom;
     const half = scale * size;
     let staging = `[${width},${height},${2 * half}`;
     for (let index = 0; index < frame.length; index++) {

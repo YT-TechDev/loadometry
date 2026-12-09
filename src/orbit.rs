@@ -1,6 +1,8 @@
-//! Private D1 ring of disjoint spheres in a fixed orthographic view.
+//! Private ring of disjoint spheres with centered orthographic projection.
 
-use crate::{Failure, playback::Time};
+pub use crate::camera::{Camera, CameraPath};
+
+use crate::{Failure, camera::Rotation, motion::CycleSample, playback::Time};
 use std::f64::consts::TAU;
 
 const MAX_COUNT: usize = 32;
@@ -70,7 +72,38 @@ pub fn evaluate(
     radius: f64,
     size: f64,
 ) -> Result<Frame, Failure> {
-    let time = Time::new(elapsed, duration)?;
+    let phase = Time::new(elapsed, duration)?.repeat_phase();
+    project(phase, count, radius, size, None)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum ObjectSample {
+    Legacy { elapsed: i64, duration: i64 },
+    Extended(CycleSample),
+}
+
+/// Evaluate independent object and camera samples with the retained sphere geometry.
+pub fn evaluate_composed(
+    object: ObjectSample,
+    view: Camera,
+    count: usize,
+    radius: f64,
+    size: f64,
+) -> Result<Frame, Failure> {
+    let phase = match object {
+        ObjectSample::Legacy { elapsed, duration } => Time::new(elapsed, duration)?.repeat_phase(),
+        ObjectSample::Extended(sample) => sample.traversal()?,
+    };
+    project(phase, count, radius, size, view.projection()?)
+}
+
+fn project(
+    phase: f64,
+    count: usize,
+    radius: f64,
+    size: f64,
+    view: Option<Rotation>,
+) -> Result<Frame, Failure> {
     if !(1..=MAX_COUNT).contains(&count)
         || !(0.25..=3.0).contains(&radius)
         || !(0.05..=0.5).contains(&size)
@@ -80,7 +113,7 @@ pub fn evaluate(
         return Err(Failure::InvalidInput);
     }
 
-    let angle = TAU * time.repeat_phase();
+    let angle = TAU * phase;
     let mut spheres = [ProjectedSphere {
         index: 0,
         center: [0.0; 3],
@@ -89,23 +122,50 @@ pub fn evaluate(
         let (sin, cos) = (angle + TAU * index as f64 / count as f64).sin_cos();
         let world_x = radius * cos;
         let world_z = radius * sin;
-        // Inverse camera orientation Ry(-20°) Rx(-25°), with ring world Y = 0.
-        let pitched_z = COS_PITCH * world_z;
-        let center = [
-            COS_YAW * world_x - SIN_YAW * pitched_z,
-            SIN_PITCH * world_z,
-            SIN_YAW * world_x + COS_YAW * pitched_z,
-        ];
+        let center = if let Some(rotation) = view {
+            rotation.world_to_view([world_x, 0.0, world_z])
+        } else {
+            // Inverse D1 orientation Ry(-20°) Rx(-25°), with ring world Y = 0.
+            let pitched_z = COS_PITCH * world_z;
+            [
+                COS_YAW * world_x - SIN_YAW * pitched_z,
+                SIN_PITCH * world_z,
+                SIN_YAW * world_x + COS_YAW * pitched_z,
+            ]
+        };
         *sphere = ProjectedSphere {
             index,
             center: center.map(|component| if component == 0.0 { 0.0 } else { component }),
         };
     }
-    spheres[..count].sort_unstable_by(|a, b| {
-        a.center[2]
-            .total_cmp(&b.center[2])
-            .then_with(|| a.index.cmp(&b.index))
-    });
+    spheres[..count].sort_unstable_by(depth_order);
 
     Ok(Frame { spheres, count })
+}
+
+fn depth_order(a: &ProjectedSphere, b: &ProjectedSphere) -> std::cmp::Ordering {
+    a.center[2]
+        .total_cmp(&b.center[2])
+        .then_with(|| a.index.cmp(&b.index))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_depth_ties_follow_identity_even_when_staged_out_of_order() {
+        let sphere = |index, z| ProjectedSphere {
+            index,
+            center: [0.0, 0.0, z],
+        };
+        let mut spheres = [
+            sphere(2, 0.5),
+            sphere(1, 0.5),
+            sphere(0, 0.51),
+            sphere(3, -0.5),
+        ];
+        spheres.sort_unstable_by(depth_order);
+        assert_eq!(spheres.map(|sphere| sphere.index), [3, 1, 2, 0]);
+    }
 }

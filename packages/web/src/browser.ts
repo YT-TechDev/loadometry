@@ -2,11 +2,11 @@ import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Platform, Signals, Surface } from "./host.js";
 
 /** Uses the enrolled slot's original clock, scheduler and observation methods. */
-export function browserPlatform(
+export function browserPlatform<Args extends unknown[]>(
   enrollment: Enrollment,
   slot: HTMLElement,
-  createSurface: () => Surface,
-): Platform {
+  createSurface: (...args: Args) => Surface,
+): Omit<Platform, "surface"> & { surface(...args: Args): Surface } {
   const realm = enrolled(enrollment);
   realm.assertSlot(slot);
   return {

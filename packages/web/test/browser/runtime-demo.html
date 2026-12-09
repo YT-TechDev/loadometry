@@ -3,100 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loadometry · Runtime example</title>
+<title>Loadometry · Motion Playground</title>
 <style>
   :root {
     color-scheme: dark;
-    font: 16px/1.5 system-ui, sans-serif;
-    color: #f1f2f6;
-    background: #14151b;
+    font: 15px/1.5 system-ui, sans-serif;
+    color: #f2f3f9;
+    background: #121419;
+    --muted: #b1b5c6;
+    --line: #393d49;
+    --inset: #171a22;
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
-  main { max-width: 1120px; margin: auto; padding: clamp(20px, 5vw, 64px); }
-  header { margin-bottom: 26px; }
-  h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.1; letter-spacing: -.065em; }
-  h2 { margin: 0; font-size: 1.25rem; }
-  header p, output { color: #b7bbcc; }
-  header p { margin: .6rem 0 0; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  section { padding: 16px; border: 1px solid #353743; border-radius: 18px; background: #20212a; min-width: 0; }
-  .heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
-  label { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
+  main { max-width: 1240px; margin: auto; padding: 28px clamp(16px, 4vw, 52px) 56px; }
+  header { margin: 0 0 24px; }
+  .brand { margin: 0; color: #bbefdb; font-weight: 650; font-size: .9rem; }
+  h1 { margin: 2px 0 10px; font: 400 clamp(2.7rem, 5.6vw, 4.9rem)/1 Georgia, serif; letter-spacing: -.065em; }
+  h2 { margin: 0; font-size: 1.25rem; font-weight: 630; }
+  #motion { margin: 0; color: var(--muted); font-size: .85rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+  .panel { --accent: #baf0db; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #1d2029; }
+  #orbit { --accent: #d6c5ff; }
+  .heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: center; }
+  label { min-width: 0; color: var(--muted); font-size: .82rem; }
+  .heading label, .stage-settings label { display: flex; align-items: center; gap: 7px; }
   .stage {
-    margin: 14px 0;
-    height: clamp(140px, 26vw, 250px);
-    border: 1px solid #343644;
-    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    height: 224px;
+    margin: 12px 0 8px;
     overflow: hidden;
-    background: radial-gradient(ellipse at center, #303444, #171921 75%);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background:
+      radial-gradient(ellipse at center, #282d41 0%, #171a2380 70%),
+      repeating-linear-gradient(0deg, #2e3241 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, #2e3241 0 1px, transparent 1px 24px),
+      #171a23;
   }
   .slot { width: 100%; height: 100%; }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  button, select {
-    font: inherit;
-    font-size: .875rem;
-    color: #f1f2f6;
-    background: #292b37;
-    border: 1px solid #515567;
+  .slot[data-sized] { outline: 1px dashed #aab4d482; }
+  .stage-settings { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .stage-settings p { margin: 0; color: var(--muted); font-size: .79rem; font-variant-numeric: tabular-nums; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  button, select, input, textarea {
+    min-width: 0;
+    max-width: 100%;
+    color: inherit;
+    background: var(--inset);
+    border: 1px solid #535969;
     border-radius: 6px;
-    padding: .35rem .6rem;
+    padding: .38rem .55rem;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
   }
-  button:not(:disabled) { cursor: pointer; }
-  button:hover:not(:disabled), select:hover { background: #3b3d4d; }
-  button:disabled { opacity: .45; }
-  :focus-visible { outline: 2px solid #a6b1ff; outline-offset: 2px; }
-  output { display: block; font-size: .875rem; min-height: 1.5em; }
-  details { border-top: 1px solid #353743; padding-top: 8px; margin-top: 8px; font-size: .875rem; }
-  summary { cursor: pointer; }
-  pre { overflow: auto; margin: 8px 0 0; color: #d3d8f7; }
-  @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  button, select { cursor: pointer; }
+  button { color: var(--accent); font-weight: 580; }
+  button:hover:not(:disabled), select:hover { background: #313646; }
+  button:disabled { opacity: .45; cursor: default; }
+  .primary { color: #151720; border-color: var(--accent); background: var(--accent); }
+  .primary:hover:not(:disabled) { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  fieldset { min-width: 0; padding: 0; margin: 12px 0 0; border: 0; }
+  legend { font-size: .9rem; font-weight: 650; margin-bottom: 5px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); gap: 7px; }
+  .fields label { display: grid; gap: 3px; }
+  .fields input, .fields select { width: 100%; }
+  .track-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .easing-field { grid-column: span 2; }
+  .camera-track { padding-top: 7px; }
+  .full-width { grid-column: 1 / -1; }
+  .note { margin: 7px 0 0; color: var(--muted); font-size: .81rem; }
+  .panel-tools, details { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .panel-tools .controls { margin-top: 0; }
+  output { display: block; min-height: 1.5em; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); font-size: .83rem; }
+  output[data-error] { color: #ffc2cc; }
+  summary { cursor: pointer; font-size: .875rem; font-weight: 650; }
+  textarea { display: block; width: 100%; min-height: 12em; margin-top: 8px; resize: vertical; font: .8rem/1.5 ui-monospace, monospace; }
+  details .controls { margin-top: 8px; }
+  [hidden], .fields[hidden] { display: none; }
+  @media (max-width: 720px) {
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .stage { height: 194px; }
+    .track-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 <!-- loadometry-bootstrap -->
 </head>
 <body>
 <main>
   <header>
-    <h1>Geometry in Motion</h1>
-    <p>Loadometry’s private runtime example</p>
-    <p id="motion">Reading motion preference…</p>
+    <p class="brand">Loadometry</p>
+    <h1>Motion Playground</h1>
+    <p id="motion">Reading system motion preference…</p>
   </header>
   <div class="cards">
-    <section id="block" aria-labelledby="block-title">
-      <div class="heading">
-        <h2 id="block-title">Block</h2>
-        <label>Configuration <select><option value="default">Default</option><option value="custom">Custom</option></select></label>
-      </div>
+    <section class="panel" id="block" aria-labelledby="block-title">
+      <h2 id="block-title">Block</h2>
       <div class="stage"><div class="slot"></div></div>
-      <div class="controls" role="group" aria-label="Block controls">
-        <button type="button" data-action="show">Show</button>
-        <button type="button" data-action="hide">Hide</button>
-        <button type="button" data-action="pause">Pause</button>
-        <button type="button" data-action="resume">Resume</button>
-        <button type="button" data-action="destroy">Destroy</button>
-        <button type="button" data-action="remount" disabled>Remount</button>
-      </div>
-      <output role="status"></output>
-      <details><summary>Input JSON</summary><pre></pre></details>
     </section>
-    <section id="orbit" aria-labelledby="orbit-title">
-      <div class="heading">
-        <h2 id="orbit-title">Orbit</h2>
-        <label>Configuration <select><option value="default">Default</option><option value="custom">Custom</option></select></label>
-      </div>
+    <section class="panel" id="orbit" aria-labelledby="orbit-title">
+      <h2 id="orbit-title">Orbit</h2>
       <div class="stage"><div class="slot"></div></div>
-      <div class="controls" role="group" aria-label="Orbit controls">
-        <button type="button" data-action="show">Show</button>
-        <button type="button" data-action="hide">Hide</button>
-        <button type="button" data-action="pause">Pause</button>
-        <button type="button" data-action="resume">Resume</button>
-        <button type="button" data-action="destroy">Destroy</button>
-        <button type="button" data-action="remount" disabled>Remount</button>
-      </div>
-      <output role="status"></output>
-      <details><summary>Input JSON</summary><pre></pre></details>
     </section>
   </div>
 </main>
+<template id="panel-template">
+  <label>Configuration
+    <select name="example">
+      <option value="" disabled>Edited configuration</option>
+      <option value="motion" selected>Motion study</option>
+      <option value="default">Preset defaults</option>
+      <option value="custom">Shape variation</option>
+    </select>
+  </label>
+  <div class="stage-settings">
+    <label>Container size
+      <select name="previewSize">
+        <option value="auto">Responsive</option>
+        <option value="24">24 px</option>
+        <option value="48">48 px</option>
+        <option value="96">96 px</option>
+        <option value="160">160 px</option>
+      </select>
+    </label>
+    <p class="cycle-summary"></p>
+  </div>
+  <div class="controls">
+    <button class="primary" type="button" data-action="show">Show</button>
+    <button type="button" data-action="hide">Hide</button>
+    <button type="button" data-action="pause">Pause</button>
+    <button type="button" data-action="resume">Resume</button>
+    <button type="button" data-action="reset">Reset</button>
+  </div>
+  <fieldset class="settings">
+    <legend>Playback</legend>
+    <div class="fields">
+      <label>Speed (×) <input name="speed" type="number" min="0.1" max="5" step="any"></label>
+      <label>Direction
+        <select name="direction"><option value="forward">Forward</option><option value="reverse">Reverse</option></select>
+      </label>
+    </div>
+  </fieldset>
+  <fieldset class="settings">
+    <legend>Object track</legend>
+    <div class="fields track-fields">
+      <label>Traversal (ms) <input name="objectDuration" type="number" min="1" max="4294967"></label>
+      <label>Rate (×) <input name="objectRate" type="number" min="0.1" max="5" step="any"></label>
+      <label>Initial phase <input name="objectPhase" type="number" min="0" max="1" step="any"></label>
+      <label>Loop
+        <select name="objectLoop"><option value="repeat">Repeat</option><option value="pingPong">Ping-pong</option></select>
+      </label>
+      <label class="easing-field">Easing
+        <select name="objectEasing"><option value="linear">Linear</option><option value="easeInOutSine">Ease In/Out Sine</option><option value="easeInOutCubic">Ease In/Out Cubic</option></select>
+      </label>
+    </div>
+    <p class="note block-note">Fixed analytic view. Block can repeat only when its gap is zero.</p>
+  </fieldset>
+  <fieldset class="settings camera">
+    <legend>Orthographic camera</legend>
+    <div class="fields">
+      <label>Yaw (°) <input name="yaw" type="number" min="-360" max="360" step="any"></label>
+      <label>Pitch (°) <input name="pitch" type="number" min="-360" max="360" step="any"></label>
+      <label>Roll (°) <input name="roll" type="number" min="-360" max="360" step="any"></label>
+      <label>Zoom (×) <input name="zoom" type="number" min="0.25" max="1" step="any"></label>
+      <label class="full-width">Path
+        <select name="cameraType">
+          <option value="fixed">Fixed</option>
+          <option value="left">Orbit Left</option>
+          <option value="right">Orbit Right</option>
+          <option value="up">Orbit Up</option>
+          <option value="down">Orbit Down</option>
+          <option value="diagonalRight">Diagonal Right</option>
+          <option value="diagonalLeft">Diagonal Left</option>
+          <option value="swing">Swing</option>
+          <option value="orbit">Custom Axis Orbit</option>
+        </select>
+      </label>
+    </div>
+    <div class="fields track-fields camera-track">
+      <label>Traversal (ms) <input name="cameraDuration" type="number" min="1" max="4294967"></label>
+      <label>Rate (×) <input name="cameraRate" type="number" min="0.1" max="5" step="any"></label>
+      <label>Initial phase <input name="cameraPhase" type="number" min="0" max="1" step="any"></label>
+      <label>Loop
+        <select name="cameraLoop"><option value="repeat">Repeat</option><option value="pingPong">Ping-pong</option></select>
+      </label>
+      <label class="easing-field">Easing
+        <select name="cameraEasing"><option value="linear">Linear</option><option value="easeInOutSine">Ease In/Out Sine</option><option value="easeInOutCubic">Ease In/Out Cubic</option></select>
+      </label>
+    </div>
+    <div class="fields camera-track custom-axis">
+      <label>Axis X <input name="axisX" type="number" min="-1" max="1" step="any"></label>
+      <label>Axis Y <input name="axisY" type="number" min="-1" max="1" step="any"></label>
+      <label>Axis Z <input name="axisZ" type="number" min="-1" max="1" step="any"></label>
+      <label>Travel angle (°) <input name="angle" type="number" min="0" max="360" step="any"></label>
+    </div>
+    <p class="note camera-note"></p>
+  </fieldset>
+  <div class="panel-tools">
+    <div class="controls">
+      <button type="button" data-action="destroy">Destroy</button>
+      <button type="button" data-action="remount" disabled>Remount</button>
+    </div>
+    <output role="status"></output>
+  </div>
+  <details>
+    <summary>Configuration JSON</summary>
+    <textarea aria-label="Configuration JSON" name="configJson" spellcheck="false"></textarea>
+    <div class="controls">
+      <button type="button" data-action="import">Import JSON</button>
+      <button type="button" data-action="export">Export JSON</button>
+    </div>
+  </details>
+</template>
 </body>
 </html>

@@ -51,9 +51,9 @@ npm --prefix packages/web test
 
 For browser integration changes, build the private ordinary and conformance Wasm experiments and install the locked browser engines as specified in CI. Then run the applicable browser, evaluator and realm checks. Browser setup or infrastructure failures are not product-test failures; investigate the actual failed step before remediation.
 
-### Private D1 browser example
+### Private D2 motion playground
 
-Build the D1 Wasm variant from the repository root. The fixture inlines the trusted bootstrap before it loads the example application.
+Build the Orbit-enabled private Wasm variant from the repository root. The fixture inlines the trusted R3 bootstrap before it loads the playground.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -65,9 +65,18 @@ npm --prefix packages/web run build
 node packages/web/test/browser/run.mjs serve
 ```
 
-Visit `http://127.0.0.1:3000/runtime`. Each panel owns its slot and controls. Select Custom to remount from the input JSON, or select Default to use the preset defaults. Destroy and Remount exercise slot release and reacquisition. Resize the browser and toggle the system reduced-motion preference to exercise responsive fit and static poses.
+Visit `http://127.0.0.1:3000/runtime`. Each panel has its own loader, configuration and size controls. Start with the Orbit motion study to see two distinct traversal durations, then pause and edit the object or camera phase to inspect a fixed pose. Use Reset to restore the configured initial phases. The size selector includes 24, 48, 96 and 160 CSS px. Change the system reduced-motion preference to exercise the static presentation and restoration.
 
-With the locked Playwright browsers installed, run `npm --prefix packages/web run test:browser:runtime` for the targeted headless checks.
+Use Import JSON to apply a full replacement to the matching panel and Export JSON to read back the normalized settings. An unsupported setup reports the validation error and retains the last admitted configuration. Destroy and Remount exercise slot release and reacquisition.
+
+Use the locked Playwright browser builds for targeted headless checks.
+
+```sh
+npm --prefix packages/web exec -- playwright install --with-deps chromium webkit firefox
+npm --prefix packages/web run test:browser:runtime
+```
+
+These checks exercise software browser presentation. Physical-device visual and performance qualification remains in the [roadmap backlog](roadmap.md#qualification-backlog).
 
 ### Visual and performance work
 

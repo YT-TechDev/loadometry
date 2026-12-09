@@ -18,7 +18,7 @@ function rejects(input, code, label) {
   );
 }
 
-test("D1 config · defaults are explicit and reimport without view overrides", () => {
+test("config · D1 inputs retain their defaults across D2 JSON import", () => {
   const block = normalizeConfig({ preset: "block" });
   const orbit = normalizeConfig({ preset: "orbit" });
   const playback = { speed: 1, direction: "forward" };
@@ -49,6 +49,13 @@ test("D1 config · defaults are explicit and reimport without view overrides", (
       count: 8,
       radius: 1.5,
       size: 0.25,
+    },
+    camera: {
+      yawDeg: 20,
+      pitchDeg: 25,
+      rollDeg: 0,
+      zoom: 1,
+      motion: { type: "fixed" },
     },
   });
   for (const config of [block, orbit]) {
@@ -151,23 +158,157 @@ test("D1 config · typed rejection of malformed or non-JSON data", () => {
   assert.equal(called, false);
 });
 
-test("D1 config · unavailable version, presets and settings fail explicitly", () => {
+test("config · unsupported versions, presets, paths and combinations fail explicitly", () => {
   const cases = [
     { preset: "block", version: 2 },
     { preset: "helix" },
-    { preset: "block", playback: { speed: 1.2 } },
-    { preset: "block", playback: { direction: "reverse" } },
-    { preset: "block", object: { rate: 2 } },
-    { preset: "orbit", object: { phase: 0.1 } },
     { preset: "block", object: { loop: "repeat" } },
-    { preset: "orbit", object: { loop: "pingPong" } },
-    { preset: "block", object: { easing: "easeInOutCubic" } },
-    { preset: "orbit", object: { easing: "easeInOutSine" } },
-    { preset: "orbit", camera: { motion: { type: "fixed" } } },
+    { preset: "block", camera: { motion: { type: "fixed" } } },
     { preset: "block", material: { opacity: 1 } },
+    { preset: "orbit", material: { opacity: 1 } },
+    { preset: "orbit", camera: { motion: { type: "spiral" } } },
+    { preset: "orbit", camera: { motion: { type: "swing", loop: "repeat" } } },
+    {
+      preset: "orbit",
+      camera: {
+        motion: {
+          type: "orbit",
+          axis: [0, 1, 0],
+          angleDeg: 359,
+          loop: "repeat",
+        },
+      },
+    },
   ];
   for (const input of cases)
     rejects(input, "unsupported-config", JSON.stringify(input));
+});
+
+test("config · D2 names, timing defaults and closing paths round-trip", () => {
+  const block = normalizeConfig({
+    preset: "block",
+    playback: { speed: 0.1, direction: "reverse" },
+    object: {
+      gap: 0,
+      loop: "repeat",
+      easing: "easeInOutCubic",
+      phase: 0.75,
+      rate: 5,
+    },
+  });
+  assert.equal(block.object.loop, "repeat");
+  assert.equal(block.object.easing, "easeInOutCubic");
+  assert.equal(block.object.phase, 0.75);
+  assert.equal(block.object.rate, 5);
+  assert.deepEqual(block.playback, { speed: 0.1, direction: "reverse" });
+  assert.deepEqual(normalizeConfig(JSON.parse(JSON.stringify(block))), block);
+
+  for (const type of [
+    "left",
+    "right",
+    "up",
+    "down",
+    "diagonalRight",
+    "diagonalLeft",
+    "swing",
+  ]) {
+    const config = normalizeConfig({
+      preset: "orbit",
+      object: { durationMs: 1400, loop: "pingPong", easing: "easeInOutSine" },
+      camera: { zoom: 0.25, rollDeg: -360, motion: { type } },
+    });
+    assert.deepEqual(config.camera.motion, {
+      type,
+      durationMs: 5000,
+      rate: 1,
+      phase: 0,
+      easing: "linear",
+      loop: type === "swing" ? "pingPong" : "repeat",
+    });
+    assert.equal(config.object.durationMs, 1400);
+    assert.equal(config.camera.zoom, 0.25);
+    assert.equal(config.camera.rollDeg, -360);
+    assert.deepEqual(
+      normalizeConfig(JSON.parse(JSON.stringify(config))),
+      config,
+    );
+  }
+  for (const [angleDeg, loop] of [
+    [0, "repeat"],
+    [60, "pingPong"],
+    [360, "repeat"],
+  ]) {
+    const config = normalizeConfig({
+      preset: "orbit",
+      camera: { motion: { type: "orbit", axis: [1, 0, 0], angleDeg } },
+    });
+    assert.equal(config.camera.motion.loop, loop);
+  }
+});
+
+test("config · custom axis validation rejects holes, accessors and extraneous properties", () => {
+  const input = (axis) => ({
+    preset: "orbit",
+    camera: { motion: { type: "orbit", axis } },
+  });
+  let read = false;
+  const accessor = Object.defineProperty([0, 1, 0], "1", {
+    get() {
+      read = true;
+      return 1;
+    },
+  });
+  const hidden = Object.defineProperty([0, 1, 0], "1", { enumerable: false });
+  const hole = [1, 0, 0];
+  delete hole[1];
+  for (const axis of [
+    [0, 0, 0],
+    [0, 1],
+    [0, 1, 0, 0],
+    [0, 1, Infinity],
+    [0, 2, 0],
+    ["0", 1, 0],
+    { 0: 0, 1: 1, 2: 0, length: 3 },
+    Object.assign([0, 1, 0], { toJSON: () => [0, 1, 0] }),
+    Object.assign([0, 1, 0], { [Symbol()]: 1 }),
+    Object.setPrototypeOf([0, 1, 0], {}),
+    accessor,
+    hidden,
+    hole,
+  ]) {
+    rejects(input(axis), "invalid-config");
+  }
+  assert.equal(read, false);
+  const foreignAxis = runInNewContext("[-0, Number.MIN_VALUE, 0]");
+  const raw = input(foreignAxis);
+  const config = normalizeConfig(raw);
+  foreignAxis[1] = 1;
+  raw.camera.motion.type = "fixed";
+  const snapshot = snapshotConfig(config);
+  snapshot.camera.motion.axis[1] = -1;
+  assert.deepEqual(config.camera.motion.axis, [0, Number.MIN_VALUE, 0]);
+  assert.deepEqual(normalizeConfig(JSON.parse(JSON.stringify(config))), config);
+});
+
+test("config · camera and playback bounds reject malformed values", () => {
+  for (const config of [
+    { playback: { speed: 0.0999 } },
+    { playback: { speed: 5.0001 } },
+    { object: { phase: 1 } },
+    { object: { rate: -1 } },
+    { camera: { yawDeg: 360.1 } },
+    { camera: { pitchDeg: -361 } },
+    { camera: { rollDeg: NaN } },
+    { camera: { zoom: 0.24 } },
+    { camera: { zoom: 1.01 } },
+    { camera: { motion: {} } },
+    { camera: { motion: undefined } },
+    { camera: { motion: { type: "fixed", phase: 0 } } },
+    { camera: { motion: { type: "left", angleDeg: 360 } } },
+    { camera: { motion: { type: "orbit", angleDeg: 360 } } },
+    { camera: { motion: { type: "orbit", axis: [1, 0, 0], angleDeg: -1 } } },
+  ])
+    rejects({ preset: "orbit", ...config }, "invalid-config");
 });
 
 test("D1 config · Orbit rejects contact and overlap at the hexagon boundary", () => {

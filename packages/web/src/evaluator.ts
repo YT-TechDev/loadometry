@@ -1,3 +1,5 @@
+import { type ComposedSample, cycleUnits } from "./track.js";
+
 export type MathFailure =
   | "invalid-input"
   | "internal-invariant"
@@ -13,6 +15,8 @@ export type Motion = Readonly<{
 export type Sample =
   | Readonly<{ kind: "direct"; phase: 0 }>
   | Readonly<{ kind: "timed"; ticks: number; duration: number }>;
+export type BlockSample = Sample | ComposedSample;
+export type EvaluateBlock = (motion: Motion, sample: BlockSample) => Evaluation;
 export type Center = readonly [number, number, number];
 export type Cube = Readonly<{ sign: string; halfEdge: number; center: Center }>;
 export type Pose = readonly Cube[];
@@ -38,17 +42,19 @@ export function validMotion(motion: Motion): boolean {
 
 // Validate a translated or injected result before allowing it to outlive the
 // evaluator call. Only exact endpoint identities are checked here.
-export function ownPose(pose: Pose, motion: Motion, sample: Sample): Pose {
+export function ownPose(pose: Pose, motion: Motion, sample: BlockSample): Pose {
   const { h, g } = motion;
   const cap = h + g;
-  const remainder =
-    sample.kind === "direct" ? 0 : sample.ticks % (2 * sample.duration);
-  const required =
-    g === 0 || remainder === 0
-      ? h
-      : sample.kind === "timed" && remainder === sample.duration
-        ? cap
-        : undefined;
+  const atStart =
+    sample.kind === "composed"
+      ? sample.raw === 0n
+      : sample.kind === "direct" || sample.ticks % (2 * sample.duration) === 0;
+  const atFarEnd =
+    sample.kind === "composed"
+      ? sample.loop === "pingPong" && sample.raw === cycleUnits / 2n
+      : sample.kind === "timed" &&
+        sample.ticks % (2 * sample.duration) === sample.duration;
+  const required = g === 0 || atStart ? h : atFarEnd ? cap : undefined;
   if (!Array.isArray(pose) || pose.length !== 8) {
     throw new Error("Expected eight logical cubes");
   }

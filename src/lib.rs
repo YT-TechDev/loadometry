@@ -5,8 +5,11 @@
 
 #![forbid(unsafe_code)]
 
+mod camera;
 mod easing;
 mod interpolation;
+#[doc(hidden)]
+pub mod motion;
 mod numeric;
 pub mod orbit;
 mod playback;

@@ -8,7 +8,7 @@ The next product direction is a small catalog of presets with declarative, JSON-
 
 ## Status
 
-The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form the accepted baseline. The [D1 browser example](docs/development.md#private-d1-browser-example) runs Block and Orbit through the private declarative runtime candidate. The expanded catalog, public API, renderer selection and distribution remain proposals.
+The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form the accepted baseline. The private D2 candidate demonstrates live Block and Orbit settings and independent Orbit object and camera motion. The expanded catalog, public API, renderer selection and distribution remain proposals. [D2 motion playground](docs/development.md#private-d2-motion-playground)
 
 ## Documentation
 
