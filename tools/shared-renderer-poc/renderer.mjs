@@ -88,7 +88,13 @@ function graphics(gl) {
   }
   function dispose() {
     // Loss invalidates all GL handles, including ones allocated before the event.
-    if (gl.isContextLost()) releases.length = 0;
+    if (gl.isContextLost()) {
+      releases.length = 0;
+    } else {
+      gl.useProgram(null);
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
     while (releases.length) releases.pop()();
   }
   try {

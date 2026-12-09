@@ -61,13 +61,29 @@ async function measure() {
     });
     const page = await context.newPage();
     const errors = [];
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      const contexts = new WeakSet();
+      let contextCount = 0;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        const result = Reflect.apply(original, this, [type, ...args]);
+        if (type === "webgl2" && result && !contexts.has(result)) {
+          contexts.add(result);
+          contextCount++;
+        }
+        return result;
+      };
+      window.webglContextCount = () => contextCount;
+    });
     page.on("pageerror", error => errors.push(String(error)));
     await load(page);
     const info = await page.evaluate(() => window.poc.info);
+    const webglContexts = await page.evaluate(() => window.webglContextCount());
+    assert.equal(webglContexts, 1);
     const environment = {
       browser: browser.version(), node: process.version, os: release(),
       cpu: cpus()[0]?.model, parallelism: availableParallelism(),
-      headless: !process.argv.includes("--headed"), viewport, dpr: 2, ...info,
+      headless: !process.argv.includes("--headed"), viewport, dpr: 2, webglContexts, ...info,
     };
     emit("environment", environment);
     const checks = await page.evaluate(() => window.poc.functional());
@@ -78,7 +94,9 @@ async function measure() {
     await page.waitForFunction(() =>
       devicePixelRatio === 1 && Array.from(document.querySelectorAll("canvas"))
         .every(canvas => canvas.width === 48));
-    await cdp.send("Emulation.clearDeviceMetricsOverride");
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      ...viewport, deviceScaleFactor: 2, mobile: false,
+    });
     await page.waitForFunction(() =>
       devicePixelRatio === 2 && Array.from(document.querySelectorAll("canvas"))
         .every(canvas => canvas.width === 96));
@@ -132,6 +150,7 @@ async function measure() {
         emit("trial", result);
       }
     }
+    assert.equal(await page.evaluate(() => window.webglContextCount()), 1);
     const lost = await page.evaluate(() => window.poc.contextLoss());
     if (lost.supported) {
       assert.equal(lost.contextLost, true);
