@@ -14,8 +14,9 @@ Loadometry — Geometry in Motion. Build a lightweight, framework-independent, W
 ## Read only what the task needs
 
 - Start with [product](docs/product.md), [API](docs/api.md), [architecture](docs/architecture.md) or [roadmap](docs/roadmap.md), choosing only the document relevant to the task.
-- [Development guide](docs/development.md): commands and workflow. [Historical architecture index](docs/architecture/README.md): accepted ADRs and normative specifications. Working summaries and API examples do not override accepted contracts.
-- For existing Block mathematics, read [LM-MATH](docs/architecture/mathematical-motion-semantics.md). For host or renderer changes, read [LM-HOST](docs/architecture/host-rendering-semantics.md).
+- For product development, start in `docs/` and inspect only relevant source and tests. Use the [development guide](docs/development.md), [decision index](docs/decisions/README.md) and [specification index](docs/specifications/README.md) as needed. Working summaries and API examples do not override accepted contracts.
+- For research, experiments, historical qualification or evidence reconciliation, start at [research/README.md](research/README.md). Do not recursively scan research during ordinary development. Follow targeted links to binding archived ADRs/specifications when the task depends on them; the archive location does not revoke their authority.
+- Keep new research reports, raw evidence and standalone experiments under `research/`. Keep product-facing documentation and new adopted contracts under `docs/`. Maintain runtime/package code under its existing Rust and Web boundaries. Do not move active conformance tools or evaluator fixtures merely because their names include experiments.
 - Use the applicable accepted design and subsequent explicitly approved decisions. Historical status snapshots are not a substitute for current evidence. If requirements conflict or scope must change, request an Owner decision before implementation.
 
 ## Engineering boundaries

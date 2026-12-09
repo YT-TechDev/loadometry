@@ -1,0 +1,13 @@
+# Architecture decisions
+
+This index identifies binding decisions without copying or changing their source bytes. The five original Accepted ADRs are preserved together in the immutable research archive so their relative links and recorded hashes remain intact.
+
+| Decision | Authoritative record |
+| --- | --- |
+| Product scope | [ADR-0001](../../research/architecture/ADR-0001-product-scope-and-engine-principles.md) |
+| Platform-independent Rust Core | [ADR-0002](../../research/architecture/ADR-0002-platform-independent-rust-core.md) |
+| Numerical conventions | [ADR-0003](../../research/architecture/ADR-0003-numerical-precision-and-mathematical-conventions.md) |
+| Playback and easing | [ADR-0004](../../research/architecture/ADR-0004-time-playback-and-easing-semantics.md) |
+| Host and rendering | [ADR-0005](../../research/architecture/ADR-0005-host-and-rendering-boundaries.md) |
+
+An archive path does not change an accepted decision's authority. New proposals and Owner-approved amendments belong in this directory; identify their status and affected clauses explicitly. The [current architecture](../architecture.md) is a working summary, not a superseding decision.

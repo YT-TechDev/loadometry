@@ -12,7 +12,7 @@ This is the current navigation and design summary, not a replacement for accepte
 | Presentation | Fixed orthographic Block SVG with exact contact and bounded painter order |
 | Browser integration | R3 early trusted document bootstrap and private surface capabilities |
 
-The existing Block mathematics has independently qualified conformance evidence. The integrated Host/SVG path has bounded functional and performance evidence, not complete production or release qualification. See [Phase 4C-A coverage](architecture/evidence/phase-4c-a/coverage.md) and [Phase 4C-B findings](architecture/evidence/phase-4c-b/findings.md).
+The existing Block mathematics has independently qualified conformance evidence. The integrated Host/SVG path has bounded functional and performance evidence, not complete production or release qualification. See [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.md) and [Phase 4C-B findings](../research/architecture/evidence/phase-4c-b/findings.md).
 
 ## Proposed expansion
 
@@ -52,11 +52,13 @@ Shared WebGL2 is not adopted. Phase 4D-C1 [Draft PR #10](https://github.com/YT-T
 
 ## Normative references
 
-- [Accepted ADRs and specification index](architecture/README.md)
-- [Mathematical semantics](architecture/mathematical-motion-semantics.md)
-- [Host and rendering semantics](architecture/host-rendering-semantics.md)
-- [Adoption and development gates](architecture/adoption-and-development-gates.md)
-- [Qualification plan](architecture/host-rendering-qualification-plan.md)
-- [Historical evidence and provenance](architecture/evidence/README.md)
+- [Current decision index](decisions/README.md)
+- [Current specification index](specifications/README.md)
+- [Original architecture index](../research/architecture/README.md)
+- [Mathematical semantics](../research/architecture/mathematical-motion-semantics.md)
+- [Host and rendering semantics](../research/architecture/host-rendering-semantics.md)
+- [Adoption and development gates](../research/architecture/adoption-and-development-gates.md)
+- [Qualification plan](../research/architecture/host-rendering-qualification-plan.md)
+- [Historical evidence and provenance](../research/architecture/evidence/README.md)
 
-The historical index and frozen documents intentionally retain their original status and wording. They do not report current progress. See [roadmap](roadmap.md) for the working status and proposed next steps. Adopt scoped amendments before implementing behavior that conflicts with an accepted contract.
+The original architecture subtree is preserved byte-for-byte under `research/architecture/`. The historical index and frozen documents intentionally retain their original status and wording. They do not report current progress. See [roadmap](roadmap.md) for the working status and proposed next steps. Adopt scoped amendments before implementing behavior that conflicts with an accepted contract.

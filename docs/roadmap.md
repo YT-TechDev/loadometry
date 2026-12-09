@@ -17,7 +17,7 @@ Baseline inspected: main `283562b8cd580ec0b2d5258cb7b41a1e99233ee1`; [main CI](h
 
 | Increment | Outcome and completion condition |
 | --- | --- |
-| C2a · Documentation | Clear product, API, architecture and roadmap entry points; historical evidence preserved |
+| C2a · Documentation | Clear product, API, architecture and roadmap entry points; historical evidence separated under research |
 | C2b · API and foundation design | Owner-approved configuration types, defaults, units, lifecycle semantics, renderer boundary, integration approach and necessary scoped contract amendments |
 | D1 · First vertical slice | Config validation, runtime handle, Block adapter and one spatial preset working in a container; targeted regression and lifecycle tests |
 | D2 · Motion composition | Independent playback and camera tracks; continuous rate changes; representative visual demonstration |
@@ -30,7 +30,7 @@ This proposed sequencing emphasizes usable implementations over speculative opti
 
 ## Qualification backlog
 
-The [Phase 4C-A coverage](architecture/evidence/phase-4c-a/coverage.md) records 15 Q cases PASS for the historical Block candidate. [Phase 4C-B findings](architecture/evidence/phase-4c-b/findings.md) add software observations but leave the following obligations:
+The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.md) records 15 Q cases PASS for the historical Block candidate. [Phase 4C-B findings](../research/architecture/evidence/phase-4c-b/findings.md) add software observations but leave the following obligations:
 
 | Items | Outstanding evidence |
 | --- | --- |

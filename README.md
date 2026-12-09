@@ -21,6 +21,6 @@ The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form th
 | [Development](docs/development.md) | Contributor workflow and validation commands |
 | [AGENTS.md](AGENTS.md) | Shared agent instructions |
 
-The [historical architecture index](docs/architecture/README.md) retains the accepted detailed contracts and evidence. Use the current documents above for navigation and planning.
+Use [decisions](docs/decisions/README.md) and [specifications](docs/specifications/README.md) for binding technical contracts. [Research](research/README.md) preserves the original architecture records, experiments and evidence separately from product documentation.
 
 [MIT License](LICENSE)
