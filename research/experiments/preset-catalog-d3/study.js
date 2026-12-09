@@ -40,7 +40,7 @@ function geometry(preset, q) {
         const k = (j + 1) % 6;
         return (i % 2 === 0 ? [6, k, j] : [7, j, k]).map((index) => points[index]);
       });
-      return { faces, bound: 1.29 * 1.15 };
+      return { faces, bound: 1.29 * 1.25 * 1.15 };
     }
     case "Wave": {
       const marks = Array.from({ length: 9 }, (_, i) => {
@@ -59,7 +59,7 @@ function geometry(preset, q) {
         const r = 1.5 * (0.048 + 0.062 * draws[4]);
         return [[radial * latitude * Math.cos(azimuth), radial * y, radial * latitude * Math.sin(azimuth)], r, r];
       });
-      return { marks, bound: 1.5 * 1.11 };
+      return { marks, bound: 1.5 * 1.11 + 0.2 };
     }
   }
 }

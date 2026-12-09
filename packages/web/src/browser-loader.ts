@@ -2,7 +2,12 @@ import { type Enrollment, enrolled } from "./browser-native.js";
 import { descriptor, uncurry } from "./intrinsics.js";
 import { loaderFactory } from "./loader.js";
 import type { Acquisitions } from "./resources.js";
-import { bindBlock, bindOrbit, bindTrack } from "./runtime-wasm.js";
+import {
+  bindBlock,
+  bindCatalog,
+  bindOrbit,
+  bindTrack,
+} from "./runtime-wasm.js";
 import type { AdvanceTrack } from "./track.js";
 
 const NativeError = Error;
@@ -53,5 +58,6 @@ export function browserLoaderFactory(enrollment: Enrollment, wasmUrl: string) {
   return loaderFactory(enrollment, {
     initializeBlock: initialize(bindBlock),
     initializeOrbit: initialize(bindOrbit),
+    initializeCatalog: initialize(bindCatalog),
   });
 }

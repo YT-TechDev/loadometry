@@ -1,4 +1,11 @@
 import { curveId, failure, signs } from "../experiments/wasm.js";
+import {
+  type CatalogConfig,
+  crystalFaceCount,
+  type EvaluateCatalog,
+  type Facet,
+  type Mark,
+} from "./catalog.js";
 import type { CameraPath, Easing } from "./config.js";
 import type { Cube, EvaluateBlock } from "./evaluator.js";
 import { descriptor, freeze, push, uncurry } from "./intrinsics.js";
@@ -35,6 +42,33 @@ type OrbitExports = WebAssembly.Exports & {
     size: number,
     objectTickOrRaw: bigint,
     objectDuration: bigint,
+    objectPingPong: number,
+    objectEasing: number,
+    yaw: number,
+    pitch: number,
+    roll: number,
+    cameraPath: number,
+    axisX: number,
+    axisY: number,
+    axisZ: number,
+    angle: number,
+    cameraRaw: bigint,
+    cameraPingPong: number,
+    cameraEasing: number,
+  ): number;
+};
+
+type CatalogExports = WebAssembly.Exports & {
+  memory: WebAssembly.Memory;
+  catalog_output_ptr(): number;
+  catalog_composed(
+    kind: number,
+    count: number,
+    first: number,
+    second: number,
+    third: number,
+    seed: number,
+    objectRaw: bigint,
     objectPingPong: number,
     objectEasing: number,
     yaw: number,
@@ -264,5 +298,110 @@ export function bindOrbit(instance: WebAssembly.Instance): EvaluateOrbit {
       ]);
     }
     return { status: "success", frame };
+  };
+}
+
+type WireGeometry = readonly [
+  kind: number,
+  count: number,
+  first: number,
+  second: number,
+  third: number,
+  seed: number,
+];
+
+function wireGeometry(config: CatalogConfig): WireGeometry {
+  switch (config.preset) {
+    case "helix": {
+      const { count, turns, radius, height } = config.object;
+      return [0, count, turns, radius, height, 0];
+    }
+    case "crystal": {
+      const { size, pulse } = config.object;
+      return [1, 0, size, pulse, 0, 0];
+    }
+    case "wave": {
+      const { count, amplitude, wavelength } = config.object;
+      return [2, count, amplitude, wavelength, 0, 0];
+    }
+    case "particle": {
+      const { count, radius, seed } = config.object;
+      return [3, count, radius, 0, 0, seed];
+    }
+  }
+}
+
+/** Reads bounded numeric records from the private catalog extension. */
+export function bindCatalog(instance: WebAssembly.Instance): EvaluateCatalog {
+  const {
+    memory,
+    catalog_output_ptr: output,
+    catalog_composed: composed,
+  } = exportsOf(instance) as CatalogExports;
+  if (typeof output !== "function" || typeof composed !== "function")
+    throw new NativeError("Missing private catalog Wasm exports");
+  const viewOutput = reader(memory, output);
+
+  return (config, sample, view) => {
+    const wire = wireGeometry(config);
+    const { motion } = view;
+    const axis = motion.type === "orbit" ? motion.axis : ([0, 0, 0] as const);
+    const status = composed(
+      wire[0],
+      wire[1],
+      wire[2],
+      wire[3],
+      wire[4],
+      wire[5],
+      sample.kind === "composed" ? sample.raw : 0n,
+      sample.kind === "composed" && sample.loop === "pingPong" ? 1 : 0,
+      sample.kind === "composed" ? easingIds[sample.easing] : 0,
+      view.yawDeg,
+      view.pitchDeg,
+      view.rollDeg,
+      pathIds[motion.type],
+      axis[0],
+      axis[1],
+      axis[2],
+      motion.type === "orbit" ? motion.angleDeg : 0,
+      view.raw,
+      motion.type !== "fixed" && motion.loop === "pingPong" ? 1 : 0,
+      motion.type !== "fixed" ? easingIds[motion.easing] : 0,
+    );
+    if (status !== 0) return { status: "failure", category: failure(status) };
+
+    const crystal = config.preset === "crystal";
+    const capacity = crystal ? crystalFaceCount : wire[1];
+    const stride = crystal ? 56 : 48;
+    const buffer = viewOutput(16 + capacity * stride);
+    const extent = read(buffer, 0, true);
+    const count = read(buffer, 8, true);
+    if (!isInteger(count) || count < 1 || count > capacity)
+      throw new NativeError("Invalid catalog Wasm count");
+
+    const marks: Mark[] = [];
+    const facets: Facet[] = [];
+    for (let i = 0; i < count; i++) {
+      const offset = 16 + i * stride;
+      const index = read(buffer, offset, true);
+      const a = read(buffer, offset + 8, true);
+      const b = read(buffer, offset + 16, true);
+      const c = read(buffer, offset + 24, true);
+      const d = read(buffer, offset + 32, true);
+      const e = read(buffer, offset + 40, true);
+      if (crystal) {
+        push(facets, {
+          index,
+          vertices: [
+            [a, b],
+            [c, d],
+            [e, read(buffer, offset + 48, true)],
+          ],
+        });
+      } else {
+        push(marks, { index, center: [a, b, c], radii: [d, e] });
+      }
+    }
+    return { status: "success", frame: { extent, marks, facets } };
   };
 }

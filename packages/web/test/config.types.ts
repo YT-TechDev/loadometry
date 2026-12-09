@@ -79,4 +79,48 @@ export function checkConfigTypes(
   } as const;
   // @ts-expect-error Custom camera orbit requires a three-component axis.
   createLoader({ container, config: missingOrbitAxis });
+
+  const helix = createLoader({
+    container,
+    config: {
+      preset: "helix",
+      object: { count: 12, turns: 2.5, radius: 1, height: 2 },
+      camera: { motion: { type: "swing", phase: 0.25 } },
+    },
+  });
+  helix.configure({ preset: "crystal", object: { size: 1, pulse: 0.15 } });
+  helix.configure({
+    preset: "wave",
+    object: { count: 9, amplitude: 1, wavelength: 4.5 },
+  });
+  helix.configure({ preset: "particle", object: { seed: 42, count: 8 } });
+  createLoader({ container, config: helix.getConfig() });
+
+  const mixedHelix = {
+    preset: "helix",
+    object: { count: 5, seed: 42 },
+  } as const;
+  // @ts-expect-error Helix geometry excludes a particle seed from stored data.
+  helix.configure(mixedHelix);
+
+  const mixedCrystal = {
+    preset: "crystal",
+    object: { size: 1, radius: 2 },
+  } as const;
+  // @ts-expect-error The crystal size field does not admit Orbit geometry.
+  helix.configure(mixedCrystal);
+
+  const mixedWave = {
+    preset: "wave",
+    object: { count: 5, height: undefined },
+  } as const;
+  // @ts-expect-error Foreign fields cannot be supplied as explicit undefined.
+  helix.configure(mixedWave);
+
+  const explicitSeed = {
+    preset: "particle",
+    object: { seed: undefined },
+  } as const;
+  // @ts-expect-error A missing seed must be omitted to select the default.
+  helix.configure(explicitSeed);
 }

@@ -257,7 +257,7 @@ function capture(view: Window & typeof globalThis) {
         __proto__: null,
         mode: "closed",
       } as ShadowRootInit),
-    svg: (name: "svg" | "path") =>
+    svg: (name: "svg" | "path" | "ellipse") =>
       createElementNS(document, "http://www.w3.org/2000/svg", name),
     now: () => now(performance),
     wake,

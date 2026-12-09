@@ -9,6 +9,7 @@ import {
   bindOrbit,
   bindTrack,
 } from "../../dist/src/runtime-wasm.js";
+import { captureCatalog, exerciseCatalog } from "./catalog-runtime.mjs";
 import { ordinaryWasm, runtimeWasm, startServer } from "./server.mjs";
 
 async function verifyBlockBinding() {
@@ -490,6 +491,28 @@ try {
       console.log(
         `D1 lifecycle and D2 motion playground passed in ${engine.name()}`,
       );
+      await page.close();
+      const catalog = await browser.newPage({
+        viewport: { width: 1200, height: 900 },
+        reducedMotion: "no-preference",
+      });
+      const catalogErrors = [];
+      catalog.on("pageerror", (error) => catalogErrors.push(error.message));
+      await exerciseCatalog(catalog, server.origin);
+      assert.deepEqual(catalogErrors, []);
+      console.log(
+        `D3 catalog runtime and playground passed in ${engine.name()}`,
+      );
+      const captureDirectory = process.env.LOADOMETRY_D3_CAPTURE_DIR;
+      if (engine === chromium && captureDirectory) {
+        const pristine = await browser.newPage({
+          viewport: { width: 1280, height: 900 },
+          deviceScaleFactor: 1,
+          reducedMotion: "no-preference",
+        });
+        await captureCatalog(pristine, server.origin, captureDirectory);
+        await pristine.close();
+      }
     } finally {
       await browser.close();
     }

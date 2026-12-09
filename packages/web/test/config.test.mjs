@@ -161,7 +161,7 @@ test("D1 config · typed rejection of malformed or non-JSON data", () => {
 test("config · unsupported versions, presets, paths and combinations fail explicitly", () => {
   const cases = [
     { preset: "block", version: 2 },
-    { preset: "helix" },
+    { preset: "spiral" },
     { preset: "block", object: { loop: "repeat" } },
     { preset: "block", camera: { motion: { type: "fixed" } } },
     { preset: "block", material: { opacity: 1 } },
@@ -182,6 +182,168 @@ test("config · unsupported versions, presets, paths and combinations fail expli
   ];
   for (const input of cases)
     rejects(input, "unsupported-config", JSON.stringify(input));
+});
+
+test("D3 config · spatial preset geometry admits its full numeric domain", () => {
+  // Tuple columns are default, lower bound, upper bound, and an interior value.
+  const geometries = {
+    helix: {
+      count: [12, 2, 32, 7],
+      turns: [2, 1, 4, 2.5],
+      radius: [1, 0.25, 3, 2.25],
+      height: [2, 0.25, 4, 1.5],
+    },
+    crystal: { size: [1, 0.25, 2, 0.75], pulse: [0.15, 0, 0.5, 0.25] },
+    wave: {
+      count: [9, 2, 32, 11],
+      amplitude: [0.5, 0, 2, 1.25],
+      wavelength: [4, 2, 16, 4.5],
+    },
+    particle: {
+      count: [32, 1, 64, 37],
+      radius: [1.5, 0.25, 3, 2.5],
+      seed: [0, 0, 4_294_967_295, 2_147_483_648],
+    },
+  };
+  const track = {
+    durationMs: 1500,
+    rate: 1,
+    phase: 0,
+    loop: "repeat",
+    easing: "linear",
+  };
+  const camera = {
+    yawDeg: 20,
+    pitchDeg: 25,
+    rollDeg: 0,
+    zoom: 1,
+    motion: { type: "fixed" },
+  };
+  for (const [preset, geometry] of Object.entries(geometries)) {
+    for (let column = 0; column < 4; column++) {
+      const values = Object.fromEntries(
+        Object.entries(geometry).map(([key, bounds]) => [key, bounds[column]]),
+      );
+      const input = column === 0 ? { preset } : { preset, object: values };
+      const config = normalizeConfig(input);
+      assert.deepEqual(config, {
+        version: 1,
+        preset,
+        playback: { speed: 1, direction: "forward" },
+        object: { ...track, ...values },
+        camera,
+      });
+      assert.deepEqual(
+        normalizeConfig(JSON.parse(JSON.stringify(config))),
+        config,
+      );
+    }
+    for (const [key, [, min, max]] of Object.entries(geometry)) {
+      const invalid = [min - 1, max + 1, NaN, Infinity, String(min), undefined];
+      if (key === "count" || key === "seed") invalid.push(min + 0.5);
+      for (const value of invalid) {
+        rejects(
+          { preset, object: { [key]: value } },
+          "invalid-config",
+          `${preset}.${key}: ${String(value)}`,
+        );
+      }
+    }
+  }
+});
+
+test("D3 config · each spatial preset composes object and camera tracks", () => {
+  const motions = [
+    { type: "fixed" },
+    { type: "left" },
+    { type: "right" },
+    { type: "up" },
+    { type: "down" },
+    { type: "diagonalRight" },
+    { type: "diagonalLeft" },
+    { type: "swing" },
+    { type: "orbit", axis: [0.25, 1, -1], angleDeg: 180 },
+  ];
+  for (const preset of ["helix", "crystal", "wave", "particle"]) {
+    const playback = { speed: 0.1, direction: "reverse" };
+    const object = {
+      durationMs: 4_294_967,
+      rate: 5,
+      phase: 0.5,
+      easing: "easeInOutCubic",
+      loop: "pingPong",
+    };
+    for (const path of motions) {
+      const cameraOptions = {
+        durationMs: 1,
+        rate: 0.1,
+        phase: 0.25,
+        easing: "easeInOutSine",
+      };
+      const motion =
+        path.type === "fixed" ? path : { ...path, ...cameraOptions };
+      const config = normalizeConfig({
+        preset,
+        playback,
+        object,
+        camera: { motion },
+      });
+      assert.deepEqual(config.playback, playback);
+      for (const [key, value] of Object.entries(object))
+        assert.equal(config.object[key], value);
+      assert.deepEqual(
+        config.camera.motion,
+        path.type === "fixed"
+          ? path
+          : {
+              ...motion,
+              loop: ["swing", "orbit"].includes(path.type)
+                ? "pingPong"
+                : "repeat",
+            },
+      );
+      assert.deepEqual(normalizeConfig(snapshotConfig(config)), config);
+    }
+    for (const motion of motions.slice(-2)) {
+      rejects(
+        { preset, camera: { motion: { ...motion, loop: "repeat" } } },
+        "unsupported-config",
+      );
+    }
+  }
+});
+
+test("D3 config · foreign fields, unsupported features and aliasing", () => {
+  const mixedGeometries = {
+    helix: { radius: 1, seed: 0 },
+    crystal: { pulse: 0.1, count: 8 },
+    wave: { amplitude: 0.5, radius: 1 },
+    particle: { seed: 0, height: 1 },
+  };
+  for (const [preset, object] of Object.entries(mixedGeometries)) {
+    rejects({ preset, object }, "invalid-config");
+    rejects({ preset, object: undefined }, "invalid-config");
+    rejects({ preset, material: { opacity: 1 } }, "unsupported-config");
+  }
+  const raw = {
+    preset: "particle",
+    object: { seed: -0 },
+    playback: { speed: 2 },
+    camera: { motion: { type: "orbit", axis: [-0, 1, 0], angleDeg: 0 } },
+  };
+  const config = normalizeConfig(raw);
+  raw.object.seed = 99;
+  raw.playback.speed = 5;
+  raw.camera.motion.axis[1] = 0.5;
+  const snapshot = snapshotConfig(config);
+  snapshot.object.seed = 42;
+  snapshot.playback.speed = 0.1;
+  snapshot.camera.motion.axis[1] = -1;
+  assert.equal(config.object.seed, 0);
+  assert.equal(config.playback.speed, 2);
+  assert.deepEqual(config.camera.motion.axis, [0, 1, 0]);
+  assert.equal(config.camera.motion.loop, "repeat");
+  assert.deepEqual(normalizeConfig(JSON.parse(JSON.stringify(config))), config);
 });
 
 test("config · D2 names, timing defaults and closing paths round-trip", () => {
