@@ -7,21 +7,20 @@ import {
   normalizeConfig,
   snapshotConfig,
 } from "./config.js";
-import type { Evaluate, Motion } from "./evaluator.js";
+import { type EvaluateBlock, type Motion, ownPose } from "./evaluator.js";
 import {
   ActivationHost,
   type ActivationStatus,
   type Cancel,
   type CleanupDiagnostics,
+  type Context,
   type DiagnosticSummary,
-  Host,
   type Platform,
+  type Surface,
 } from "./host.js";
 import { freeze, uncurry } from "./intrinsics.js";
 import {
   type EvaluateOrbit,
-  type OrbitFrame,
-  type OrbitGeometry,
   orbitPreparation,
   ownOrbitFrame,
 } from "./orbit.js";
@@ -29,6 +28,7 @@ import { orbitSurface } from "./orbit-surface.js";
 import type { Acquisitions } from "./resources.js";
 import { svgPreparation } from "./svg-geometry.js";
 import { svgSurface } from "./svg-surface.js";
+import { type AdvanceTrack, TrackCursor } from "./track.js";
 
 export type LoaderErrorCode =
   | LoaderConfigError["code"]
@@ -55,6 +55,8 @@ export interface Loader {
   hide(): void;
   pause(): void;
   resume(): void;
+  configure(config: MotionConfig): void;
+  reset(): void;
   getConfig(): NormalizedConfig;
   getState(): LoaderState;
   getDiagnostics(): CleanupDiagnostics;
@@ -67,15 +69,20 @@ export interface LoaderOptions {
   readonly delayMs?: number | undefined;
 }
 
+interface RuntimeEvaluation<Evaluate> {
+  evaluate: Evaluate;
+  advance: AdvanceTrack;
+}
+
 export interface LoaderBackends {
   initializeBlock(
     resources: Acquisitions,
     signal: AbortSignal,
-  ): Promise<Evaluate>;
+  ): Promise<RuntimeEvaluation<EvaluateBlock>>;
   initializeOrbit(
     resources: Acquisitions,
     signal: AbortSignal,
-  ): Promise<EvaluateOrbit>;
+  ): Promise<RuntimeEvaluation<EvaluateOrbit>>;
 }
 
 const NativeError = Error;
@@ -89,6 +96,7 @@ const inspect = uncurry(ActivationHost.prototype.inspect);
 const request = uncurry(ActivationHost.prototype.request);
 const show = uncurry(ActivationHost.prototype.show);
 const destroy = uncurry(ActivationHost.prototype.destroy);
+const revise = uncurry(ActivationHost.prototype.revise);
 
 export class LoaderError extends NativeError {
   constructor(
@@ -100,7 +108,11 @@ export class LoaderError extends NativeError {
   }
 }
 
-type RuntimeHost = Host | ActivationHost<EvaluateOrbit, OrbitFrame>;
+type RuntimeHost = Pick<
+  ActivationHost<unknown, unknown>,
+  "inspect" | "request" | "show" | "cleanupDiagnostics" | "destroy"
+>;
+type BaseLoader = Omit<Loader, "configure" | "reset">;
 
 function failure(diagnostic: DiagnosticSummary): LoaderFailure {
   const { category, stage } = diagnostic;
@@ -134,7 +146,15 @@ function failure(diagnostic: DiagnosticSummary): LoaderFailure {
 export function loaderHandle(
   config: NormalizedConfig,
   host: RuntimeHost,
-): Loader {
+): BaseLoader {
+  return freeze(handleOperations(() => config, host));
+}
+
+function handleOperations(
+  config: () => NormalizedConfig,
+  host: RuntimeHost,
+  beforeShow?: Cancel,
+): BaseLoader {
   const assertLive = (status: ActivationStatus) => {
     if (status === "destroyed")
       throw new LoaderError("destroyed", "Loader has been destroyed");
@@ -143,17 +163,18 @@ export function loaderHandle(
     assertLive(inspect(host).status);
     request(host)?.pause(paused);
   };
-  return freeze({
+  return {
     show() {
       const { status } = inspect(host);
       assertLive(status);
+      if (status === "hidden" || status === "failed") beforeShow?.();
       if (status === "failed") request(host)?.withdraw();
       show(host);
     },
     hide: () => request(host)?.withdraw(),
     pause: () => setPaused(true),
     resume: () => setPaused(false),
-    getConfig: () => snapshotConfig(config),
+    getConfig: () => snapshotConfig(config()),
     getDiagnostics: () => cleanupDiagnostics(host),
     getState() {
       const { status, paused, diagnostic } = inspect(host);
@@ -162,63 +183,248 @@ export function loaderHandle(
         : { status, paused };
     },
     destroy: () => destroy(host),
-  });
+  };
 }
 
-function blockHost(
+type RuntimePlatform = Omit<Platform, "surface"> & {
+  surface(config: NormalizedConfig): Surface;
+};
+
+type Backend =
+  | ({ preset: "block" } & RuntimeEvaluation<EvaluateBlock>)
+  | ({ preset: "orbit" } & RuntimeEvaluation<EvaluateOrbit>);
+
+type StageFrame = (context: Context) => string;
+type Evaluated = { status: "success"; admit(): StageFrame };
+
+function blockMotion(
   settings: Extract<NormalizedConfig, { preset: "block" }>["object"],
-  platform: Platform,
-  initialize: LoaderBackends["initializeBlock"],
-  delay: number,
-  retire: Cancel,
-): Host {
-  const motion: Motion = freeze({
+): Motion {
+  return freeze({
     h: settings.halfEdge,
     g: settings.gap,
     duration: settings.durationMs * 1_000,
-    curve: settings.easing === "linear" ? "Linear" : "EaseInOutSine",
+    curve: settings.easing === "easeInOutSine" ? "EaseInOutSine" : "Linear",
   });
-  return new Host(
-    platform,
-    async (resources, signal) => ({
-      evaluate: await initialize(resources, signal),
-      prepare: svgPreparation(motion),
-    }),
-    motion,
-    delay,
-    { onTerminal: retire },
-  );
 }
 
-function orbitHost(
-  geometry: OrbitGeometry,
-  duration: number,
-  platform: Platform,
-  initialize: LoaderBackends["initializeOrbit"],
-  delay: number,
-  retire: Cancel,
-): ActivationHost<EvaluateOrbit, OrbitFrame> {
-  return new ActivationHost(
-    platform,
+function cameraTrack(
+  config: NormalizedConfig,
+  ticks = 0,
+): TrackCursor | undefined {
+  if (config.preset === "orbit" && config.camera.motion.type !== "fixed")
+    return new TrackCursor(config.camera.motion, config.playback, ticks);
+  return undefined;
+}
+
+/** Both presets use the same Host and cleanup history across configuration changes. */
+export function runtimeLoader(
+  initial: NormalizedConfig,
+  platform: RuntimePlatform,
+  backends: LoaderBackends,
+  delay = 0,
+  retire: Cancel = () => {},
+): Loader {
+  let config = initial;
+  let object = new TrackCursor(config.object, config.playback);
+  let camera = cameraTrack(config);
+  const restart = (ticks = 0) => {
+    object = new TrackCursor(config.object, config.playback, ticks);
+    camera = cameraTrack(config, ticks);
+  };
+
+  const host = new ActivationHost<Backend, StageFrame, Evaluated>(
+    { ...platform, surface: () => platform.surface(config) },
     {
-      duration,
-      still: false,
-      initialize,
-      session(evaluate) {
-        if (typeof evaluate !== "function")
+      // D2 adapters supply their own durations from cursor anchors.
+      duration: 1,
+      get still() {
+        return config.preset === "block" && config.object.gap === 0;
+      },
+      async initialize(resources, signal) {
+        return config.preset === "block"
+          ? {
+              preset: "block",
+              ...(await backends.initializeBlock(resources, signal)),
+            }
+          : {
+              preset: "orbit",
+              ...(await backends.initializeOrbit(resources, signal)),
+            };
+      },
+      session(backend) {
+        if (
+          typeof backend.evaluate !== "function" ||
+          typeof backend.advance !== "function"
+        )
           throw new NativeError(
-            "Initialization did not supply an Orbit evaluator",
+            "Initialization did not supply a runtime evaluator",
           );
+
+        // Evaluation collects owned drawing data. Prepare uses the configuration
+        // belonging to this attempt, after the Host has checked its revision.
+        if (backend.preset === "block") {
+          let cachedSettings: NormalizedConfig["object"] | undefined;
+          let motion: Motion;
+          let prepare: ReturnType<typeof svgPreparation>;
+          return {
+            advance: backend.advance,
+            evaluate(sample) {
+              if (config.preset !== "block")
+                throw new NativeError("Obsolete Block evaluator");
+              const settings = config.object;
+              if (cachedSettings !== settings) {
+                cachedSettings = settings;
+                motion = blockMotion(settings);
+                prepare = svgPreparation(motion);
+              }
+              const selected =
+                sample.kind === "direct"
+                  ? sample
+                  : object.sample(
+                      sample.ticks,
+                      settings.easing !== "easeInOutCubic",
+                      "pingPong",
+                      backend.advance,
+                    );
+              const result = backend.evaluate(motion, selected);
+              if (result.status === "failure") return result;
+              return {
+                status: "success",
+                admit() {
+                  const pose = ownPose(result.pose, motion, selected);
+                  return (context) => prepare(pose, context, sample);
+                },
+              };
+            },
+            admit: (result) => result.admit(),
+            prepare: (stage, context) => stage(context),
+          };
+        }
+
+        let prepare: ReturnType<typeof orbitPreparation>;
+        let cachedConfig: NormalizedConfig | undefined;
         return {
-          evaluate: (sample) => evaluate(geometry, sample),
-          admit: (result) => ownOrbitFrame(result.frame, geometry),
-          prepare: orbitPreparation(geometry),
+          advance: backend.advance,
+          evaluate(sample) {
+            const current = config;
+            if (current.preset !== "orbit")
+              throw new NativeError("Obsolete Orbit evaluator");
+            const { object: geometry, camera: view } = current;
+            if (cachedConfig !== current) {
+              cachedConfig = current;
+              prepare = orbitPreparation(geometry, view.zoom);
+            }
+            const selected =
+              sample.kind === "direct"
+                ? sample
+                : object.sample(
+                    sample.ticks,
+                    geometry.easing === "linear",
+                    "repeat",
+                    backend.advance,
+                  );
+            const spatial =
+              view.motion.type !== "fixed" ||
+              view.yawDeg !== 20 ||
+              view.pitchDeg !== 25 ||
+              view.rollDeg !== 0;
+            const raw =
+              sample.kind === "timed" && camera
+                ? camera.position(sample.ticks, backend.advance)
+                : 0n;
+            const result = backend.evaluate(
+              geometry,
+              selected,
+              spatial ? { ...view, raw } : undefined,
+            );
+            if (result.status === "failure") return result;
+            return {
+              status: "success",
+              admit() {
+                const frame = ownOrbitFrame(result.frame, geometry);
+                return (context) => prepare(frame, context);
+              },
+            };
+          },
+          admit: (result) => result.admit(),
+          prepare: (stage, context) => stage(context),
         };
       },
     },
     delay,
     { onTerminal: retire },
   );
+
+  const assertLive = () => {
+    if (inspect(host).status === "destroyed")
+      throw new LoaderError("destroyed", "Loader has been destroyed");
+  };
+  return freeze({
+    ...handleOperations(
+      () => config,
+      host,
+      () => restart(),
+    ),
+    configure(proposal: MotionConfig) {
+      assertLive();
+      const next = normalizeConfig(proposal);
+      const { status } = inspect(host);
+      const fresh =
+        status === "hidden" ||
+        status === "failed" ||
+        config.preset !== next.preset;
+      const structural =
+        config.preset !== next.preset ||
+        (config.preset === "orbit" &&
+          next.preset === "orbit" &&
+          config.object.count !== next.object.count);
+      revise(
+        host,
+        (ticks, advance) => {
+          if (fresh)
+            return () => {
+              config = next;
+              restart();
+            };
+
+          const nextObject = object.update(
+            next.object,
+            next.playback,
+            ticks,
+            structural,
+            advance,
+          );
+          const nextCamera =
+            config.preset === "orbit" &&
+            next.preset === "orbit" &&
+            camera &&
+            next.camera.motion.type !== "fixed" &&
+            config.camera.motion.type === next.camera.motion.type
+              ? camera.update(
+                  next.camera.motion,
+                  next.playback,
+                  ticks,
+                  structural,
+                  advance,
+                )
+              : cameraTrack(next, structural ? 0 : ticks);
+          return () => {
+            config = next;
+            object = nextObject;
+            camera = nextCamera;
+          };
+        },
+        structural,
+      );
+    },
+    reset() {
+      assertLive();
+      const { status } = inspect(host);
+      if (status !== "hidden" && status !== "failed")
+        revise(host, (ticks) => () => restart(ticks));
+    },
+  });
 }
 
 /** Linked into the trusted early bundle. Only createLoader crosses into the app. */
@@ -259,35 +465,28 @@ export function loaderFactory(
       untrack?.();
       untrack = undefined;
     };
-    let host: RuntimeHost | undefined;
+    let loader: Loader | undefined;
     try {
-      if (config.preset === "block") {
-        host = blockHost(
-          config.object,
-          browserPlatform(enrollment, slot, () => svgSurface(enrollment, slot)),
-          backends.initializeBlock,
-          delay,
-          retire,
-        );
-      } else {
-        const { count, radius, size, durationMs } = config.object;
-        const geometry = freeze({ count, radius, size });
-        host = orbitHost(
-          geometry,
-          durationMs * 1_000,
-          browserPlatform(enrollment, slot, () =>
-            orbitSurface(enrollment, slot, geometry),
-          ),
-          backends.initializeOrbit,
-          delay,
-          retire,
-        );
-      }
-      const ownedHost = host;
-      untrack = realm.track(() => destroy(ownedHost));
-      return loaderHandle(config, ownedHost);
+      const platform = browserPlatform(
+        enrollment,
+        slot,
+        (current: NormalizedConfig) =>
+          current.preset === "block"
+            ? svgSurface(enrollment, slot)
+            : orbitSurface(enrollment, slot, current.object),
+      );
+      const ownedLoader = runtimeLoader(
+        config,
+        platform,
+        backends,
+        delay,
+        retire,
+      );
+      loader = ownedLoader;
+      untrack = realm.track(ownedLoader.destroy);
+      return ownedLoader;
     } catch (cause) {
-      if (host) destroy(host);
+      if (loader) loader.destroy();
       else retire();
       throw cause;
     }

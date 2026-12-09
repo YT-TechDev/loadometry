@@ -5,6 +5,7 @@ Read only the applicable contract. Original accepted specifications remain autho
 - [LM-MATH-0.1-proposal.2](../../research/architecture/mathematical-motion-semantics.md): existing Block numerical and motion semantics.
 - [LM-HOST-0.1-proposal.2](../../research/architecture/host-rendering-semantics.md): existing host and fixed-view renderer semantics.
 - [Orbit D1](orbit-d1.md) covers the private spatial adapter in the Owner-approved D1 scope.
+- [Motion composition D2](motion-d2.md) covers the private independent tracks, Orbit camera, configuration transitions and supported combinations.
 - [Host and renderer qualification plan](../../research/architecture/host-rendering-qualification-plan.md): accepted requirements and historical execution plan.
 - [Adoption and development gates](../../research/architecture/adoption-and-development-gates.md): adopted sequencing and historical gates.
 

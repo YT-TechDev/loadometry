@@ -19,6 +19,10 @@ export class Timeline {
   #origin: number | undefined;
   #held = 0;
 
+  get established(): boolean {
+    return this.#established;
+  }
+
   get paused(): boolean {
     return this.#paused;
   }

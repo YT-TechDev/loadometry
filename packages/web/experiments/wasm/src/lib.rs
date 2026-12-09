@@ -64,11 +64,46 @@ pub extern "C" fn timed(t: i64, d: i64, h: f64, g: f64, easing: u32) -> u32 {
 
 #[cfg(feature = "orbit-d1")]
 mod orbit {
-    use super::{RefCell, result};
-    use loadometry_core::orbit::evaluate;
+    use super::{Failure, RefCell, result, store_pose};
+    use loadometry_core::{
+        motion::{CycleSample, Easing, block_pose, track_position as reduce_track},
+        orbit::{Camera, CameraPath, Frame, ObjectSample, evaluate, evaluate_composed},
+    };
 
     thread_local! {
         static ORBIT_OUTPUT: RefCell<[f64; 32 * 3]> = const { RefCell::new([0.0; 32 * 3]) };
+    }
+
+    fn sample(raw: u64, ping_pong: u32, easing: u32) -> Result<CycleSample, Failure> {
+        let ping_pong = match ping_pong {
+            0 => false,
+            1 => true,
+            _ => return Err(Failure::InvalidInput),
+        };
+        let easing = match easing {
+            0 => Easing::Linear,
+            1 => Easing::EaseInOutSine,
+            2 => Easing::EaseInOutCubic,
+            _ => return Err(Failure::InvalidInput),
+        };
+        Ok(CycleSample {
+            raw,
+            ping_pong,
+            easing,
+        })
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn track_position(raw: u64, elapsed: u64, cycle_us: u64, velocity: i64) -> i64 {
+        reduce_track(raw, elapsed, cycle_us, velocity).map_or(-1, |raw| raw as i64)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn block_composed(raw: u64, h: f64, g: f64, easing: u32, ping_pong: u32) -> u32 {
+        result(
+            sample(raw, ping_pong, easing).and_then(|sample| block_pose(sample, h, g)),
+            store_pose,
+        )
     }
 
     #[unsafe(no_mangle)]
@@ -76,15 +111,80 @@ mod orbit {
         ORBIT_OUTPUT.with_borrow(|output| output.as_ptr() as usize)
     }
 
+    fn store_frame(frame: Frame) {
+        ORBIT_OUTPUT.with_borrow_mut(|output| {
+            for (sphere, fields) in frame.spheres().iter().zip(output.chunks_exact_mut(3)) {
+                fields.copy_from_slice(&sphere.center);
+            }
+        });
+    }
+
     #[unsafe(no_mangle)]
     pub extern "C" fn orbit_timed(t: i64, d: i64, count: usize, radius: f64, size: f64) -> u32 {
-        result(evaluate(t, d, count, radius, size), |frame| {
-            ORBIT_OUTPUT.with_borrow_mut(|output| {
-                for (sphere, fields) in frame.spheres().iter().zip(output.chunks_exact_mut(3)) {
-                    fields.copy_from_slice(&sphere.center);
+        result(evaluate(t, d, count, radius, size), store_frame)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn orbit_composed(
+        count: usize,
+        radius: f64,
+        size: f64,
+        object_tick_or_raw: i64,
+        object_duration: i64,
+        object_ping_pong: u32,
+        object_easing: u32,
+        yaw_deg: f64,
+        pitch_deg: f64,
+        roll_deg: f64,
+        camera_path: u32,
+        axis_x: f64,
+        axis_y: f64,
+        axis_z: f64,
+        angle_deg: f64,
+        camera_raw: u64,
+        camera_ping_pong: u32,
+        camera_easing: u32,
+    ) -> u32 {
+        let frame = (|| {
+            let object = if object_duration == 0 {
+                ObjectSample::Extended(sample(
+                    object_tick_or_raw as u64,
+                    object_ping_pong,
+                    object_easing,
+                )?)
+            } else if object_ping_pong == 0 && object_easing == 0 {
+                ObjectSample::Legacy {
+                    elapsed: object_tick_or_raw,
+                    duration: object_duration,
                 }
-            });
-        })
+            } else {
+                return Err(Failure::InvalidInput);
+            };
+            let path = match camera_path {
+                0 => CameraPath::Fixed,
+                1 => CameraPath::Left,
+                2 => CameraPath::Right,
+                3 => CameraPath::Up,
+                4 => CameraPath::Down,
+                5 => CameraPath::DiagonalRight,
+                6 => CameraPath::DiagonalLeft,
+                7 => CameraPath::Swing,
+                8 => CameraPath::Orbit {
+                    axis: [axis_x, axis_y, axis_z],
+                    angle_deg,
+                },
+                _ => return Err(Failure::InvalidInput),
+            };
+            let camera = Camera {
+                yaw_deg,
+                pitch_deg,
+                roll_deg,
+                path,
+                sample: sample(camera_raw, camera_ping_pong, camera_easing)?,
+            };
+            evaluate_composed(object, camera, count, radius, size)
+        })();
+        result(frame, store_frame)
     }
 }
 

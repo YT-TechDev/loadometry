@@ -1,9 +1,8 @@
 import { type Enrollment, enrolled } from "./browser-native.js";
-import type { Sample } from "./evaluator.js";
 import { descriptor, uncurry } from "./intrinsics.js";
 import { loaderFactory } from "./loader.js";
 import type { Acquisitions } from "./resources.js";
-import { bindBlock, bindOrbit } from "./runtime-wasm.js";
+import { bindBlock, bindOrbit, bindTrack } from "./runtime-wasm.js";
 
 const NativeError = Error;
 const fetchResource = uncurry(globalThis.fetch);
@@ -16,10 +15,8 @@ const readAborted = abortedGetter && uncurry(abortedGetter);
 export function browserLoaderFactory(enrollment: Enrollment, wasmUrl: string) {
   enrolled(enrollment);
   const initialize =
-    <Geometry, Result>(
-      bind: (
-        wasm: WebAssembly.Instance,
-      ) => (geometry: Geometry, sample: Sample) => Result,
+    <Args extends unknown[], Result>(
+      bind: (wasm: WebAssembly.Instance) => (...args: Args) => Result,
     ) =>
     async (resources: Acquisitions, signal: AbortSignal) => {
       const binding = await resources.acquireAsync(
@@ -34,14 +31,19 @@ export function browserLoaderFactory(enrollment: Enrollment, wasmUrl: string) {
           if (!readAborted || readAborted(signal))
             throw new NativeError("Private Wasm initialization is inactive");
           // Instance and linear memory stay inside the synchronous binding.
-          return bind(new Instance(module));
+          const instance = new Instance(module);
+          return { evaluate: bind(instance), advance: bindTrack(instance) };
         },
         () => {
           // No native disposal API: retirement drops the managed binding.
         },
       );
-      return (geometry: Geometry, sample: Sample) =>
-        binding.use((evaluate) => evaluate(geometry, sample));
+      return {
+        evaluate: (...args: Args) =>
+          binding.use((value) => value.evaluate(...args)),
+        advance: (...args: Parameters<ReturnType<typeof bindTrack>>) =>
+          binding.use((value) => value.advance(...args)),
+      };
     };
 
   return loaderFactory(enrollment, {

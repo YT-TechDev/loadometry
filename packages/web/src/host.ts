@@ -18,6 +18,7 @@ import {
   uncurry,
 } from "./intrinsics.js";
 import { type Acquisitions, type Lease, Ledger } from "./resources.js";
+import type { AdvanceTrack } from "./track.js";
 
 export type Cancel = () => void;
 
@@ -55,6 +56,7 @@ type FrameFailure = {
 export type FrameResult<Frame> = FrameSuccess<Frame> | FrameFailure;
 
 interface FrameSession<Frame, Success> {
+  readonly advance?: AdvanceTrack;
   evaluate(sample: Sample): Success | FrameFailure;
   admit(result: Success, sample: Sample): Frame;
   prepare(frame: Frame, context: Context, sample: Sample): string;
@@ -330,7 +332,7 @@ export class ActivationHost<
     return this.#failed?.receipt ?? this.replace();
   }
 
-  replace(): Request | undefined {
+  replace(paused = false): Request | undefined {
     if (!this.#platform) return undefined;
     const id = createId("activation");
     const diagnostics: Diagnostic[] | undefined = this.#cleanupHistory
@@ -376,6 +378,8 @@ export class ActivationHost<
       surface: undefined,
     };
 
+    generation.timeline.setPaused(paused, () => 0);
+
     // Reserve the replacement first. Cleanup may synchronously issue newer intent.
     const previous = this.#active;
     this.#failed = undefined;
@@ -384,6 +388,42 @@ export class ActivationHost<
     if (previous) this.#retire(previous);
     if (this.#active === generation) this.#start(generation);
     return receipt;
+  }
+
+  /** Apply private, validated runtime inputs at one logical time. */
+  revise(
+    prepare: (ticks: number, advance?: AdvanceTrack) => Cancel,
+    replace = false,
+  ): void {
+    const platform = this.#platform;
+    if (!platform) return;
+    const g = this.#active;
+    if (!g) {
+      prepare(0)();
+      return;
+    }
+    const revision = g.revision;
+    const current = () => this.#active === g && g.revision === revision;
+    let ticks = 0;
+    try {
+      if (g.timeline.established) ticks = g.timeline.tick(this.#now(platform));
+    } catch (cause) {
+      if (current()) this.#fail(g, { category: "host", stage: "clock", cause });
+      return;
+    }
+    if (!current()) return;
+    let apply: Cancel;
+    try {
+      apply = prepare(ticks, g.session?.advance);
+    } catch (cause) {
+      if (current())
+        this.#fail(g, { category: "binding", stage: "track", cause });
+      return;
+    }
+    if (!current()) return;
+    apply();
+    if (replace) this.replace(g.timeline.paused);
+    else this.#invalidate(g);
   }
 
   suppress(suppressed: boolean): void {

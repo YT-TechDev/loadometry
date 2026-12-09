@@ -4,7 +4,7 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
-Baseline main `6d321a872b03776bcbb97a6e26652176ced0ecec` includes the C2b documentation. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48238777842) succeeded.
+D2 starts from main `8fbf943ae4624eb08d143fd4dfedea5b10f0a1ef`, tree `16a86a3aec30c85a64865bafe43b35eab32e8116`. Its core and web jobs succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48290555651)
 
 - Accepted architecture and private Block mathematical/Host/SVG foundation are integrated.
 - Phase 4C-A/B functional and software performance evidence is integrated.
@@ -12,7 +12,8 @@ Baseline main `6d321a872b03776bcbb97a6e26652176ced0ecec` includes the C2b docume
 - Phase 4D-C production planning remains proposed. Its original design documents have not been integrated.
 - Phase 4D-C1 [shared-renderer experiment](../research/experiments/shared-renderer/README.md), originally [PR #10](https://github.com/YT-TechDev/loadometry/pull/10), is preserved as research, not a production decision or a prerequisite to API-first development.
 - [PR #12](https://github.com/YT-TechDev/loadometry/pull/12) approved the scoped D1 working direction. [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md) retains its Proposed status.
-- The [D1 candidate](api.md#d1-integration-boundary) implements private Block and Orbit loaders. The candidate is for Owner review. Public API, Wasm delivery and renderer selection remain open.
+- D1 integrated private Block and Orbit loaders after the independent D1-Q-R2 review returned READY with G0–G6 PASS and all three findings resolved. [PR #13](https://github.com/YT-TechDev/loadometry/pull/13)
+- The private D2 candidate adds independent tracks, Orbit camera composition, live configuration replacement, reset and a motion playground. D2 is submitted for Owner review. Public API, Wasm delivery and production renderer selection remain open. [D2 contract and capabilities](specifications/motion-d2.md)
 
 ## Proposed implementation order
 
@@ -21,7 +22,7 @@ Baseline main `6d321a872b03776bcbb97a6e26652176ced0ecec` includes the C2b docume
 | C2a · Documentation | Clear product, API, architecture and roadmap entry points; historical evidence separated under research |
 | C2b · API and foundation design | Owner-approved configuration types, defaults, units, lifecycle semantics, renderer boundary, integration approach and necessary scoped contract amendments |
 | D1 · First vertical slice | Config validation, runtime handle, Block adapter and one spatial preset working in a container; targeted regression and lifecycle tests |
-| D2 · Motion composition | Independent playback and camera tracks; continuous rate changes; representative visual demonstration |
+| D2 · Motion composition | Independent playback and camera tracks, continuous rate changes, validated live editing and an interactive browser example |
 | D3 · Preset catalog | Remaining presets, meaningful customization, small-size previews and graceful unsupported-configuration behavior |
 | D4 · Renderer and runtime refinement | Select and improve the production path based on actual integrated workload and product needs |
 | 5 · Developer experience | Package integration, examples, Playground and user-facing reference docs |
