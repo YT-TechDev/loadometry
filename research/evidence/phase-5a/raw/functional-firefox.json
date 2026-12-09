@@ -1,0 +1,216 @@
+{
+  "engine": "firefox",
+  "version": "146.0.1",
+  "peerIsolation-E": {
+    "waitingAtHide": 2,
+    "pendingCompiles": 2,
+    "compiles": 2,
+    "hiddenChildren": 0,
+    "hiddenState": "hidden",
+    "peerState": "submitted",
+    "cleanup": 0,
+    "reshown": "submitted",
+    "compilesAfterReshow": 3,
+    "errors": []
+  },
+  "peerIsolation-S": {
+    "waitingAtHide": 2,
+    "pendingCompiles": 1,
+    "compiles": 1,
+    "hiddenChildren": 0,
+    "hiddenState": "hidden",
+    "peerState": "submitted",
+    "cleanup": 0,
+    "reshown": "submitted",
+    "compilesAfterReshow": 1,
+    "errors": []
+  },
+  "peerIsolation-F": {
+    "waitingAtHide": 2,
+    "pendingCompiles": 2,
+    "compiles": 2,
+    "hiddenChildren": 0,
+    "hiddenState": "hidden",
+    "peerState": "submitted",
+    "cleanup": 0,
+    "reshown": "submitted",
+    "compilesAfterReshow": 3,
+    "errors": []
+  },
+  "staleCompletion-E": {
+    "pendingCompiles": 1,
+    "staleChildren": 0,
+    "staleState": "destroyed",
+    "staleCleanup": 0,
+    "compilesAfterStale": 1,
+    "nextState": "submitted",
+    "compilesAfterNext": 2,
+    "errors": []
+  },
+  "staleCompletion-S": {
+    "pendingCompiles": 1,
+    "staleChildren": 0,
+    "staleState": "destroyed",
+    "staleCleanup": 0,
+    "compilesAfterStale": 1,
+    "nextState": "submitted",
+    "compilesAfterNext": 1,
+    "errors": []
+  },
+  "staleCompletion-F": {
+    "pendingCompiles": 1,
+    "staleChildren": 0,
+    "staleState": "destroyed",
+    "staleCleanup": 0,
+    "compilesAfterStale": 1,
+    "nextState": "submitted",
+    "compilesAfterNext": 2,
+    "errors": []
+  },
+  "failureRetry-E": {
+    "settled": [
+      "failed",
+      "submitted"
+    ],
+    "failedCodes": [
+      "initialization",
+      null
+    ],
+    "failedChildren": [
+      0,
+      1
+    ],
+    "compilesAfterFailure": 2,
+    "retried": [
+      "submitted",
+      "submitted"
+    ],
+    "compilesAfterRetry": 3,
+    "errors": []
+  },
+  "failureRetry-S": {
+    "settled": [
+      "failed",
+      "failed"
+    ],
+    "failedCodes": [
+      "initialization",
+      "initialization"
+    ],
+    "failedChildren": [
+      0,
+      0
+    ],
+    "compilesAfterFailure": 1,
+    "retried": [
+      "submitted",
+      "submitted"
+    ],
+    "compilesAfterRetry": 2,
+    "errors": []
+  },
+  "independence-E": {
+    "states": [
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      }
+    ],
+    "errors": []
+  },
+  "independence-S": {
+    "states": [
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      }
+    ],
+    "errors": []
+  },
+  "independence-F": {
+    "states": [
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      },
+      {
+        "status": "submitted",
+        "paused": true
+      }
+    ],
+    "errors": []
+  },
+  "independence": {
+    "sharedEqualsBaseline": true,
+    "fetchEqualsBaseline": true,
+    "distinctConfigurationsDiffer": true
+  }
+}
