@@ -8,7 +8,7 @@ The next product direction is a small catalog of presets with declarative, JSON-
 
 ## Status
 
-The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form the existing implementation baseline. The expanded preset catalog, public API, renderer selection and distribution are not yet released or adopted production contracts.
+The private Rust Core, TypeScript Web Host and fixed-view Block SVG path form the accepted baseline. The [D1 browser example](docs/development.md#private-d1-browser-example) runs Block and Orbit through the private declarative runtime candidate. The expanded catalog, public API, renderer selection and distribution remain proposals.
 
 ## Documentation
 

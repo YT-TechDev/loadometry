@@ -1,5 +1,13 @@
 import type { Motion } from "./evaluator.js";
 import type { Session } from "./host.js";
+import { uncurry } from "./intrinsics.js";
+
+const NativeBuffer = ArrayBuffer;
+const NativeView = DataView;
+const readFloat = uncurry(NativeView.prototype.getFloat64);
+const writeFloat = uncurry(NativeView.prototype.setFloat64);
+const readBits = uncurry(NativeView.prototype.getBigUint64);
+const writeBits = uncurry(NativeView.prototype.setBigUint64);
 
 // Increasing 3*sigmaX + 2*sigmaY + 4*sigmaZ. The keys are distinct.
 const painterOrder = ["---", "-+-", "+--", "--+", "++-", "-++", "+-+", "+++"];
@@ -37,10 +45,10 @@ export function outerRadius(h: number, rhoMax: number): number {
   const nearest = rhoMax + h;
   const remainder = h - (nearest - rhoMax);
   if (remainder <= 0) return nearest;
-  const bits = new DataView(new ArrayBuffer(8));
-  bits.setFloat64(0, nearest);
-  bits.setBigUint64(0, bits.getBigUint64(0) + 1n);
-  return bits.getFloat64(0);
+  const bits = new NativeView(new NativeBuffer(8));
+  writeFloat(bits, 0, nearest);
+  writeBits(bits, 0, readBits(bits, 0) + 1n);
+  return readFloat(bits, 0);
 }
 
 type Fit = {

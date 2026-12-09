@@ -12,6 +12,7 @@ loadometry-core = { path = "../../../.." }
 
 [features]
 conformance = ["loadometry-core/conformance"]
+orbit-d1 = []
 
 [profile.release]
 opt-level = "s"

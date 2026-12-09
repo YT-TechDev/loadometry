@@ -1,6 +1,6 @@
 # API and configuration foundation
 
-Status: **Proposed** (Phase 4D-C2b). Target v0.1.0. Not a shipped API. The first implementation slice is Block and Orbit; the remaining presets are product targets, not accepted runtime capabilities.
+Status: **Proposed** for v0.1.0. The private Phase 4D-D1 candidate implements the [bounded Block and Orbit slice](#d1-integration-boundary) under the working direction approved in [PR #12](https://github.com/YT-TechDev/loadometry/pull/12). Public exports and the expanded contract remain proposals.
 
 ## Developer experience
 
@@ -120,6 +120,8 @@ These are contract sketches, not existing exports. Do not add production declara
 
 ## JSON format
 
+This example illustrates the proposed format. The [D1 subset](#d1-integration-boundary) has a separate working example below.
+
 ```json
 {
   "version": 1,
@@ -185,7 +187,7 @@ For the fixed Block profile, omission of the camera means the existing analytic 
 | Wave | count 9 [2,32]; amplitude 0.5 [0,2]; wavelength 4 [2,16] |
 | Particle | count 32 [1,64]; radius 1.5 [0.25,3]; seed 0 [0,4294967295] |
 
-These are candidate design bounds, not performance guarantees. D1 must define Orbit geometry and the actual admitted capability subset. The four later presets require a small preview and explicit geometry semantics before implementation.
+These bounds describe configuration domains. The private D1 slice applies the [Orbit fit and separation contract](specifications/orbit-d1.md) within those domains. The four later presets each require a preview and geometry semantics before implementation.
 
 ## Motion semantics
 
@@ -222,7 +224,7 @@ Configuration and invalid-container failures are synchronous typed errors (a sta
 
 Use a private factory bound to the existing R3 enrollment for the first vertical slice, not an arbitrary late-import shim. Keep that enrollment and native capability table private. The final ordinary npm experience remains a product goal, with a separate proposed trust-profile decision described in [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md). No Wasm delivery format or package export is adopted here.
 
-Start with the following explicitly limited D1 candidate. No production feature claim is made until it passes its targeted tests and is adopted.
+The private D1 candidate implements the following subset. See the [Orbit contract](specifications/orbit-d1.md) for numerical, view, visibility and resource semantics.
 
 | D1 capability | Block adapter | Orbit adapter |
 | --- | --- | --- |
@@ -232,6 +234,18 @@ Start with the following explicitly limited D1 candidate. No production feature 
 | Appearance | Existing mint palette | Fixed default violet RGB, opaque solid spheres with simple orientation-consistent shading; no configurable opacity or lighting yet. |
 | Runtime | create, show, hide, pause, resume, getConfig, getState, destroy | Same minimal handle |
 
-Normalized default-valued playback fields remain admissible. Legacy Block omissions and default spatial view/material must round-trip without introducing an unsupported override. Keep non-admitted values and operations explicit: the private D1 type and runtime expose only supported fields/operations; the complete proposed type above is a target, not a declaration of D1 capabilities. For an explicit retry of a failed Block activation, withdraw its failed receipt before asking the legacy Host to show again. Use a simple correct spatial renderer; Canvas 2D projected opaque spheres with deterministic depth ordering is a candidate for this restricted non-intersecting geometry. Validate projection/visibility against representative overlapping projections rather than assume a general painter-order proof. No general scene graph is required.
+Normalized default-valued playback fields remain admissible. Legacy Block omissions and default spatial view/material must round-trip without introducing an unsupported override. Keep non-admitted values and operations explicit: the private D1 type and runtime expose only supported fields/operations; the complete proposed type above is a target, not a declaration of D1 capabilities. For an explicit retry of a failed Block activation, withdraw its failed receipt before asking the legacy Host to show again. The Orbit adapter draws bounded projected opaque spheres as shaded discs in deterministic depth order. Its visibility proof applies only to the admitted equal-sphere geometry. No general scene graph is required.
 
-Before writing the Orbit evaluator/adapter, record its small numerical/fit/visibility contract and Owner-approved scope in the relevant amendment. Implement the admitted D1 subset, then add advanced reconfiguration, camera, reset and remaining presets in bounded increments after the corresponding contract amendments. See [architecture](architecture.md) and [roadmap](roadmap.md).
+The admitted options are `container`, `config` and the integer runtime option `delayMs` (default 0). Config accepts version 1 or omission, a supported preset, optional default-valued playback, and the preset-specific object fields in the table. `durationMs` defaults to 1500. Explicit camera and material fields are rejected. Normalization copies the input and reports version, playback and object defaults. Export with `JSON.stringify(loader.getConfig())` and import via `JSON.parse` into the same validator.
+
+For example, this D1 input uses the default fixed view and material with five larger spheres and a 2.2-second cycle.
+
+```json
+{
+  "version": 1,
+  "preset": "orbit",
+  "object": { "count": 5, "radius": 1.2, "size": 0.4, "durationMs": 2200 }
+}
+```
+
+The private handle implements the seven runtime operations in the table. Explicit hide discards activation time and pause intent. An explicit show after an activation failure retries, and destroy releases the slot for a separate new handle. See the [development guide](development.md#private-d1-browser-example) for the browser example. Independent tracks, camera customization and configuration replacement remain proposed extensions.

@@ -1,4 +1,4 @@
-//! Platform-independent mathematical motion for the eight-cube Loadometry motif.
+//! Platform-independent mathematical motion for Loadometry.
 //!
 //! The Rust interface is provisional. Coordinates are logical units in a
 //! right-handed basis with +X right, +Y up and +Z toward the observer.
@@ -8,6 +8,7 @@
 mod easing;
 mod interpolation;
 mod numeric;
+pub mod orbit;
 mod playback;
 mod point;
 mod pose;

@@ -44,6 +44,30 @@ export type Initialize = (
   signal: AbortSignal,
 ) => Promise<Session>;
 
+type FrameSuccess<Frame> = {
+  readonly status: "success";
+  readonly frame: Frame;
+};
+type FrameFailure = {
+  readonly status: "failure";
+  readonly category: MathFailure;
+};
+export type FrameResult<Frame> = FrameSuccess<Frame> | FrameFailure;
+
+interface FrameSession<Frame, Success> {
+  evaluate(sample: Sample): Success | FrameFailure;
+  admit(result: Success, sample: Sample): Frame;
+  prepare(frame: Frame, context: Context, sample: Sample): string;
+}
+
+interface Adapter<Init, Frame, Success> {
+  readonly duration: number;
+  readonly still: boolean;
+  valid?(): boolean;
+  initialize(resources: Acquisitions, signal: AbortSignal): Promise<Init>;
+  session(value: Init): FrameSession<Frame, Success>;
+}
+
 /** Trusted slot operations. Decode primitive staging before the final commit guard. */
 export interface Surface {
   intact(): boolean;
@@ -86,14 +110,32 @@ export interface Request {
   diagnostics(): readonly Diagnostic[];
 }
 
+export type ActivationStatus =
+  | "hidden"
+  | "pending"
+  | "submitted"
+  | "suspended"
+  | "failed"
+  | "destroyed";
+
+interface ActivationState {
+  readonly status: ActivationStatus;
+  readonly paused: boolean;
+  readonly diagnostic?: DiagnosticSummary;
+}
+
+export type DiagnosticSummary = Readonly<
+  Pick<Diagnostic, "category" | "stage">
+>;
 type HostDiagnostic = Exclude<Diagnostic, { category: "math" }>;
+type Report = (diagnostic: Diagnostic) => void;
 type Token = { cancel: Cancel | undefined };
 type WakeKind = "frame" | "timer";
 
-interface Generation {
+interface Generation<Frame, Success> {
   readonly id: symbol;
   readonly receipt: Request;
-  readonly diagnostics: Diagnostic[];
+  readonly report: Report;
   readonly timeline: Timeline;
   readonly ledger: Ledger;
   readonly listeners: Set<Token>;
@@ -106,7 +148,7 @@ interface Generation {
   frame?: Token;
   timer?: Token;
   controller?: AbortController;
-  session?: Session;
+  session?: FrameSession<Frame, Success>;
   surface?: { readonly value: Surface; readonly lease: Lease<Surface> };
 }
 
@@ -130,24 +172,55 @@ const signal = uncurry(
 const commitTimeline = uncurry(Timeline.prototype.commit);
 const maxTimerDelay = 2_147_483_647;
 
-export class Host {
+/** Owns one presentation generation independently of the preset's frame shape. */
+export class ActivationHost<
+  Init,
+  Frame,
+  Success extends { readonly status: "success" } = FrameSuccess<Frame>,
+> {
   #platform: Platform | undefined;
-  #motion: Motion;
+  readonly #adapter: Adapter<Init, Frame, Success>;
+  readonly #delay: number;
+  #onTerminal: Cancel | undefined;
   #clock = new MonotonicClock();
-  #active: Generation | undefined;
-  #failed: Pick<Generation, "id" | "receipt"> | undefined;
+  #active: Generation<Frame, Success> | undefined;
+  #failed: Pick<Generation<Frame, Success>, "id" | "receipt"> | undefined;
+  #lastDiagnostic: { value: DiagnosticSummary | undefined } = {
+    value: undefined,
+  };
   #attempt: object | undefined;
   #suppressed = false;
   #theme = "";
 
   constructor(
     platform: Platform,
-    private readonly initialize: Initialize,
-    motion: Motion,
-    private readonly delay = 0,
+    adapter: Adapter<Init, Frame, Success>,
+    delay = 0,
+    onTerminal?: Cancel,
   ) {
     this.#platform = platform;
-    this.#motion = freeze({ ...motion });
+    this.#adapter = adapter;
+    this.#delay = delay;
+    this.#onTerminal = onTerminal;
+  }
+
+  inspect(): ActivationState {
+    const g = this.#active;
+    let status: ActivationStatus;
+    if (!this.#platform) status = "destroyed";
+    else if (this.#failed) status = "failed";
+    else if (!g) status = "hidden";
+    else if (!this.#drawable(g)) status = "suspended";
+    else status = g.submitted ? "submitted" : "pending";
+    return {
+      status,
+      paused: g?.timeline.paused ?? false,
+      diagnostic: this.#lastDiagnostic.value,
+    };
+  }
+
+  request(): Request | undefined {
+    return this.#active?.receipt ?? this.#failed?.receipt;
   }
 
   show(): Request | undefined {
@@ -163,6 +236,19 @@ export class Host {
     if (!this.#platform) return undefined;
     const id = createId("activation");
     const diagnostics: Diagnostic[] = [];
+    const summary: { value: DiagnosticSummary | undefined } = {
+      value: undefined,
+    };
+    const report: Report = (diagnostic) => {
+      push(diagnostics, diagnostic);
+      const { category, stage } = diagnostic;
+      if (
+        !summary.value ||
+        (summary.value.category === "cleanup" && category !== "cleanup")
+      ) {
+        summary.value = freeze({ category, stage });
+      }
+    };
     const receipt: Request = {
       withdraw: () => {
         if (this.#failed?.id === id) this.#failed = undefined;
@@ -174,13 +260,13 @@ export class Host {
       pause: (paused) => this.#setPaused(id, paused),
       diagnostics: () => slice(diagnostics) as Diagnostic[],
     };
-    const generation: Generation = {
+    const generation: Generation<Frame, Success> = {
       id,
       receipt,
-      diagnostics,
+      report,
       timeline: new Timeline(),
       ledger: new Ledger((stage, cause) =>
-        push(diagnostics, { category: "cleanup", stage, cause }),
+        report({ category: "cleanup", stage, cause }),
       ),
       listeners: new NativeSet(),
       signals: initialSignals,
@@ -200,6 +286,7 @@ export class Host {
     const previous = this.#active;
     this.#failed = undefined;
     this.#active = generation;
+    this.#lastDiagnostic = summary;
     if (previous) this.#retire(previous);
     if (this.#active === generation) this.#start(generation);
     return receipt;
@@ -226,13 +313,19 @@ export class Host {
     this.#active = undefined;
     this.#platform = undefined;
     this.#failed = undefined;
-    if (current) this.#retire(current, diagnostic);
+    const onTerminal = this.#onTerminal;
+    this.#onTerminal = undefined;
+    try {
+      if (current) this.#retire(current, diagnostic);
+    } finally {
+      onTerminal?.();
+    }
   }
 
-  #start(g: Generation): void {
+  #start(g: Generation<Frame, Success>): void {
     const platform = this.#platform;
     if (!platform || !this.#checkOwnership(g)) return;
-    if (!Number.isFinite(this.delay) || this.delay < 0) {
+    if (!Number.isFinite(this.#delay) || this.#delay < 0) {
       this.#fail(g, {
         category: "host",
         stage: "delay",
@@ -240,14 +333,17 @@ export class Host {
       });
       return;
     }
-    if (!validMotion(this.#motion)) {
+    if (
+      descriptor(this.#adapter, "valid") &&
+      this.#adapter.valid?.() === false
+    ) {
       this.#fail(g, { category: "math", stage: "invalid-input" });
       return;
     }
-    if (this.delay > 0) {
+    if (this.#delay > 0) {
       try {
         const start = this.#now(platform);
-        const end = start + this.delay;
+        const end = start + this.#delay;
         if (!Number.isFinite(end) || end <= start)
           throw new ClockError("Unsupported display deadline");
         g.requestedAt = start;
@@ -266,7 +362,7 @@ export class Host {
           add(g.listeners, entry);
           const cancel = subscribe();
           if (g === this.#active) entry.cancel = cancel;
-          else this.#cleanup(g.diagnostics, "unsubscribe", cancel);
+          else this.#cleanup(g.report, "unsubscribe", cancel);
         },
       );
     } catch (cause) {
@@ -277,7 +373,7 @@ export class Host {
     this.#drive(g);
   }
 
-  #observe(g: Generation, signals: Signals): void {
+  #observe(g: Generation<Frame, Success>, signals: Signals): void {
     if (!this.#checkOwnership(g)) return;
     const { width, height, visible, preference } = signals;
     if (
@@ -328,22 +424,22 @@ export class Host {
     return this.#clock.read(() => platform.now());
   }
 
-  #invalidate(g: Generation): void {
+  #invalidate(g: Generation<Frame, Success>): void {
     g.revision = {};
     g.dirty = true;
     this.#drive(g);
   }
 
-  #drawable(g: Generation): boolean {
+  #drawable(g: Generation<Frame, Success>): boolean {
     const { width, height, visible } = g.signals;
     return visible && !this.#suppressed && width > 0 && height > 0;
   }
 
-  #static(g: Generation): boolean {
-    return g.signals.preference !== "full" || this.#motion.g === 0;
+  #static(g: Generation<Frame, Success>): boolean {
+    return g.signals.preference !== "full" || this.#adapter.still;
   }
 
-  #checkOwnership(g: Generation): boolean {
+  #checkOwnership(g: Generation<Frame, Success>): boolean {
     const platform = this.#platform;
     if (g !== this.#active || !platform) return false;
     let owned = false;
@@ -363,7 +459,7 @@ export class Host {
     return false;
   }
 
-  #drive(g: Generation): void {
+  #drive(g: Generation<Frame, Success>): void {
     const platform = this.#platform;
     if (!platform || !this.#checkOwnership(g)) return;
     if (!this.#drawable(g)) {
@@ -394,14 +490,14 @@ export class Host {
     }
   }
 
-  #startWhenDue(g: Generation, platform: Platform): void {
+  #startWhenDue(g: Generation<Frame, Success>, platform: Platform): void {
     if (g.requestedAt !== undefined) {
       let remaining: number;
       try {
         const elapsed = this.#now(platform) - g.requestedAt;
         if (!Number.isFinite(elapsed) || elapsed < 0)
           throw new ClockError("Invalid delay elapsed time");
-        remaining = this.delay - elapsed;
+        remaining = this.#delay - elapsed;
       } catch (cause) {
         this.#fail(g, { category: "host", stage: "clock", cause });
         return;
@@ -419,20 +515,16 @@ export class Host {
     void this.#acquire(g);
   }
 
-  async #acquire(g: Generation): Promise<void> {
+  async #acquire(g: Generation<Frame, Success>): Promise<void> {
     const controller = new NativeAbort();
     g.controller = controller;
     try {
-      const session = await this.initialize(g.ledger, signal(controller));
+      const value = await this.#adapter.initialize(
+        g.ledger,
+        signal(controller),
+      );
       if (g !== this.#active) return;
-      if (
-        typeof session?.evaluate !== "function" ||
-        typeof session.prepare !== "function"
-      ) {
-        throw new Error(
-          "Initialization did not supply an evaluation and preparation session",
-        );
-      }
+      const session = this.#adapter.session(value);
       const platform = this.#platform;
       if (!platform || !this.#checkOwnership(g)) return;
       const lease = g.ledger.acquire(
@@ -453,7 +545,7 @@ export class Host {
   }
 
   #arm(
-    g: Generation,
+    g: Generation<Frame, Success>,
     kind: WakeKind,
     register: (deliver: () => void) => Cancel,
   ): void {
@@ -467,24 +559,24 @@ export class Host {
         else this.#drive(g);
       });
       if (g[kind] === token) token.cancel = cancel;
-      else this.#cleanup(g.diagnostics, kind, cancel);
+      else this.#cleanup(g.report, kind, cancel);
     } catch (cause) {
       this.#fail(g, { category: "initialization", stage: kind, cause });
     }
   }
 
-  #takeWake(g: Generation, kind: WakeKind): Cancel | undefined {
+  #takeWake(g: Generation<Frame, Success>, kind: WakeKind): Cancel | undefined {
     const token = g[kind];
     g[kind] = undefined;
     return token?.cancel;
   }
 
-  #disarm(g: Generation, kind: WakeKind): void {
+  #disarm(g: Generation<Frame, Success>, kind: WakeKind): void {
     const cancel = this.#takeWake(g, kind);
-    if (cancel) this.#cleanup(g.diagnostics, kind, cancel);
+    if (cancel) this.#cleanup(g.report, kind, cancel);
   }
 
-  #update(g: Generation): void {
+  #update(g: Generation<Frame, Success>): void {
     const platform = this.#platform;
     const { session, surface } = g;
     if (
@@ -521,22 +613,22 @@ export class Host {
         : freeze({
             kind: "timed",
             ticks,
-            duration: this.#motion.duration,
+            duration: this.#adapter.duration,
           });
       category = "binding";
       stage = "evaluate";
-      const result = session.evaluate(this.#motion, sample);
+      const result = session.evaluate(sample);
       if (!fresh()) return;
       if (result.status === "failure") {
         this.#fail(g, { category: "math", stage: result.category });
         return;
       }
       stage = "admit";
-      const pose = ownPose(result.pose, this.#motion, sample);
+      const frame = session.admit(result, sample);
       if (!fresh()) return;
       category = "presentation";
       stage = "prepare";
-      const staging = session.prepare(pose, context, sample);
+      const staging = session.prepare(frame, context, sample);
       if (typeof staging !== "string")
         throw new Error("Publication requires primitive staging");
       if (!fresh()) return;
@@ -566,14 +658,14 @@ export class Host {
     }
   }
 
-  #fail(g: Generation, diagnostic: Diagnostic): void {
+  #fail(g: Generation<Frame, Success>, diagnostic: Diagnostic): void {
     if (g !== this.#active) return;
     this.#active = undefined;
     this.#failed = { id: g.id, receipt: g.receipt };
     this.#retire(g, diagnostic);
   }
 
-  #retire(g: Generation, diagnostic?: Diagnostic): void {
+  #retire(g: Generation<Frame, Success>, diagnostic?: Diagnostic): void {
     g.ledger.retire();
     const timer = this.#takeWake(g, "timer");
     const frame = this.#takeWake(g, "frame");
@@ -585,29 +677,72 @@ export class Host {
     // Invalidate both wake identities before native cancellation. Publish
     // diagnostics only after withdrawing the original visual.
     const failures: Diagnostic[] = [];
-    if (timer) this.#cleanup(failures, "timer", timer);
-    if (frame) this.#cleanup(failures, "frame", frame);
-    if (surface)
-      this.#cleanup(failures, "detach", () => surface.value.detach());
-    if (diagnostic) push(g.diagnostics, diagnostic);
+    const collect: Report = (failure) => push(failures, failure);
+    if (timer) this.#cleanup(collect, "timer", timer);
+    if (frame) this.#cleanup(collect, "frame", frame);
+    if (surface) this.#cleanup(collect, "detach", () => surface.value.detach());
+    if (diagnostic) g.report(diagnostic);
     for (let index = 0; index < failures.length; index++)
-      push(g.diagnostics, failures[index]);
+      g.report(failures[index]);
 
     forEach(g.listeners, (entry: Token) => {
-      if (entry.cancel)
-        this.#cleanup(g.diagnostics, "unsubscribe", entry.cancel);
+      if (entry.cancel) this.#cleanup(g.report, "unsubscribe", entry.cancel);
     });
     clear(g.listeners);
-    if (controller)
-      this.#cleanup(g.diagnostics, "abort", () => abort(controller));
+    if (controller) this.#cleanup(g.report, "abort", () => abort(controller));
     g.ledger.drain();
   }
 
-  #cleanup(diagnostics: Diagnostic[], stage: string, release: Cancel): void {
+  #cleanup(report: Report, stage: string, release: Cancel): void {
     try {
       release();
     } catch (cause) {
-      push(diagnostics, { category: "cleanup", stage, cause });
+      report({ category: "cleanup", stage, cause });
     }
+  }
+}
+
+/** The existing Block contract supplies a strict adapter to the shared Host. */
+export class Host extends ActivationHost<
+  Session,
+  Pose,
+  { readonly status: "success"; readonly pose: Pose }
+> {
+  constructor(
+    platform: Platform,
+    initialize: Initialize,
+    motion: Motion,
+    delay = 0,
+    onTerminal?: Cancel,
+  ) {
+    const configuration = freeze({ ...motion });
+    super(
+      platform,
+      {
+        duration: configuration.duration,
+        still: configuration.g === 0,
+        valid: () => validMotion(configuration),
+        initialize,
+        session(session) {
+          if (
+            typeof session?.evaluate !== "function" ||
+            typeof session.prepare !== "function"
+          ) {
+            throw new NativeError(
+              "Initialization did not supply an evaluation and preparation session",
+            );
+          }
+          return {
+            evaluate: (sample) => session.evaluate(configuration, sample),
+            admit: (result, sample) =>
+              ownPose(result.pose, configuration, sample),
+            prepare: (pose, context, sample) =>
+              session.prepare(pose, context, sample),
+          };
+        },
+      },
+      delay,
+      onTerminal,
+    );
   }
 }

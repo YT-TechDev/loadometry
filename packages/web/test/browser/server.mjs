@@ -13,6 +13,11 @@ export const conformanceWasm = resolve(
   "../../target/web-wasm-conformance",
   wasmFile,
 );
+export const runtimeWasm = resolve(
+  web,
+  "../../target/web-wasm-orbit",
+  wasmFile,
+);
 const benchmark =
   '<script type="module" src="/dist/test/browser/benchmark.js"></script>';
 
@@ -24,6 +29,11 @@ const privilegedSources = new Set([
   "/dist/test/browser/svg-bootstrap.js",
   "/dist/test/browser/fixture-bootstrap.js",
   "/dist/test/browser/svg-control.js",
+  "/dist/test/browser/runtime-bootstrap.js",
+  "/dist/src/loader.js",
+  "/dist/src/browser-loader.js",
+  "/dist/src/orbit-surface.js",
+  "/dist/src/runtime-wasm.js",
 ]);
 
 async function bootstrapScript(name) {
@@ -40,7 +50,15 @@ export async function startServer(port = 0, host = "127.0.0.1") {
       const file = resolve(dist, `.${pathname.slice("/dist".length)}`);
       let body;
       let type;
-      if (pathname === "/svg" || pathname === "/svg-fixture") {
+      if (pathname === "/runtime") {
+        const html = await readFile(
+          new URL("./runtime-demo.html", import.meta.url),
+          "utf8",
+        );
+        const script = await bootstrapScript("runtime");
+        body = html.replace("<!-- loadometry-bootstrap -->", () => script);
+        type = "text/html; charset=utf-8";
+      } else if (pathname === "/svg" || pathname === "/svg-fixture") {
         const html = await readFile(
           new URL("./svg-demo.html", import.meta.url),
           "utf8",
@@ -71,6 +89,9 @@ export async function startServer(port = 0, host = "127.0.0.1") {
       ) {
         body = await readFile(file);
         type = "text/javascript";
+      } else if (pathname === "/wasm/runtime.wasm") {
+        body = await readFile(runtimeWasm);
+        type = "application/wasm";
       } else if (
         pathname === "/wasm/ordinary.wasm" ||
         pathname === "/wasm/conformance.wasm"
