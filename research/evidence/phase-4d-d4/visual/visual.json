@@ -1,0 +1,137 @@
+{
+  "browser": "145.0.7632.6",
+  "notes": [
+    {
+      "name": "defaults-light-dpr1",
+      "dpr": 1,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "defaults-dark-dpr1",
+      "dpr": 1,
+      "bg": "#16161a",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "defaults-light-dpr2",
+      "dpr": 2,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "defaults-dark-dpr2",
+      "dpr": 2,
+      "bg": "#16161a",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "object-phases-96",
+      "dpr": 2,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "camera-views-96",
+      "dpr": 2,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "d3q-n01-24-48",
+      "dpr": 2,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "renderer-svg-dpr1",
+      "dpr": 1,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "renderer-canvas-dpr1",
+      "dpr": 1,
+      "bg": "#ffffff",
+      "variant": "canvas",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "renderer-svg-dpr2",
+      "dpr": 2,
+      "bg": "#ffffff",
+      "variant": "plain",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "renderer-canvas-dpr2",
+      "dpr": 2,
+      "bg": "#ffffff",
+      "variant": "canvas",
+      "errors": [],
+      "states": [
+        "submitted"
+      ]
+    },
+    {
+      "name": "svg-vs-canvas-dpr1",
+      "diff": {
+        "width": 1084,
+        "height": 248,
+        "inked": 18715,
+        "differing": 943,
+        "over32": 1,
+        "max": 34
+      }
+    },
+    {
+      "name": "svg-vs-canvas-dpr2",
+      "diff": {
+        "width": 2168,
+        "height": 496,
+        "inked": 70373,
+        "differing": 2277,
+        "over32": 9,
+        "max": 67
+      }
+    }
+  ]
+}

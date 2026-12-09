@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadometry D4 renderer measurement</title>
+<!-- loadometry-bootstrap -->
+<style>
+  body { margin: 8px; font: 14px system-ui, sans-serif; background: var(--bg, #ffffff); color: var(--fg, #1d1d1f); }
+  #grid { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+  .slot { flex: none; }
+  #app { margin-top: 8px; display: flex; gap: 12px; align-items: flex-start; }
+  #items { columns: 4; margin: 0; padding: 0 0 0 16px; font-size: 11px; }
+  #items .on { font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div id="app">
+  <button id="action" type="button">Application action</button>
+  <output id="count">0</output>
+  <ol id="items"></ol>
+</div>
+</body>
+</html>

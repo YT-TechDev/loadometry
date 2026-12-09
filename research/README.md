@@ -11,6 +11,7 @@ The original `docs/architecture/` subtree was relocated intact to [architecture/
 - [All archived evidence and provenance](architecture/evidence/README.md), including the legacy mathematical fixtures and Phase 2–4 records.
 - [Integrated functional coverage](architecture/evidence/phase-4c-a/coverage.md) and [software performance findings](architecture/evidence/phase-4c-b/findings.md).
 - [Shared WebGL2 experiment](experiments/shared-renderer/README.md), preserved from [PR #10](https://github.com/YT-TechDev/loadometry/pull/10). The original observation run and source revision remain the evidence authority; this is not a production renderer decision.
+- [Phase 4D-D4 renderer and runtime harness](experiments/renderer-d4/README.md) and its [software evidence](evidence/phase-4d-d4/README.md), informing the Proposed [ADR-0007](../docs/decisions/ADR-0007-renderer-runtime-direction.md).
 
 Use [docs/decisions](../docs/decisions/README.md) and [docs/specifications](../docs/specifications/README.md) to locate still-binding contracts. New research evidence should live in `research/evidence/` and standalone research prototypes in `research/experiments/`. Do not modify archived originals to update progress or make their old links appear current. Active conformance tools and private Web evaluator fixtures remain at their existing paths because they participate in builds and CI.
 
