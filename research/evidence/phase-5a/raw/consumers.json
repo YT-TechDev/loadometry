@@ -1,0 +1,245 @@
+{
+  "tools": {
+    "vite": "8.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "results": {
+    "embedded": {
+      "typecheck bundler": "pass",
+      "typecheck node16": "pass",
+      "typecheck node10": "pass",
+      "node import": "node import ok: loadometry",
+      "native import map": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "esbuild bundle": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite build vanilla": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite build react": {
+        "initial": {
+          "log": [
+            "create orbit"
+          ],
+          "errors": []
+        },
+        "initialChildren": 1,
+        "final": {
+          "log": [
+            "create orbit",
+            "destroy orbit",
+            "create wave",
+            "destroy wave",
+            "create wave"
+          ],
+          "errors": []
+        },
+        "finalChildren": 1,
+        "errors": []
+      },
+      "vite build assets": [
+        "index-0SFwWDLj.js"
+      ],
+      "vite dev vanilla": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite dev vanilla optimizeDeps.exclude": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite dev react (StrictMode)": {
+        "initial": {
+          "log": [
+            "create orbit",
+            "destroy orbit",
+            "create orbit"
+          ],
+          "errors": []
+        },
+        "initialChildren": 1,
+        "final": {
+          "log": [
+            "create orbit",
+            "destroy orbit",
+            "create orbit",
+            "destroy orbit",
+            "create wave",
+            "destroy wave",
+            "create wave",
+            "destroy wave",
+            "create wave"
+          ],
+          "errors": []
+        },
+        "finalChildren": 1,
+        "errors": []
+      }
+    },
+    "external": {
+      "typecheck bundler": "pass",
+      "typecheck node16": "pass",
+      "typecheck node10": "pass",
+      "node import": "node import ok: loadometry",
+      "native import map": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "esbuild bundle": {
+        "typedError": true,
+        "presets": {
+          "block": "failed:initialization children=0",
+          "orbit": "failed:initialization children=0",
+          "helix": "failed:initialization children=0",
+          "crystal": "failed:initialization children=0",
+          "wave": "failed:initialization children=0",
+          "particle": "failed:initialization children=0"
+        },
+        "errors": []
+      },
+      "vite build vanilla": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite build react": {
+        "initial": {
+          "log": [
+            "create orbit"
+          ],
+          "errors": []
+        },
+        "initialChildren": 1,
+        "final": {
+          "log": [
+            "create orbit",
+            "destroy orbit",
+            "create wave",
+            "destroy wave",
+            "create wave"
+          ],
+          "errors": []
+        },
+        "finalChildren": 1,
+        "errors": []
+      },
+      "vite build assets": [
+        "index-BjGzzcz8.js",
+        "loadometry-DBM5K5r9.wasm"
+      ],
+      "vite dev vanilla": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite dev vanilla optimizeDeps.exclude": {
+        "typedError": true,
+        "presets": {
+          "block": "submitted children=1",
+          "orbit": "submitted children=1",
+          "helix": "submitted children=1",
+          "crystal": "submitted children=1",
+          "wave": "submitted children=1",
+          "particle": "submitted children=1"
+        },
+        "errors": []
+      },
+      "vite dev react (StrictMode)": {
+        "initial": {
+          "log": [
+            "create orbit",
+            "destroy orbit",
+            "create orbit"
+          ],
+          "errors": []
+        },
+        "initialChildren": 1,
+        "final": {
+          "log": [
+            "create orbit",
+            "destroy orbit",
+            "create orbit",
+            "destroy orbit",
+            "create wave",
+            "destroy wave",
+            "create wave",
+            "destroy wave",
+            "create wave"
+          ],
+          "errors": []
+        },
+        "finalChildren": 1,
+        "errors": []
+      }
+    }
+  },
+  "chromium": "145.0.7632.6"
+}

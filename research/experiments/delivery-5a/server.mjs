@@ -26,6 +26,7 @@ const types = {
   ".mjs": "text/javascript",
   ".wasm": "application/wasm",
   ".json": "application/json",
+  ".css": "text/css",
 };
 
 const isolation = {

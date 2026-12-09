@@ -1,0 +1,3 @@
+body { margin: 8px; background: #fff; }
+#stage { line-height: 0; }
+.slot { display: inline-block; width: 96px; height: 96px; }
