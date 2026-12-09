@@ -69,9 +69,12 @@ Visit `http://127.0.0.1:3000/runtime`. Use the comparison to view all six preset
 
 Use Import JSON to apply a full configuration and Export JSON to read back the normalized settings. An unsupported setup reports the validation error and retains the last admitted configuration. Destroy and Remount exercise slot release and reacquisition.
 
-Use the locked Playwright browser builds for targeted headless checks.
+The targeted headless checks also load the ordinary Wasm build for the Block regression comparison. Build it alongside the spatial-preset variant and install the locked Playwright engines.
 
 ```sh
+cargo build --release --locked --target wasm32-unknown-unknown \
+  --manifest-path packages/web/experiments/wasm/Cargo.toml \
+  --target-dir target/web-wasm
 npm --prefix packages/web exec -- playwright install --with-deps chromium webkit firefox
 npm --prefix packages/web run test:browser:runtime
 ```
