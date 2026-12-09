@@ -4,14 +4,15 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
-Baseline inspected: main `5595ef52edaef34635835b4fe72e6e6e92f6db4f`; [main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48229923689) succeeded. C2a documentation and research separation is integrated.
+Baseline main `6d321a872b03776bcbb97a6e26652176ced0ecec` includes the C2b documentation. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48238777842) succeeded.
 
 - Accepted architecture and private Block mathematical/Host/SVG foundation are integrated.
 - Phase 4C-A/B functional and software performance evidence is integrated.
 - Phase 4D-A/B Creative Lab experiments reportedly demonstrate six presets and independent camera/object control; not production-qualified.
 - Phase 4D-C production planning remains proposed. Its original design documents have not been integrated.
 - Phase 4D-C1 [shared-renderer experiment](../research/experiments/shared-renderer/README.md), originally [PR #10](https://github.com/YT-TechDev/loadometry/pull/10), is preserved as research, not a production decision or a prerequisite to API-first development.
-- Current focus: C2b [API and configuration proposal](api.md) and [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md), pending Owner adoption. No npm package, public API or expanded production renderer is adopted by this document.
+- [PR #12](https://github.com/YT-TechDev/loadometry/pull/12) approved the scoped D1 working direction. [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md) retains its Proposed status.
+- The [D1 candidate](api.md#d1-integration-boundary) implements private Block and Orbit loaders. The candidate is for Owner review. Public API, Wasm delivery and renderer selection remain open.
 
 ## Proposed implementation order
 

@@ -82,6 +82,7 @@ jobs:
           cargo fmt --manifest-path packages/web/experiments/wasm/Cargo.toml -- --check
           cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm
           cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm-conformance --features conformance
+          cargo build --release --locked --target wasm32-unknown-unknown --manifest-path packages/web/experiments/wasm/Cargo.toml --target-dir target/web-wasm-orbit --features orbit-d1
       - name: Install locked Chromium, WebKit and Firefox
         working-directory: packages/web
         run: npm exec -- playwright install --with-deps chromium webkit firefox
@@ -107,3 +108,6 @@ jobs:
       - name: Trusted SVG realm compatibility and lifecycle
         working-directory: packages/web
         run: npm run test:browser:realm
+      - name: Private declarative runtime browser example
+        working-directory: packages/web
+        run: npm run test:browser:runtime

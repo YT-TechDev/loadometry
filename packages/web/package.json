@@ -12,7 +12,8 @@
     "lint": "biome check .",
     "test": "npm run build && node --test test/*.test.mjs",
     "test:browser": "node test/browser/run.mjs host && node test/browser/run.mjs svg",
-    "test:browser:realm": "node test/browser/svg-realm.mjs"
+    "test:browser:realm": "node test/browser/svg-realm.mjs",
+    "test:browser:runtime": "node test/browser/runtime.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.9",

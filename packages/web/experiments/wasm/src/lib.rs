@@ -62,6 +62,32 @@ pub extern "C" fn timed(t: i64, d: i64, h: f64, g: f64, easing: u32) -> u32 {
     )
 }
 
+#[cfg(feature = "orbit-d1")]
+mod orbit {
+    use super::{RefCell, result};
+    use loadometry_core::orbit::evaluate;
+
+    thread_local! {
+        static ORBIT_OUTPUT: RefCell<[f64; 32 * 3]> = const { RefCell::new([0.0; 32 * 3]) };
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn orbit_output_ptr() -> usize {
+        ORBIT_OUTPUT.with_borrow(|output| output.as_ptr() as usize)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn orbit_timed(t: i64, d: i64, count: usize, radius: f64, size: f64) -> u32 {
+        result(evaluate(t, d, count, radius, size), |frame| {
+            ORBIT_OUTPUT.with_borrow_mut(|output| {
+                for (sphere, fields) in frame.spheres().iter().zip(output.chunks_exact_mut(3)) {
+                    fields.copy_from_slice(&sphere.center);
+                }
+            });
+        })
+    }
+}
+
 #[cfg(feature = "conformance")]
 mod conformance {
     use super::*;

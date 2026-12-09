@@ -14,6 +14,10 @@ This is the current navigation and design summary, not a replacement for accepte
 
 The existing Block mathematics has independently qualified conformance evidence. The integrated Host/SVG path has bounded functional and performance evidence, not complete production or release qualification. See [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.md) and [Phase 4C-B findings](../research/architecture/evidence/phase-4c-b/findings.md).
 
+## Private D1 candidate
+
+The declarative factory binds the loader handle to early R3 document enrollment. The shared Host retains ownership of generation, clock, readiness, scheduling and retirement. The Block adapter retains its accepted Rust evaluator and fixed-view SVG surface. Orbit evaluates repeat motion, projection and ordering in portable Rust and stages the bounded orthographic frame in its own opaque-disc surface. Both use the same private Wasm build for D1. The existing ordinary and conformance builds continue to support the baseline fixtures. See the [D1 capability table](api.md#d1-integration-boundary) and [Orbit contract](specifications/orbit-d1.md).
+
 ## Proposed expansion
 
 ```text

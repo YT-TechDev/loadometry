@@ -56,4 +56,8 @@ impl Time {
             p: folded as f64 / duration,
         }
     }
+
+    pub(crate) fn repeat_phase(&self) -> f64 {
+        (self.elapsed % self.duration) as f64 / self.duration as f64
+    }
 }

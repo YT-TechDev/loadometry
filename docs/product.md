@@ -27,7 +27,7 @@ The library is Web-first, framework-independent and container-relative. Native R
 | Wave | Traveling motion through ordered elements |
 | Particle | Deterministic convergence, dispersal or orbital motion |
 
-All six are product targets, not currently shipped features. Exact defaults, parameter bounds, primitive counts and supported combinations are to be selected through working previews.
+The private D1 candidate demonstrates Block and Orbit with a fixed view and supported JSON settings. Helix, Crystal, Wave and Particle remain product targets. The six-preset catalog and expanded customization remain proposals for v0.1.0. See the [current API subset](api.md#d1-integration-boundary).
 
 ## Proposed customization
 

@@ -51,6 +51,24 @@ npm --prefix packages/web test
 
 For browser integration changes, build the private ordinary and conformance Wasm experiments and install the locked browser engines as specified in CI. Then run the applicable browser, evaluator and realm checks. Browser setup or infrastructure failures are not product-test failures; investigate the actual failed step before remediation.
 
+### Private D1 browser example
+
+Build the D1 Wasm variant from the repository root. The fixture inlines the trusted bootstrap before it loads the example application.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --locked --target wasm32-unknown-unknown \
+  --manifest-path packages/web/experiments/wasm/Cargo.toml \
+  --target-dir target/web-wasm-orbit --features orbit-d1
+npm --prefix packages/web ci
+npm --prefix packages/web run build
+node packages/web/test/browser/run.mjs serve
+```
+
+Visit `http://127.0.0.1:3000/runtime`. Each panel owns its slot and controls. Select Custom to remount from the input JSON, or select Default to use the preset defaults. Destroy and Remount exercise slot release and reacquisition. Resize the browser and toggle the system reduced-motion preference to exercise responsive fit and static poses.
+
+With the locked Playwright browsers installed, run `npm --prefix packages/web run test:browser:runtime` for the targeted headless checks.
+
 ### Visual and performance work
 
 Use the existing browser fixtures and the relevant reproduction procedures:

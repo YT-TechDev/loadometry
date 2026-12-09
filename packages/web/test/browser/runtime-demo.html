@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadometry · Runtime example</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #f1f2f6;
+    background: #14151b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1120px; margin: auto; padding: clamp(20px, 5vw, 64px); }
+  header { margin-bottom: 26px; }
+  h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.1; letter-spacing: -.065em; }
+  h2 { margin: 0; font-size: 1.25rem; }
+  header p, output { color: #b7bbcc; }
+  header p { margin: .6rem 0 0; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  section { padding: 16px; border: 1px solid #353743; border-radius: 18px; background: #20212a; min-width: 0; }
+  .heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
+  .stage {
+    margin: 14px 0;
+    height: clamp(140px, 26vw, 250px);
+    border: 1px solid #343644;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #303444, #171921 75%);
+  }
+  .slot { width: 100%; height: 100%; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  button, select {
+    font: inherit;
+    font-size: .875rem;
+    color: #f1f2f6;
+    background: #292b37;
+    border: 1px solid #515567;
+    border-radius: 6px;
+    padding: .35rem .6rem;
+  }
+  button:not(:disabled) { cursor: pointer; }
+  button:hover:not(:disabled), select:hover { background: #3b3d4d; }
+  button:disabled { opacity: .45; }
+  :focus-visible { outline: 2px solid #a6b1ff; outline-offset: 2px; }
+  output { display: block; font-size: .875rem; min-height: 1.5em; }
+  details { border-top: 1px solid #353743; padding-top: 8px; margin-top: 8px; font-size: .875rem; }
+  summary { cursor: pointer; }
+  pre { overflow: auto; margin: 8px 0 0; color: #d3d8f7; }
+  @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<!-- loadometry-bootstrap -->
+</head>
+<body>
+<main>
+  <header>
+    <h1>Geometry in Motion</h1>
+    <p>Loadometry’s private runtime example</p>
+    <p id="motion">Reading motion preference…</p>
+  </header>
+  <div class="cards">
+    <section id="block" aria-labelledby="block-title">
+      <div class="heading">
+        <h2 id="block-title">Block</h2>
+        <label>Configuration <select><option value="default">Default</option><option value="custom">Custom</option></select></label>
+      </div>
+      <div class="stage"><div class="slot"></div></div>
+      <div class="controls" role="group" aria-label="Block controls">
+        <button type="button" data-action="show">Show</button>
+        <button type="button" data-action="hide">Hide</button>
+        <button type="button" data-action="pause">Pause</button>
+        <button type="button" data-action="resume">Resume</button>
+        <button type="button" data-action="destroy">Destroy</button>
+        <button type="button" data-action="remount" disabled>Remount</button>
+      </div>
+      <output role="status"></output>
+      <details><summary>Input JSON</summary><pre></pre></details>
+    </section>
+    <section id="orbit" aria-labelledby="orbit-title">
+      <div class="heading">
+        <h2 id="orbit-title">Orbit</h2>
+        <label>Configuration <select><option value="default">Default</option><option value="custom">Custom</option></select></label>
+      </div>
+      <div class="stage"><div class="slot"></div></div>
+      <div class="controls" role="group" aria-label="Orbit controls">
+        <button type="button" data-action="show">Show</button>
+        <button type="button" data-action="hide">Hide</button>
+        <button type="button" data-action="pause">Pause</button>
+        <button type="button" data-action="resume">Resume</button>
+        <button type="button" data-action="destroy">Destroy</button>
+        <button type="button" data-action="remount" disabled>Remount</button>
+      </div>
+      <output role="status"></output>
+      <details><summary>Input JSON</summary><pre></pre></details>
+    </section>
+  </div>
+</main>
+</body>
+</html>

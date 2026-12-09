@@ -23,7 +23,7 @@ export interface Acquisitions {
 interface Entry {
   readonly stage: string;
   uses: number;
-  release?: () => void;
+  release: (() => void) | undefined;
 }
 
 export class Ledger implements Acquisitions {
