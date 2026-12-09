@@ -4,7 +4,7 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
-D3 starts from main `4ebe143c5b8dfa3c5e55d013c8508aa556eba0c8`, tree `bd9728fb8d44fc60ab9dfd543acbe188b770d5bb`. Its core and web jobs succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48311332359)
+D4 starts from main `41107a2f30254ca39e5b9dbb5e1c24e6749b1087`, tree `e8e9bb713c1f404610c6dcb87db4211698c372a9`. Its core and web jobs succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48331666846)
 
 - Accepted architecture and private Block mathematical/Host/SVG foundation are integrated.
 - Phase 4C-A/B functional and software performance evidence is integrated.
@@ -14,7 +14,8 @@ D3 starts from main `4ebe143c5b8dfa3c5e55d013c8508aa556eba0c8`, tree `bd9728fb8d
 - [PR #12](https://github.com/YT-TechDev/loadometry/pull/12) approved the scoped D1 working direction. [ADR-0006](decisions/ADR-0006-declarative-api-foundation.md) retains its Proposed status.
 - D1 integrated private Block and Orbit loaders after the independent D1-Q-R2 review returned READY with G0–G6 PASS and all three findings resolved. [PR #13](https://github.com/YT-TechDev/loadometry/pull/13)
 - D2 integrated independent tracks, Orbit camera composition, live configuration replacement, reset and a private playground. Independent D2-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #14](https://github.com/YT-TechDev/loadometry/pull/14) · [D2 contract](specifications/motion-d2.md)
-- The private D3 candidate adds Helix, Crystal, Wave and Particle, and extends the playground to the six-preset catalog. Public API, Wasm delivery and production renderer selection remain open. [D3 contract and capabilities](specifications/preset-catalog-d3.md)
+- D3 integrated Helix, Crystal, Wave and Particle and extended the playground to the six-preset catalog. Independent D3-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #15](https://github.com/YT-TechDev/loadometry/pull/15) · [D3 contract and capabilities](specifications/preset-catalog-d3.md)
+- D4 measured the integrated runtime and screened Canvas 2D, attribute-write elision and compiled-module sharing. It changed no runtime code. [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) proposes keeping SVG/CSS for v0.1.0, pending Owner approval. [D4 evidence](../research/evidence/phase-4d-d4/README.md) · Public API and Wasm delivery remain open.
 
 ## Proposed implementation order
 
@@ -45,7 +46,9 @@ The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.
 | Q22 | Physical-device presentation and input, matched cold/warm delivery and runtime observations |
 | LM-2A-F01 | Wasm delivery decision and physical cold-start evidence |
 | LM-2B-F01, LM-2C-F01 | Remaining contact and small-size visual acceptance |
-| D2Q-N01 | Non-blocking D2-Q observation for actual-size visual acceptance |
+| D2Q-N01 | Non-blocking D2-Q observation for actual-size visual acceptance: a one-ULP difference between legacy timed and composed Block evaluation near contact can change the exact SVG topology classification; no epsilon contact decision |
+| D3Q-N01 | Non-blocking D3-Q observation: limited 24 px mark separation and Crystal facet readability; amplitude-zero Wave viewed along its axis can project its nine marks almost onto one another (permitted by the view-space mark contract; no domain restriction) |
+| D4 software evidence | Physical-device cadence, CPU and initialization for the supported instance counts; any Canvas 2D contingency or factory-scoped Wasm module needs its own approval and evidence ([ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md)) |
 
 Historical G5b and G5c implementation evidence applies to the existing mathematical contract; new mathematical operations require their own applicable validation. Keep earlier findings, qualified scopes and evidence intact. For an expanded architecture, explicitly map retained, amended and inapplicable requirements with Owner approval. No remaining gate is closed here.
 

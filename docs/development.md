@@ -88,6 +88,7 @@ Use the existing browser fixtures and the relevant reproduction procedures:
 - [Phase 4C-A functional reproduction](../research/architecture/evidence/phase-4c-a/reproduce.md).
 - [Phase 4C-B performance reproduction](../research/architecture/evidence/phase-4c-b/reproduce.md).
 - [Physical-device procedure](../research/architecture/evidence/phase-4c-b/physical-device-procedure.md).
+- [Phase 4D-D4 renderer and runtime harness](../research/experiments/renderer-d4/README.md) for the integrated six-preset runtime ([evidence](../research/evidence/phase-4d-d4/README.md)).
 
 Distinguish a prototype, a software observation, a physical-device observation and a qualified production result. Headless WebKit does not establish native Safari coverage. Do not infer display presentation from DOM submission or absence of memory leaks from ownership counters alone.
 

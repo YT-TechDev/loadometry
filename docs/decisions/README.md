@@ -15,3 +15,4 @@ An archive path does not change an accepted decision's authority. New proposals 
 ## Proposed decisions
 
 - [ADR-0006 — Declarative configuration and runtime foundation](ADR-0006-declarative-api-foundation.md) (Proposed; no existing decision is superseded).
+- [ADR-0007 — v0.1.0 renderer and runtime direction](ADR-0007-renderer-runtime-direction.md) (Proposed; retain SVG/CSS for v0.1.0; no existing decision is superseded).

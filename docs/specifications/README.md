@@ -7,6 +7,7 @@ Read only the applicable contract. Original accepted specifications remain autho
 - [Orbit D1](orbit-d1.md) covers the private spatial adapter in the Owner-approved D1 scope.
 - [Motion composition D2](motion-d2.md) covers the private independent tracks, Orbit camera, configuration transitions and supported combinations.
 - [Preset catalog D3](preset-catalog-d3.md) covers the four additional private geometry and rendering contracts and six-preset capabilities.
+- Phase 4D-D4 adds no contract and amends none. Its renderer direction is the Proposed [ADR-0007](../decisions/ADR-0007-renderer-runtime-direction.md).
 - [Host and renderer qualification plan](../../research/architecture/host-rendering-qualification-plan.md): accepted requirements and historical execution plan.
 - [Adoption and development gates](../../research/architecture/adoption-and-development-gates.md): adopted sequencing and historical gates.
 
