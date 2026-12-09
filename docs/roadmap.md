@@ -15,7 +15,7 @@ D4 starts from main `41107a2f30254ca39e5b9dbb5e1c24e6749b1087`, tree `e8e9bb713c
 - D1 integrated private Block and Orbit loaders after the independent D1-Q-R2 review returned READY with G0–G6 PASS and all three findings resolved. [PR #13](https://github.com/YT-TechDev/loadometry/pull/13)
 - D2 integrated independent tracks, Orbit camera composition, live configuration replacement, reset and a private playground. Independent D2-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #14](https://github.com/YT-TechDev/loadometry/pull/14) · [D2 contract](specifications/motion-d2.md)
 - D3 integrated Helix, Crystal, Wave and Particle and extended the playground to the six-preset catalog. Independent D3-Q reported READY WITH NOTES, with G0–G6 PASS. [PR #15](https://github.com/YT-TechDev/loadometry/pull/15) · [D3 contract and capabilities](specifications/preset-catalog-d3.md)
-- D4 measured the integrated runtime and screened Canvas 2D, attribute-write elision and compiled-module sharing. It changed no runtime code. [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) proposes keeping SVG/CSS for v0.1.0, pending Owner approval. [D4 evidence](../research/evidence/phase-4d-d4/README.md) · Public API and Wasm delivery remain open.
+- D4 measured the integrated runtime and screened Canvas 2D, attribute-write elision and compiled-module sharing. It changed no runtime code. [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) proposes keeping SVG/CSS for v0.1.0, pending Owner approval. Independent D4-Q returned REVISE for evidence integrity and documentation; D4-R1 corrected the workload labels, CPU accounting, initialization, trial and module-sharing criterion reporting without new measurements. [D4 evidence](../research/evidence/phase-4d-d4/README.md) · Public API and Wasm delivery remain open.
 
 ## Proposed implementation order
 
@@ -48,7 +48,7 @@ The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.
 | LM-2B-F01, LM-2C-F01 | Remaining contact and small-size visual acceptance |
 | D2Q-N01 | Non-blocking D2-Q observation for actual-size visual acceptance: a one-ULP difference between legacy timed and composed Block evaluation near contact can change the exact SVG topology classification; no epsilon contact decision |
 | D3Q-N01 | Non-blocking D3-Q observation: limited 24 px mark separation and Crystal facet readability; amplitude-zero Wave viewed along its axis can project its nine marks almost onto one another (permitted by the view-space mark contract; no domain restriction) |
-| D4 software evidence | Physical-device cadence, CPU and initialization for the supported instance counts; any Canvas 2D contingency or factory-scoped Wasm module needs its own approval and evidence ([ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md)) |
+| D4 software evidence | Physical-device cadence, CPU and initialization; supported instance counts; dark-background contrast of the darkest preset tones; Wasm artifact binary reproducibility; any Canvas 2D contingency or factory-scoped Wasm module needs its own approval, prospective criteria and evidence ([ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md)) |
 
 Historical G5b and G5c implementation evidence applies to the existing mathematical contract; new mathematical operations require their own applicable validation. Keep earlier findings, qualified scopes and evidence intact. For an expanded architecture, explicitly map retained, amended and inapplicable requirements with Owner approval. No remaining gate is closed here.
 

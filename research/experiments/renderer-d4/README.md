@@ -14,7 +14,8 @@ This research harness measures the integrated D3 runtime and bounded candidates 
 | `measure.mjs` | Footprint, initialization and frame-window runner. Emits JSON Lines. |
 | `run-baseline.sh`, `run-candidates.sh`, `run-cpu.sh` | Sequential campaigns. Candidate runs alternate AB/BA order. |
 | `visual.mjs` | Actual-runtime captures and the SVG/Canvas pixel comparison. |
-| `summarize.py` | Markdown tables from the raw results. |
+| `summarize.py` | Deterministic Markdown tables from the raw results. Workloads are classified as empty control, single-preset, four-preset catalog-only or six-preset mixed by replaying the `app.js` mount rule. |
+| `test_summarize.py` | Regression check for that classification: `python3 -B research/experiments/renderer-d4/test_summarize.py` |
 
 ## Variants
 
@@ -30,4 +31,4 @@ The Canvas surface captures `createElement`, `getContext`, the 2D drawing method
 
 ## Run
 
-Use the commands in the [evidence reproduction section](../../evidence/phase-4d-d4/README.md#reproduce). The harness resolves esbuild and Playwright from `packages/web/node_modules` and reads `target/web-wasm-orbit`. Bundles are written to the ignored `target/renderer-d4/`. Run from the repository root, because esbuild records relative paths in the unminified bundle. `measure.mjs` reads `/proc` for browser-process CPU, so that metric is Linux-only.
+Use the commands in the [evidence reproduction section](../../evidence/phase-4d-d4/README.md#reproduce). The harness resolves esbuild and Playwright from `packages/web/node_modules` and reads `target/web-wasm-orbit`. Bundles are written to the ignored `target/renderer-d4/`. Run from the repository root, because esbuild records relative paths in the unminified bundle. `measure.mjs` reads `/proc` for CPU time of processes whose command line contains `pw-browsers`, so that metric is Linux-only. It does not verify process ownership; see [CPU accounting](../../evidence/phase-4d-d4/README.md#cpu-accounting).

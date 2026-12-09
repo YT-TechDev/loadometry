@@ -111,9 +111,11 @@ async function cdpMetrics(cdp) {
   return pick;
 }
 
-// Total CPU time of every process launched from the Playwright browser
-// directory (browser, renderer/content, GPU, network). Linux /proc only.
-const clockTick = 10; // ms per tick for CLK_TCK=100 (recorded in metadata)
+// Sum of utime+stime ticks (/proc/<pid>/stat fields 14 and 15) over every
+// process whose command line contains "pw-browsers" at the time of the scan.
+// Process ownership by this benchmark is not verified, and processes that
+// start or exit between two scans are only partly counted. Linux /proc only.
+const clockTick = 10; // ms per tick, assuming CLK_TCK=100 (not recorded per run)
 async function browserCpuMs() {
   let ticks = 0;
   for (const pid of await readdir("/proc")) {
