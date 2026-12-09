@@ -50,7 +50,7 @@ Preserve the existing Block evaluator and fixed-view SVG path without weakening 
 | Area | Direction |
 | --- | --- |
 | Public configuration and API | Decide supported public types, catalog, and compatibility contract |
-| Renderer | [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) (Proposed) proposes retaining SVG/CSS for v0.1.0 based on D4 software measurements; Canvas 2D for catalog presets is a deferred contingency |
+| Renderer | **Accepted:** [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) Option A retains SVG/CSS for all six presets in v0.1.0. Canvas 2D for catalog presets is a deferred research candidate; shared WebGL2 is not adopted |
 | Delivery | Decide Wasm loading, CSP, package entry and the supported public integration profile. D4 measured per-activation compilation and a factory-scoped module candidate for this decision |
 
 Shared WebGL2 is not adopted. The archived [Phase 4D-C1 shared-renderer experiment](../research/experiments/shared-renderer/README.md) reports a one-context experiment with promising small workloads but degraded frame intervals at larger counts. Its evidence is software-browser-only and does not establish performance on physical GPUs, nor a general renderer ranking. Do not turn this into a prerequisite for another open-ended renderer benchmark.

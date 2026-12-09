@@ -12,7 +12,10 @@ This index identifies binding decisions without copying or changing their source
 
 An archive path does not change an accepted decision's authority. New proposals and Owner-approved amendments belong in this directory; identify their status and affected clauses explicitly. The [current architecture](../architecture.md) is a working summary, not a superseding decision.
 
+## Accepted decisions recorded here
+
+- [ADR-0007 — v0.1.0 renderer and runtime direction](ADR-0007-renderer-runtime-direction.md) (Accepted, Option A: SVG/CSS for all six presets in v0.1.0; Rust Core, private Wasm computation and TypeScript Host retained; no existing decision is superseded). It adopts no public API, delivery, integration profile or module sharing.
+
 ## Proposed decisions
 
 - [ADR-0006 — Declarative configuration and runtime foundation](ADR-0006-declarative-api-foundation.md) (Proposed; no existing decision is superseded).
-- [ADR-0007 — v0.1.0 renderer and runtime direction](ADR-0007-renderer-runtime-direction.md) (Proposed; retain SVG/CSS for v0.1.0; no existing decision is superseded).
