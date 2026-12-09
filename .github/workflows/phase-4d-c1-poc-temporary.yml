@@ -1,0 +1,23 @@
+name: Phase 4D-C1 temporary observation
+on:
+  push:
+    branches: [poc/phase-4d-c1-shared-renderer]
+
+permissions:
+  contents: read
+
+jobs:
+  chromium-software:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.3
+      - run: npm --prefix packages/web ci
+      - run: npm exec -- playwright install --with-deps --only-shell chromium
+        working-directory: packages/web
+      - run: node tools/shared-renderer-poc/measure.mjs
