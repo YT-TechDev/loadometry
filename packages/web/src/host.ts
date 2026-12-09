@@ -132,6 +132,8 @@ export interface DiagnosticSummary {
 export interface CleanupDiagnostic {
   readonly activationId: string;
   readonly code: "cleanup";
+  readonly stage: string | null;
+  readonly residualResourceStatus: "unknown";
 }
 
 export interface CleanupDiagnostics {
@@ -203,9 +205,26 @@ const commitTimeline = uncurry(Timeline.prototype.commit);
 const maxTimerDelay = 2_147_483_647;
 const maxCleanupEntries = 32;
 const maxSafeInteger = Number.MAX_SAFE_INTEGER;
+const cleanupStageLabel = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$/u;
+const exec = uncurry(RegExp.prototype.exec);
 
-function recordCleanup(history: CleanupHistory, activationId: string): void {
-  const entry = freeze({ activationId, code: "cleanup" } as const);
+function recordCleanup(
+  history: CleanupHistory,
+  activationId: string,
+  stage: string,
+): void {
+  const label =
+    typeof stage === "string" &&
+    stage.length <= 64 &&
+    exec(cleanupStageLabel, stage)?.[0] === stage
+      ? stage
+      : null;
+  const entry: CleanupDiagnostic = freeze({
+    activationId,
+    code: "cleanup",
+    stage: label,
+    residualResourceStatus: "unknown",
+  });
   const { entries, oldest } = history;
   if (entries.length < maxCleanupEntries) {
     push(entries, entry);
@@ -226,7 +245,7 @@ function generationReporter(
     if (legacy) push(legacy, diagnostic);
     const { category, stage } = diagnostic;
     if (category === "cleanup") {
-      if (history) recordCleanup(history, activationId);
+      if (history) recordCleanup(history, activationId, stage);
     } else {
       summary.value ??= freeze({ category, stage });
     }

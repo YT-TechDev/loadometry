@@ -254,8 +254,10 @@ The private handle implements the runtime operations in the table and the cleanu
 
 ### Private cleanup diagnostics
 
-`getDiagnostics()` returns a detached snapshot with `cleanup` entries and a `droppedCleanupCount`. Each entry has `code: "cleanup"` and a decimal-string `activationId`. The ID is local to the handle and starts at `"1"`. It advances only when the Host starts a new generation, including an explicit retry. Failures from multiple releases in one generation share the same ID.
+`getDiagnostics()` returns a detached snapshot with `cleanup` entries and a `droppedCleanupCount`. Each entry has a decimal-string `activationId`, `code: "cleanup"`, the failed cleanup `stage`, and `residualResourceStatus: "unknown"`. The ID is local to the handle and starts at `"1"`. It advances only when the Host starts a new generation, including an explicit retry. Failures from multiple releases in one generation share the same ID.
 
-The handle retains the 32 most recently reported cleanup failures in report order. Each eviction increments `droppedCleanupCount` up to `Number.MAX_SAFE_INTEGER`. Reads leave the history available, and deferred failures can add entries after hide, replacement or destroy. The history stores only the cleanup code and activation ID. The legacy Host receipt keeps its existing diagnostic interface.
+The stage is the original internal label, such as `detach` or `surface`. The history retains labels of 1–64 ASCII characters that start with a letter or digit. Spaces, periods, underscores and hyphens are also allowed after the first character. Other labels appear as `null`. The unknown residual status means the failed operation could not establish successful release.
+
+The handle retains the 32 most recently reported cleanup failures in report order. Each eviction increments `droppedCleanupCount` up to `Number.MAX_SAFE_INTEGER`. Reads leave the history available, and deferred failures can add entries after hide, replacement or destroy. The history stores only these diagnostic fields. The legacy Host receipt keeps its existing diagnostic interface.
 
 `getState()` continues to report lifecycle status and operational failures. Cleanup reports cannot change that state or the result of application work. The caller can read `getDiagnostics()` after destroy to inspect late cleanup failures.

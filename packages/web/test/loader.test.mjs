@@ -195,7 +195,14 @@ test("D1 reports deferred cleanup after destroy without reviving retired state",
   await settle();
   assert.deepEqual(loader.getState(), { status: "destroyed", paused: false });
   assert.deepEqual(loader.getDiagnostics(), {
-    cleanup: [{ activationId: "1", code: "cleanup" }],
+    cleanup: [
+      {
+        activationId: "1",
+        code: "cleanup",
+        stage: "late",
+        residualResourceStatus: "unknown",
+      },
+    ],
     droppedCleanupCount: 0,
   });
   assert.equal(f.surfaces.length + f.frames.size + f.listeners.size, 0);
@@ -250,8 +257,13 @@ test("D1 attributes late cleanup across retired generations during replacement a
   ]);
   assert.deepEqual(loader.getState(), { status: "submitted", paused: false });
   const earlier = loader.getDiagnostics?.();
+  const lateFailure = {
+    code: "cleanup",
+    stage: "late failure",
+    residualResourceStatus: "unknown",
+  };
   assert.deepEqual(earlier, {
-    cleanup: [{ activationId: "2", code: "cleanup" }],
+    cleanup: [{ activationId: "2", ...lateFailure }],
     droppedCleanupCount: 0,
   });
   assert.equal(f.surfaces[0].attached, true);
@@ -270,8 +282,8 @@ test("D1 attributes late cleanup across retired generations during replacement a
   const final = loader.getDiagnostics();
   assert.deepEqual(final, {
     cleanup: [
-      { activationId: "2", code: "cleanup" },
-      { activationId: "1", code: "cleanup" },
+      { activationId: "2", ...lateFailure },
+      { activationId: "1", ...lateFailure },
     ],
     droppedCleanupCount: 0,
   });
@@ -282,14 +294,93 @@ test("D1 attributes late cleanup across retired generations during replacement a
   assert.equal(f.frames.size + f.timers.size + f.listeners.size, 0);
 });
 
+test("D1 distinguishes failed release stages within one retired activation", async () => {
+  const first = deferred();
+  const second = deferred();
+  const attempts = [];
+  const f = fixture({
+    integration: { onTerminal() {} },
+    async initialize(resources, _signal, session) {
+      if (f.initCount !== 1) return session;
+      const acquisitions = [
+        resources.acquireAsync(
+          "release-first",
+          () => first.promise,
+          () => {
+            attempts.push("first");
+            throw new Error("private first cause");
+          },
+        ),
+        resources.acquireAsync(
+          "release-second",
+          () => second.promise,
+          () => {
+            attempts.push("second");
+            throw new Error("private second cause");
+          },
+        ),
+        resources.acquireAsync(
+          "release-peer",
+          () => second.promise,
+          () => {
+            attempts.push("peer");
+          },
+        ),
+      ];
+      await Promise.all(acquisitions);
+      return session;
+    },
+  });
+  const loader = loaderHandle(config, f.host);
+  loader.show();
+  loader.hide();
+  loader.show();
+  await settle();
+  f.frame(10);
+
+  first.resolve();
+  await settle();
+  assert.deepEqual(loader.getState(), { status: "submitted", paused: false });
+  assert.equal(f.surfaces[0].attached, true);
+  const submitted = loader.getDiagnostics();
+
+  loader.destroy();
+  assert.equal(f.surfaces[0].attached, false);
+  second.resolve();
+  await settle();
+  assert.deepEqual(attempts, ["first", "second", "peer"]);
+  assert.deepEqual(loader.getState(), { status: "destroyed", paused: false });
+  assert.equal(f.commits.length, 1);
+  assert.equal(f.frames.size + f.timers.size + f.listeners.size, 0);
+
+  const expectedFirst = {
+    activationId: "1",
+    code: "cleanup",
+    stage: "release-first",
+    residualResourceStatus: "unknown",
+  };
+  const destroyed = loader.getDiagnostics();
+  assert.deepEqual(destroyed, {
+    cleanup: [expectedFirst, { ...expectedFirst, stage: "release-second" }],
+    droppedCleanupCount: 0,
+  });
+  assert.deepEqual(submitted, {
+    cleanup: [expectedFirst],
+    droppedCleanupCount: 0,
+  });
+  assert.notEqual(submitted.cleanup[0], destroyed.cleanup[0]);
+});
+
 test("D1 bounds retained cleanup reports without changing release attempts", async () => {
   const releases = [];
+  const boundedLabel = "a".repeat(64);
+  const labels = [boundedLabel, `${boundedLabel}a`, "retired\n", "<retired>"];
   const f = fixture({
     integration: { onTerminal() {} },
     async initialize(resources, _signal, session) {
       const activation = f.initCount;
       resources.acquire(
-        "retired",
+        labels[activation - 32] ?? "retired",
         () => activation,
         (id) => {
           releases.push(id);
@@ -314,6 +405,8 @@ test("D1 bounds retained cleanup reports without changing release attempts", asy
     cleanup: releases.slice(3).map((id) => ({
       activationId: String(id),
       code: "cleanup",
+      stage: id >= 33 ? null : id === 32 ? boundedLabel : "retired",
+      residualResourceStatus: "unknown",
     })),
     droppedCleanupCount: 3,
   });
