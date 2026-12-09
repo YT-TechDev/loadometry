@@ -11,8 +11,9 @@ This guide supports [AGENTS.md](../AGENTS.md). It is an operational index, not a
 | `packages/web/src/` | Private TypeScript host, browser integration and SVG renderer |
 | `packages/web/experiments/` | Private TypeScript and Rust/Wasm evaluator experiments |
 | `packages/web/test/` | Deterministic tests, browser fixtures and measurement tools |
-| `docs/architecture/` | Accepted decisions, specifications and qualification plan |
-| `docs/architecture/evidence/` | Historical evidence, reproduction procedures and findings |
+| `docs/` | Current product, API, architecture, decisions, specifications and workflow indices |
+| `research/architecture/` | Immutable original architecture subtree, including accepted source contracts and historical evidence |
+| `research/experiments/` | New standalone research prototypes (when added) |
 | `.github/workflows/rust-core.yml` | Authoritative PR and main CI commands |
 
 ## Development loop
@@ -37,7 +38,7 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 ```
 
-For mathematical changes, run the applicable release, conformance-feature, frozen-harness and candidate checks in CI. See the [conformance guide](../tools/conformance/math/README.md).
+For mathematical changes, run the applicable release, conformance-feature, frozen-harness and candidate checks in CI. The frozen self-check still expects historical paths; use the temporary compatibility layout documented in [research](../research/README.md#legacy-reproduction-layout). See the [conformance guide](../tools/conformance/math/README.md).
 
 ### Web
 
@@ -54,19 +55,17 @@ For browser integration changes, build the private ordinary and conformance Wasm
 
 Use the existing browser fixtures and the relevant reproduction procedures:
 
-- [Phase 4C-A functional reproduction](architecture/evidence/phase-4c-a/reproduce.md).
-- [Phase 4C-B performance reproduction](architecture/evidence/phase-4c-b/reproduce.md).
-- [Physical-device procedure](architecture/evidence/phase-4c-b/physical-device-procedure.md).
+- [Phase 4C-A functional reproduction](../research/architecture/evidence/phase-4c-a/reproduce.md).
+- [Phase 4C-B performance reproduction](../research/architecture/evidence/phase-4c-b/reproduce.md).
+- [Physical-device procedure](../research/architecture/evidence/phase-4c-b/physical-device-procedure.md).
 
 Distinguish a prototype, a software observation, a physical-device observation and a qualified production result. Headless WebKit does not establish native Safari coverage. Do not infer display presentation from DOM submission or absence of memory leaks from ownership counters alone.
 
 ## Architecture and current planning
 
-The [architecture index](architecture/README.md) and [adoption and development gates](architecture/adoption-and-development-gates.md) preserve the accepted baseline and its historical decisions. Read later evidence and Owner-approved amendments for subsequent progress.
+Start with the [product](product.md), [API](api.md), [architecture](architecture.md) or [roadmap](roadmap.md) according to the task. The roadmap is the working status index and carries the remaining qualification obligations.
 
-Phase 4D-C is a planning activity for the expansion from the qualified Block foundation toward a broader motion library. Creative Lab experiments with six presets and camera/playback controls inform that proposal; they do not adopt a production renderer, delivery mechanism, ABI or public API. Keep those choices proposed until the Owner approves them.
-
-The remaining Phase 4C-A/B qualification obligations are recorded in their findings and coverage documents. Deferring their execution while developing creative prototypes does not close them. Reconcile their applicability through approved architecture amendments before release qualification.
+The [decision index](decisions/README.md) and [specification index](specifications/README.md) identify the binding baseline. See [research](../research/README.md) only for relevant original records or research tasks. Working summaries and proposals do not supersede those contracts. Reconcile new behavior through approved scoped amendments. Deferring a qualification check does not close it.
 
 ## PR reporting
 

@@ -33,6 +33,8 @@ jobs:
           cargo test --release --locked
           cargo test --locked --features conformance
           cargo test --release --locked --features conformance
+      - name: Restore historical paths for frozen evidence
+        run: ln -sT ../research/architecture docs/architecture
       - name: Verify the frozen harness
         run: |
           printf '%s  %s\n' f4eb7f0b1207ea4a00eaa83eaff3d7db3b05d4fec23a23660031e33499f78909 docs/architecture/evidence/phase-3a-r1/SHA256SUMS | sha256sum -c -
@@ -83,6 +85,8 @@ jobs:
       - name: Install locked Chromium, WebKit and Firefox
         working-directory: packages/web
         run: npm exec -- playwright install --with-deps chromium webkit firefox
+      - name: Restore historical paths for frozen evidence
+        run: ln -sT ../research/architecture docs/architecture
       - name: Browser Host fixture and frozen mathematical comparison
         run: |
           git show -s --format='Web CI checkout %H tree %T parents %P' HEAD
