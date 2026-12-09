@@ -13,8 +13,8 @@ Loadometry — Geometry in Motion. Build a lightweight, framework-independent, W
 
 ## Read only what the task needs
 
-- [Development guide](docs/development.md): commands, workflow and qualification references.
-- [Architecture index](docs/architecture/README.md): accepted ADRs and normative specifications.
+- Start with [product](docs/product.md), [API](docs/api.md), [architecture](docs/architecture.md) or [roadmap](docs/roadmap.md), choosing only the document relevant to the task.
+- [Development guide](docs/development.md): commands and workflow. [Historical architecture index](docs/architecture/README.md): accepted ADRs and normative specifications. Working summaries and API examples do not override accepted contracts.
 - For existing Block mathematics, read [LM-MATH](docs/architecture/mathematical-motion-semantics.md). For host or renderer changes, read [LM-HOST](docs/architecture/host-rendering-semantics.md).
 - Use the applicable accepted design and subsequent explicitly approved decisions. Historical status snapshots are not a substitute for current evidence. If requirements conflict or scope must change, request an Owner decision before implementation.
 

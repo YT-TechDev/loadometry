@@ -62,11 +62,9 @@ Distinguish a prototype, a software observation, a physical-device observation a
 
 ## Architecture and current planning
 
-The [architecture index](architecture/README.md) and [adoption and development gates](architecture/adoption-and-development-gates.md) preserve the accepted baseline and its historical decisions. Read later evidence and Owner-approved amendments for subsequent progress.
+Start with the [product](product.md), [API](api.md), [architecture](architecture.md) or [roadmap](roadmap.md) according to the task. The roadmap is the working status index and carries the remaining qualification obligations.
 
-Phase 4D-C is a planning activity for the expansion from the qualified Block foundation toward a broader motion library. Creative Lab experiments with six presets and camera/playback controls inform that proposal; they do not adopt a production renderer, delivery mechanism, ABI or public API. Keep those choices proposed until the Owner approves them.
-
-The remaining Phase 4C-A/B qualification obligations are recorded in their findings and coverage documents. Deferring their execution while developing creative prototypes does not close them. Reconcile their applicability through approved architecture amendments before release qualification.
+The [historical architecture index](architecture/README.md) and [adoption and development gates](architecture/adoption-and-development-gates.md) preserve the accepted baseline. Working summaries and proposals do not supersede those contracts. Reconcile new behavior through approved scoped amendments. Deferring a qualification check does not close it.
 
 ## PR reporting
 
