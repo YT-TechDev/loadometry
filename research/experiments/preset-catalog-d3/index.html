@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Loadometry D3 geometry prototype</title>
+<style>
+  :root { color: #192734; background: #f3f5f8; font: 14px system-ui, sans-serif; }
+  body { margin: 20px auto; max-width: 550px; }
+  h1 { margin: 0; font-size: 20px; }
+  label { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+  table { border-spacing: 7px; }
+  td { text-align: center; vertical-align: middle; background: white; border-radius: 8px; }
+  th { padding: 4px 10px; }
+  svg { display: block; margin: auto; }
+</style>
+<h1>D3 geometry study</h1>
+<label>Object traversal <input id="phase" type="range" min="0" max="1" step="0.01" value="0"><output></output></label>
+<table>
+  <thead><tr><th scope="col">Preset</th><th scope="col">24 px</th><th scope="col">48 px</th><th scope="col">96 px</th><th scope="col">160 px</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script src="study.js"></script>
