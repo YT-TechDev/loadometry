@@ -57,6 +57,7 @@ export async function loadControl(identity: Enrollment) {
       const platform: Platform = {
         now: () => now,
         connected: () => realm.slotIntact(slot),
+        abortable: realm.abortable,
         frame(deliver) {
           const frame = () => {
             frames.delete(frame);

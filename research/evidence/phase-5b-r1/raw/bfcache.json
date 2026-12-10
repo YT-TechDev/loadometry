@@ -1,0 +1,4271 @@
+[
+  {
+    "engine": "chromium",
+    "driver": "Playwright, full Chromium build (new headless)",
+    "version": "145.0.7632.6",
+    "checks": [
+      {
+        "label": "actual restoration: pageshow.persisted and surviving marker",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pagehide": {
+            "persisted": true
+          },
+          "pageshow": {
+            "persisted": true
+          }
+        }
+      },
+      {
+        "label": "no revocation at persisted pagehide or after restore",
+        "pass": true,
+        "details": {
+          "atPagehide": {
+            "animating": {
+              "status": "submitted",
+              "paused": false
+            },
+            "paused": {
+              "status": "submitted",
+              "paused": true
+            },
+            "pending": {
+              "status": "pending",
+              "paused": false
+            }
+          },
+          "afterRestore": {
+            "animating": {
+              "status": "submitted",
+              "paused": false
+            },
+            "paused": {
+              "status": "submitted",
+              "paused": true
+            },
+            "pending": {
+              "status": "pending",
+              "paused": false
+            }
+          }
+        }
+      },
+      {
+        "label": "BF-1: the frozen interval contributes no logical time",
+        "pass": true,
+        "details": {
+          "frozenMs": 2017,
+          "wallGapMs": 2049.8000000000466,
+          "logicalGapMs": 33,
+          "runningMs": 32.800000000046566,
+          "excessMs": 0.19999999995343387
+        }
+      },
+      {
+        "label": "pending initialization completes after restore",
+        "pass": true,
+        "details": {
+          "beforeRelease": {
+            "status": "pending",
+            "paused": false
+          },
+          "completed": {
+            "status": "submitted",
+            "paused": false
+          },
+          "compilesAtSetup": 3
+        }
+      },
+      {
+        "label": "explicit pause preserved across restore",
+        "pass": true,
+        "details": {
+          "afterRestore": {
+            "status": "submitted",
+            "paused": true
+          },
+          "held": {
+            "lastBeforePause": 299300,
+            "heldSamples": [
+              [
+                495,
+                303100
+              ],
+              [
+                2828,
+                303100
+              ]
+            ],
+            "heldElapsed": [
+              303100
+            ],
+            "firstAfterResume": [
+              3546,
+              317399
+            ],
+            "resumeExcessMs": -0.10099999990686825
+          },
+          "resumed": {
+            "status": "submitted",
+            "paused": false
+          }
+        }
+      },
+      {
+        "label": "no page errors",
+        "pass": true,
+        "details": []
+      },
+      {
+        "label": "reduced motion re-read after restore",
+        "pass": true,
+        "details": {
+          "setup": {
+            "marker": 0.3641909942210927,
+            "reduced": false,
+            "samplesBeforeLeaving": 36
+          },
+          "after": {
+            "marker": 0.3641909942210927,
+            "status": {
+              "status": "submitted",
+              "paused": false
+            },
+            "reduced": true,
+            "samplesInWindow": 0,
+            "errors": []
+          }
+        }
+      },
+      {
+        "label": "non-persisted pagehide revokes",
+        "pass": true,
+        "details": {
+          "trigger": "reload",
+          "before": {
+            "marker": 0.7665299030799939,
+            "status": "submitted"
+          },
+          "after": {
+            "marker": null,
+            "record": {
+              "persisted": false,
+              "status": "destroyed"
+            },
+            "lifecycle": null
+          }
+        }
+      },
+      {
+        "label": "no-store navigation: revocation follows pagehide.persisted",
+        "pass": true,
+        "details": {
+          "cachedNoStorePage": true,
+          "before": {
+            "marker": 0.6843055243759849,
+            "status": "submitted"
+          },
+          "after": {
+            "marker": 0.6843055243759849,
+            "record": {
+              "persisted": true,
+              "status": "submitted"
+            },
+            "lifecycle": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: actual restoration",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pageshow": {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2211.3000000000466
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2212,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2212,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2230.1999999999534,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            {
+              "at": 2230.1999999999534,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2230.1999999999534,
+            "attached": true,
+            "width": "10.2857px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 37,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "10.2857px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: zero size, no presentation after restore",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2212,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2212,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            }
+          ],
+          "firstAttached": null,
+          "attachedAfterRestore": 0,
+          "status": "suspended",
+          "settled": {
+            "attached": false,
+            "width": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2212,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2212,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2230.5,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2230.5,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2230.5,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 37,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "20.5714px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: no page errors",
+        "pass": true,
+        "details": []
+      }
+    ],
+    "raw": {
+      "setup": {
+        "marker": 0.6428064424229605,
+        "states": {
+          "animating": {
+            "status": "submitted",
+            "paused": false
+          },
+          "paused": {
+            "status": "submitted",
+            "paused": true
+          },
+          "pending": {
+            "status": "pending",
+            "paused": false
+          }
+        },
+        "compiles": 3,
+        "pausedAt": 482.39999999990687
+      },
+      "result": {
+        "marker": 0.6428064424229605,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 797,
+            "states": {
+              "animating": {
+                "status": "submitted",
+                "paused": false
+              },
+              "paused": {
+                "status": "submitted",
+                "paused": true
+              },
+              "pending": {
+                "status": "pending",
+                "paused": false
+              }
+            }
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2814,
+            "states": {
+              "animating": {
+                "status": "suspended",
+                "paused": false
+              },
+              "paused": {
+                "status": "suspended",
+                "paused": true
+              },
+              "pending": {
+                "status": "suspended",
+                "paused": false
+              }
+            }
+          }
+        ],
+        "states": {
+          "animating": {
+            "status": "submitted",
+            "paused": false
+          },
+          "paused": {
+            "status": "submitted",
+            "paused": true
+          },
+          "pending": {
+            "status": "pending",
+            "paused": false
+          }
+        },
+        "completed": {
+          "status": "submitted",
+          "paused": false
+        },
+        "resumed": {
+          "status": "submitted",
+          "paused": false
+        },
+        "pausedAt": 482.39999999990687,
+        "resumedAt": 3531.399999999907,
+        "samples": [
+          [
+            161.69999999995343,
+            5300,
+            1
+          ],
+          [
+            179,
+            22600,
+            1
+          ],
+          [
+            194.69999999995343,
+            38300,
+            1
+          ],
+          [
+            195,
+            15700,
+            2
+          ],
+          [
+            211.5,
+            55100,
+            1
+          ],
+          [
+            211.89999999990687,
+            32600,
+            2
+          ],
+          [
+            228.0999999998603,
+            71699,
+            1
+          ],
+          [
+            228.5,
+            49100,
+            2
+          ],
+          [
+            244.89999999990687,
+            88500,
+            1
+          ],
+          [
+            245.29999999981374,
+            65900,
+            2
+          ],
+          [
+            261.5,
+            105100,
+            1
+          ],
+          [
+            261.69999999995343,
+            82400,
+            2
+          ],
+          [
+            278.19999999995343,
+            121800,
+            1
+          ],
+          [
+            279,
+            99700,
+            2
+          ],
+          [
+            294.89999999990687,
+            138500,
+            1
+          ],
+          [
+            295.29999999981374,
+            116000,
+            2
+          ],
+          [
+            311.5,
+            155100,
+            1
+          ],
+          [
+            311.79999999981374,
+            132500,
+            2
+          ],
+          [
+            328.19999999995343,
+            171699,
+            1
+          ],
+          [
+            328.5,
+            149200,
+            2
+          ],
+          [
+            344.89999999990687,
+            188500,
+            1
+          ],
+          [
+            345.19999999995343,
+            165900,
+            2
+          ],
+          [
+            361.5,
+            205100,
+            1
+          ],
+          [
+            361.89999999990687,
+            182600,
+            2
+          ],
+          [
+            378.0999999998603,
+            221699,
+            1
+          ],
+          [
+            378.39999999990687,
+            199100,
+            2
+          ],
+          [
+            395,
+            238600,
+            1
+          ],
+          [
+            395.89999999990687,
+            216500,
+            2
+          ],
+          [
+            411.5,
+            255000,
+            1
+          ],
+          [
+            411.79999999981374,
+            232500,
+            2
+          ],
+          [
+            428.19999999995343,
+            271800,
+            1
+          ],
+          [
+            428.69999999995343,
+            249300,
+            2
+          ],
+          [
+            445,
+            288500,
+            1
+          ],
+          [
+            445.19999999995343,
+            265900,
+            2
+          ],
+          [
+            461.5999999998603,
+            305100,
+            1
+          ],
+          [
+            461.89999999990687,
+            282500,
+            2
+          ],
+          [
+            478.19999999995343,
+            321699,
+            1
+          ],
+          [
+            478.5999999998603,
+            299300,
+            2
+          ],
+          [
+            494.79999999981374,
+            338399,
+            1
+          ],
+          [
+            495.19999999995343,
+            303100,
+            2
+          ],
+          [
+            511.5,
+            355100,
+            1
+          ],
+          [
+            528.6999999999534,
+            372300,
+            1
+          ],
+          [
+            544.7999999998137,
+            388399,
+            1
+          ],
+          [
+            561.5999999998603,
+            405100,
+            1
+          ],
+          [
+            578.1999999999534,
+            421699,
+            1
+          ],
+          [
+            595.0999999998603,
+            438699,
+            1
+          ],
+          [
+            611.5999999998603,
+            455199,
+            1
+          ],
+          [
+            628.1999999999534,
+            471800,
+            1
+          ],
+          [
+            644.7999999998137,
+            488399,
+            1
+          ],
+          [
+            661.5999999998603,
+            505199,
+            1
+          ],
+          [
+            678.2999999998137,
+            521800,
+            1
+          ],
+          [
+            694.7999999998137,
+            538399,
+            1
+          ],
+          [
+            711.5,
+            555100,
+            1
+          ],
+          [
+            728.1999999999534,
+            571800,
+            1
+          ],
+          [
+            744.8999999999069,
+            588399,
+            1
+          ],
+          [
+            761.5,
+            605000,
+            1
+          ],
+          [
+            778.1999999999534,
+            621800,
+            1
+          ],
+          [
+            2828,
+            654800,
+            1
+          ],
+          [
+            2828.399999999907,
+            303100,
+            2
+          ],
+          [
+            2844.5999999998603,
+            671400,
+            1
+          ],
+          [
+            2861.399999999907,
+            688200,
+            1
+          ],
+          [
+            2878,
+            704800,
+            1
+          ],
+          [
+            2894.6999999999534,
+            721400,
+            1
+          ],
+          [
+            2911.2999999998137,
+            738100,
+            1
+          ],
+          [
+            2928,
+            754700,
+            1
+          ],
+          [
+            2944.7999999998137,
+            771500,
+            1
+          ],
+          [
+            2961.399999999907,
+            788200,
+            1
+          ],
+          [
+            2978,
+            804800,
+            1
+          ],
+          [
+            2994.7999999998137,
+            821500,
+            1
+          ],
+          [
+            3011.399999999907,
+            838200,
+            1
+          ],
+          [
+            3028,
+            854800,
+            1
+          ],
+          [
+            3044.5,
+            871300,
+            1
+          ],
+          [
+            3061.7999999998137,
+            888600,
+            1
+          ],
+          [
+            3078,
+            904800,
+            1
+          ],
+          [
+            3094.899999999907,
+            921700,
+            1
+          ],
+          [
+            3111.5999999998603,
+            938300,
+            1
+          ],
+          [
+            3128.0999999998603,
+            954900,
+            1
+          ],
+          [
+            3144.6999999999534,
+            971500,
+            1
+          ],
+          [
+            3161.5999999998603,
+            988400,
+            1
+          ],
+          [
+            3178,
+            1004800,
+            1
+          ],
+          [
+            3194.6999999999534,
+            1021400,
+            1
+          ],
+          [
+            3211.5999999998603,
+            1038400,
+            1
+          ],
+          [
+            3228,
+            1054800,
+            1
+          ],
+          [
+            3244.5999999998603,
+            1071400,
+            1
+          ],
+          [
+            3244.899999999907,
+            16699,
+            3
+          ],
+          [
+            3261.5,
+            1088300,
+            1
+          ],
+          [
+            3261.7999999998137,
+            33599,
+            3
+          ],
+          [
+            3278.0999999998603,
+            1104800,
+            1
+          ],
+          [
+            3278.2999999998137,
+            50099,
+            3
+          ],
+          [
+            3294.899999999907,
+            1121600,
+            1
+          ],
+          [
+            3295.0999999998603,
+            66800,
+            3
+          ],
+          [
+            3311.399999999907,
+            1138200,
+            1
+          ],
+          [
+            3311.7999999998137,
+            83599,
+            3
+          ],
+          [
+            3328.1999999999534,
+            1155000,
+            1
+          ],
+          [
+            3328.5,
+            100300,
+            3
+          ],
+          [
+            3344.7999999998137,
+            1171600,
+            1
+          ],
+          [
+            3345,
+            116800,
+            3
+          ],
+          [
+            3362.6999999999534,
+            1189400,
+            1
+          ],
+          [
+            3364.6999999999534,
+            136500,
+            3
+          ],
+          [
+            3378.0999999998603,
+            1204900,
+            1
+          ],
+          [
+            3378.2999999998137,
+            150099,
+            3
+          ],
+          [
+            3394.6999999999534,
+            1221500,
+            1
+          ],
+          [
+            3395,
+            166800,
+            3
+          ],
+          [
+            3411.2999999998137,
+            1238100,
+            1
+          ],
+          [
+            3411.5999999998603,
+            183300,
+            3
+          ],
+          [
+            3428,
+            1254800,
+            1
+          ],
+          [
+            3428.1999999999534,
+            200000,
+            3
+          ],
+          [
+            3444.6999999999534,
+            1271400,
+            1
+          ],
+          [
+            3445,
+            216699,
+            3
+          ],
+          [
+            3461.5999999998603,
+            1288400,
+            1
+          ],
+          [
+            3462,
+            233800,
+            3
+          ],
+          [
+            3478.0999999998603,
+            1304900,
+            1
+          ],
+          [
+            3478.399999999907,
+            250199,
+            3
+          ],
+          [
+            3494.6999999999534,
+            1321500,
+            1
+          ],
+          [
+            3495,
+            266800,
+            3
+          ],
+          [
+            3511.399999999907,
+            1338200,
+            1
+          ],
+          [
+            3511.5999999998603,
+            283399,
+            3
+          ],
+          [
+            3529.399999999907,
+            1356200,
+            1
+          ],
+          [
+            3529.6999999999534,
+            301500,
+            3
+          ],
+          [
+            3545.5,
+            1372300,
+            1
+          ],
+          [
+            3545.6999999999534,
+            317500,
+            3
+          ],
+          [
+            3545.7999999998137,
+            317399,
+            2
+          ],
+          [
+            3561.399999999907,
+            1388200,
+            1
+          ],
+          [
+            3561.6999999999534,
+            333500,
+            3
+          ],
+          [
+            3561.899999999907,
+            333499,
+            2
+          ],
+          [
+            3578,
+            1404700,
+            1
+          ],
+          [
+            3578.1999999999534,
+            350000,
+            3
+          ],
+          [
+            3578.399999999907,
+            349999,
+            2
+          ],
+          [
+            3594.7999999998137,
+            1421600,
+            1
+          ],
+          [
+            3595,
+            366800,
+            3
+          ],
+          [
+            3595.1999999999534,
+            366799,
+            2
+          ],
+          [
+            3611.5,
+            1438300,
+            1
+          ],
+          [
+            3611.6999999999534,
+            383500,
+            3
+          ],
+          [
+            3611.899999999907,
+            383499,
+            2
+          ],
+          [
+            3628.0999999998603,
+            1454900,
+            1
+          ],
+          [
+            3628.399999999907,
+            400099,
+            3
+          ],
+          [
+            3628.5,
+            400100,
+            2
+          ],
+          [
+            3644.6999999999534,
+            1471500,
+            1
+          ],
+          [
+            3644.899999999907,
+            416699,
+            3
+          ],
+          [
+            3645,
+            416600,
+            2
+          ],
+          [
+            3661.2999999998137,
+            1488100,
+            1
+          ],
+          [
+            3661.6999999999534,
+            433500,
+            3
+          ],
+          [
+            3661.899999999907,
+            433399,
+            2
+          ],
+          [
+            3678.1999999999534,
+            1505000,
+            1
+          ],
+          [
+            3678.399999999907,
+            450199,
+            3
+          ],
+          [
+            3678.5999999998603,
+            450199,
+            2
+          ],
+          [
+            3694.6999999999534,
+            1521500,
+            1
+          ],
+          [
+            3694.899999999907,
+            466699,
+            3
+          ],
+          [
+            3695.0999999998603,
+            466699,
+            2
+          ],
+          [
+            3711.5999999998603,
+            1538400,
+            1
+          ],
+          [
+            3712,
+            483800,
+            3
+          ],
+          [
+            3712.1999999999534,
+            483799,
+            2
+          ],
+          [
+            3728,
+            1554800,
+            1
+          ],
+          [
+            3728.2999999998137,
+            500099,
+            3
+          ],
+          [
+            3728.5,
+            500100,
+            2
+          ],
+          [
+            3744.6999999999534,
+            1571500,
+            1
+          ],
+          [
+            3744.899999999907,
+            516699,
+            3
+          ],
+          [
+            3745,
+            516600,
+            2
+          ],
+          [
+            3761.5999999998603,
+            1588400,
+            1
+          ],
+          [
+            3761.899999999907,
+            533699,
+            3
+          ],
+          [
+            3761.899999999907,
+            533499,
+            2
+          ],
+          [
+            3778.0999999998603,
+            1604800,
+            1
+          ],
+          [
+            3778.399999999907,
+            550199,
+            3
+          ],
+          [
+            3778.5,
+            550100,
+            2
+          ],
+          [
+            3794.7999999998137,
+            1621600,
+            1
+          ],
+          [
+            3795,
+            566800,
+            3
+          ],
+          [
+            3795.1999999999534,
+            566799,
+            2
+          ],
+          [
+            3811.2999999998137,
+            1638100,
+            1
+          ],
+          [
+            3811.5999999998603,
+            583399,
+            3
+          ],
+          [
+            3811.6999999999534,
+            583299,
+            2
+          ],
+          [
+            3827.899999999907,
+            1654700,
+            1
+          ],
+          [
+            3828.1999999999534,
+            600000,
+            3
+          ],
+          [
+            3828.2999999998137,
+            599899,
+            2
+          ]
+        ],
+        "errors": []
+      }
+    },
+    "size": {
+      "setup": {
+        "marker": 0.3055474549677074,
+        "before": {
+          "changed": "20.5714px",
+          "zero": "20.5714px",
+          "same": "20.5714px"
+        },
+        "states": {
+          "changed": "submitted",
+          "zero": "submitted",
+          "same": "submitted"
+        }
+      },
+      "after": {
+        "marker": 0.3055474549677074,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 189.9000000001397
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2211.3000000000466
+          }
+        ],
+        "result": {
+          "changed": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2212,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2212,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2230.1999999999534,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              },
+              {
+                "at": 2230.1999999999534,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2230.1999999999534,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 37,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "10.2857px"
+            }
+          },
+          "zero": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2212,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2212,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              }
+            ],
+            "firstAttached": null,
+            "attachedAfterRestore": 0,
+            "status": "suspended",
+            "settled": {
+              "attached": false,
+              "width": null
+            }
+          },
+          "same": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2212,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2212,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2230.5,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2230.5,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2230.5,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 37,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "20.5714px"
+            }
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "engine": "firefox",
+    "driver": "Marionette, Playwright Firefox build without its automation config",
+    "version": "146.0.1",
+    "checks": [
+      {
+        "label": "actual restoration: pageshow.persisted and surviving marker",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pagehide": {
+            "persisted": true
+          },
+          "pageshow": {
+            "persisted": true
+          }
+        }
+      },
+      {
+        "label": "no revocation at persisted pagehide or after restore",
+        "pass": true,
+        "details": {
+          "atPagehide": {
+            "animating": {
+              "status": "submitted",
+              "paused": false
+            },
+            "paused": {
+              "status": "submitted",
+              "paused": true
+            },
+            "pending": {
+              "status": "pending",
+              "paused": false
+            }
+          },
+          "afterRestore": {
+            "animating": {
+              "status": "submitted",
+              "paused": false
+            },
+            "paused": {
+              "status": "submitted",
+              "paused": true
+            },
+            "pending": {
+              "status": "pending",
+              "paused": false
+            }
+          }
+        }
+      },
+      {
+        "label": "BF-1: the frozen interval contributes no logical time",
+        "pass": true,
+        "details": {
+          "frozenMs": 2035,
+          "wallGapMs": 2051,
+          "logicalGapMs": 15,
+          "runningMs": 16,
+          "excessMs": -1
+        }
+      },
+      {
+        "label": "pending initialization completes after restore",
+        "pass": true,
+        "details": {
+          "beforeRelease": {
+            "status": "pending",
+            "paused": false
+          },
+          "completed": {
+            "status": "submitted",
+            "paused": false
+          },
+          "compilesAtSetup": 3
+        }
+      },
+      {
+        "label": "explicit pause preserved across restore",
+        "pass": true,
+        "details": {
+          "afterRestore": {
+            "status": "submitted",
+            "paused": true
+          },
+          "held": {
+            "lastBeforePause": 300000,
+            "heldSamples": [
+              [
+                540,
+                310000
+              ],
+              [
+                2892,
+                310000
+              ]
+            ],
+            "heldElapsed": [
+              310000
+            ],
+            "firstAfterResume": [
+              3640,
+              318000
+            ],
+            "resumeExcessMs": 0
+          },
+          "resumed": {
+            "status": "submitted",
+            "paused": false
+          }
+        }
+      },
+      {
+        "label": "no page errors",
+        "pass": true,
+        "details": []
+      },
+      {
+        "label": "reduced motion re-read after restore",
+        "pass": true,
+        "details": {
+          "setup": {
+            "marker": 0.6545588217227671,
+            "reduced": false,
+            "samplesBeforeLeaving": 38
+          },
+          "after": {
+            "marker": 0.6545588217227671,
+            "status": {
+              "status": "submitted",
+              "paused": false
+            },
+            "reduced": true,
+            "samplesInWindow": 0,
+            "errors": []
+          }
+        }
+      },
+      {
+        "label": "non-persisted pagehide revokes",
+        "pass": true,
+        "details": {
+          "trigger": "reload",
+          "before": {
+            "marker": 0.25456880972857754,
+            "status": "submitted"
+          },
+          "after": {
+            "marker": null,
+            "record": {
+              "persisted": false,
+              "status": "destroyed"
+            },
+            "lifecycle": null
+          }
+        }
+      },
+      {
+        "label": "no-store navigation: revocation follows pagehide.persisted",
+        "pass": true,
+        "details": {
+          "cachedNoStorePage": false,
+          "before": {
+            "marker": 0.2870410970210645,
+            "status": "submitted"
+          },
+          "after": {
+            "marker": null,
+            "record": {
+              "persisted": false,
+              "status": "destroyed"
+            },
+            "lifecycle": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: actual restoration",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pageshow": {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2172
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2173,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2173,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2179,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            {
+              "at": 2179,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2179,
+            "attached": true,
+            "width": "10.2857px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "10.2857px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: zero size, no presentation after restore",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2173,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2173,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            }
+          ],
+          "firstAttached": null,
+          "attachedAfterRestore": 0,
+          "status": "suspended",
+          "settled": {
+            "attached": false,
+            "width": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2173,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2173,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2180,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2180,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2180,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "20.5714px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: no page errors",
+        "pass": true,
+        "details": []
+      }
+    ],
+    "raw": {
+      "setup": {
+        "marker": 0.22267066498938115,
+        "states": {
+          "animating": {
+            "status": "submitted",
+            "paused": false
+          },
+          "paused": {
+            "status": "submitted",
+            "paused": true
+          },
+          "pending": {
+            "status": "pending",
+            "paused": false
+          }
+        },
+        "compiles": 3,
+        "pausedAt": 533
+      },
+      "result": {
+        "marker": 0.22267066498938115,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 854,
+            "states": {
+              "animating": {
+                "status": "submitted",
+                "paused": false
+              },
+              "paused": {
+                "status": "submitted",
+                "paused": true
+              },
+              "pending": {
+                "status": "pending",
+                "paused": false
+              }
+            }
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2889,
+            "states": {
+              "animating": {
+                "status": "suspended",
+                "paused": false
+              },
+              "paused": {
+                "status": "suspended",
+                "paused": true
+              },
+              "pending": {
+                "status": "suspended",
+                "paused": false
+              }
+            }
+          }
+        ],
+        "states": {
+          "animating": {
+            "status": "submitted",
+            "paused": false
+          },
+          "paused": {
+            "status": "submitted",
+            "paused": true
+          },
+          "pending": {
+            "status": "pending",
+            "paused": false
+          }
+        },
+        "completed": {
+          "status": "submitted",
+          "paused": false
+        },
+        "resumed": {
+          "status": "submitted",
+          "paused": false
+        },
+        "pausedAt": 533,
+        "resumedAt": 3632,
+        "samples": [
+          [
+            206,
+            16000,
+            1
+          ],
+          [
+            223,
+            33000,
+            1
+          ],
+          [
+            240,
+            50000,
+            1
+          ],
+          [
+            240,
+            17000,
+            2
+          ],
+          [
+            258,
+            68000,
+            1
+          ],
+          [
+            259,
+            36000,
+            2
+          ],
+          [
+            273,
+            83000,
+            1
+          ],
+          [
+            274,
+            51000,
+            2
+          ],
+          [
+            290,
+            100000,
+            1
+          ],
+          [
+            291,
+            68000,
+            2
+          ],
+          [
+            306,
+            116000,
+            1
+          ],
+          [
+            307,
+            84000,
+            2
+          ],
+          [
+            324,
+            134000,
+            1
+          ],
+          [
+            324,
+            101000,
+            2
+          ],
+          [
+            340,
+            150000,
+            1
+          ],
+          [
+            341,
+            118000,
+            2
+          ],
+          [
+            356,
+            166000,
+            1
+          ],
+          [
+            357,
+            134000,
+            2
+          ],
+          [
+            373,
+            183000,
+            1
+          ],
+          [
+            374,
+            151000,
+            2
+          ],
+          [
+            390,
+            200000,
+            1
+          ],
+          [
+            390,
+            167000,
+            2
+          ],
+          [
+            407,
+            217000,
+            1
+          ],
+          [
+            408,
+            185000,
+            2
+          ],
+          [
+            423,
+            233000,
+            1
+          ],
+          [
+            423,
+            200000,
+            2
+          ],
+          [
+            440,
+            250000,
+            1
+          ],
+          [
+            440,
+            217000,
+            2
+          ],
+          [
+            456,
+            266000,
+            1
+          ],
+          [
+            456,
+            233000,
+            2
+          ],
+          [
+            474,
+            284000,
+            1
+          ],
+          [
+            474,
+            251000,
+            2
+          ],
+          [
+            490,
+            300000,
+            1
+          ],
+          [
+            490,
+            267000,
+            2
+          ],
+          [
+            506,
+            316000,
+            1
+          ],
+          [
+            506,
+            283000,
+            2
+          ],
+          [
+            523,
+            333000,
+            1
+          ],
+          [
+            523,
+            300000,
+            2
+          ],
+          [
+            539,
+            349000,
+            1
+          ],
+          [
+            540,
+            310000,
+            2
+          ],
+          [
+            556,
+            366000,
+            1
+          ],
+          [
+            572,
+            382000,
+            1
+          ],
+          [
+            591,
+            401000,
+            1
+          ],
+          [
+            606,
+            416000,
+            1
+          ],
+          [
+            623,
+            433000,
+            1
+          ],
+          [
+            639,
+            449000,
+            1
+          ],
+          [
+            657,
+            467000,
+            1
+          ],
+          [
+            673,
+            483000,
+            1
+          ],
+          [
+            690,
+            500000,
+            1
+          ],
+          [
+            706,
+            516000,
+            1
+          ],
+          [
+            723,
+            533000,
+            1
+          ],
+          [
+            740,
+            550000,
+            1
+          ],
+          [
+            756,
+            566000,
+            1
+          ],
+          [
+            773,
+            583000,
+            1
+          ],
+          [
+            790,
+            600000,
+            1
+          ],
+          [
+            807,
+            617000,
+            1
+          ],
+          [
+            823,
+            633000,
+            1
+          ],
+          [
+            840,
+            650000,
+            1
+          ],
+          [
+            2891,
+            665000,
+            1
+          ],
+          [
+            2892,
+            310000,
+            2
+          ],
+          [
+            2906,
+            681000,
+            1
+          ],
+          [
+            2923,
+            698000,
+            1
+          ],
+          [
+            2940,
+            715000,
+            1
+          ],
+          [
+            2956,
+            731000,
+            1
+          ],
+          [
+            2973,
+            748000,
+            1
+          ],
+          [
+            2989,
+            764000,
+            1
+          ],
+          [
+            3007,
+            782000,
+            1
+          ],
+          [
+            3023,
+            798000,
+            1
+          ],
+          [
+            3040,
+            815000,
+            1
+          ],
+          [
+            3056,
+            831000,
+            1
+          ],
+          [
+            3072,
+            847000,
+            1
+          ],
+          [
+            3090,
+            864000,
+            1
+          ],
+          [
+            3106,
+            881000,
+            1
+          ],
+          [
+            3123,
+            898000,
+            1
+          ],
+          [
+            3139,
+            914000,
+            1
+          ],
+          [
+            3157,
+            932000,
+            1
+          ],
+          [
+            3173,
+            948000,
+            1
+          ],
+          [
+            3189,
+            964000,
+            1
+          ],
+          [
+            3206,
+            981000,
+            1
+          ],
+          [
+            3223,
+            998000,
+            1
+          ],
+          [
+            3240,
+            1015000,
+            1
+          ],
+          [
+            3256,
+            1031000,
+            1
+          ],
+          [
+            3273,
+            1048000,
+            1
+          ],
+          [
+            3290,
+            1065000,
+            1
+          ],
+          [
+            3306,
+            1081000,
+            1
+          ],
+          [
+            3323,
+            1098000,
+            1
+          ],
+          [
+            3339,
+            1114000,
+            1
+          ],
+          [
+            3339,
+            16000,
+            3
+          ],
+          [
+            3357,
+            1132000,
+            1
+          ],
+          [
+            3357,
+            34000,
+            3
+          ],
+          [
+            3373,
+            1148000,
+            1
+          ],
+          [
+            3373,
+            50000,
+            3
+          ],
+          [
+            3390,
+            1165000,
+            1
+          ],
+          [
+            3390,
+            67000,
+            3
+          ],
+          [
+            3406,
+            1181000,
+            1
+          ],
+          [
+            3407,
+            84000,
+            3
+          ],
+          [
+            3423,
+            1198000,
+            1
+          ],
+          [
+            3425,
+            102000,
+            3
+          ],
+          [
+            3440,
+            1215000,
+            1
+          ],
+          [
+            3440,
+            117000,
+            3
+          ],
+          [
+            3457,
+            1232000,
+            1
+          ],
+          [
+            3457,
+            134000,
+            3
+          ],
+          [
+            3473,
+            1248000,
+            1
+          ],
+          [
+            3474,
+            151000,
+            3
+          ],
+          [
+            3490,
+            1265000,
+            1
+          ],
+          [
+            3490,
+            167000,
+            3
+          ],
+          [
+            3507,
+            1282000,
+            1
+          ],
+          [
+            3507,
+            184000,
+            3
+          ],
+          [
+            3523,
+            1298000,
+            1
+          ],
+          [
+            3523,
+            200000,
+            3
+          ],
+          [
+            3540,
+            1315000,
+            1
+          ],
+          [
+            3540,
+            217000,
+            3
+          ],
+          [
+            3556,
+            1331000,
+            1
+          ],
+          [
+            3556,
+            233000,
+            3
+          ],
+          [
+            3573,
+            1348000,
+            1
+          ],
+          [
+            3573,
+            250000,
+            3
+          ],
+          [
+            3590,
+            1365000,
+            1
+          ],
+          [
+            3590,
+            267000,
+            3
+          ],
+          [
+            3607,
+            1382000,
+            1
+          ],
+          [
+            3607,
+            284000,
+            3
+          ],
+          [
+            3623,
+            1398000,
+            1
+          ],
+          [
+            3623,
+            300000,
+            3
+          ],
+          [
+            3639,
+            1414000,
+            1
+          ],
+          [
+            3640,
+            317000,
+            3
+          ],
+          [
+            3640,
+            318000,
+            2
+          ],
+          [
+            3657,
+            1432000,
+            1
+          ],
+          [
+            3657,
+            334000,
+            3
+          ],
+          [
+            3657,
+            335000,
+            2
+          ],
+          [
+            3672,
+            1447000,
+            1
+          ],
+          [
+            3673,
+            350000,
+            3
+          ],
+          [
+            3673,
+            351000,
+            2
+          ],
+          [
+            3690,
+            1465000,
+            1
+          ],
+          [
+            3690,
+            367000,
+            3
+          ],
+          [
+            3691,
+            369000,
+            2
+          ],
+          [
+            3706,
+            1481000,
+            1
+          ],
+          [
+            3706,
+            383000,
+            3
+          ],
+          [
+            3707,
+            385000,
+            2
+          ],
+          [
+            3723,
+            1498000,
+            1
+          ],
+          [
+            3723,
+            400000,
+            3
+          ],
+          [
+            3724,
+            402000,
+            2
+          ],
+          [
+            3739,
+            1514000,
+            1
+          ],
+          [
+            3739,
+            416000,
+            3
+          ],
+          [
+            3740,
+            418000,
+            2
+          ],
+          [
+            3757,
+            1532000,
+            1
+          ],
+          [
+            3757,
+            434000,
+            3
+          ],
+          [
+            3757,
+            435000,
+            2
+          ],
+          [
+            3773,
+            1548000,
+            1
+          ],
+          [
+            3773,
+            450000,
+            3
+          ],
+          [
+            3774,
+            452000,
+            2
+          ],
+          [
+            3790,
+            1565000,
+            1
+          ],
+          [
+            3790,
+            467000,
+            3
+          ],
+          [
+            3790,
+            468000,
+            2
+          ],
+          [
+            3806,
+            1581000,
+            1
+          ],
+          [
+            3806,
+            483000,
+            3
+          ],
+          [
+            3807,
+            485000,
+            2
+          ],
+          [
+            3824,
+            1599000,
+            1
+          ],
+          [
+            3824,
+            501000,
+            3
+          ],
+          [
+            3824,
+            502000,
+            2
+          ],
+          [
+            3840,
+            1615000,
+            1
+          ],
+          [
+            3840,
+            517000,
+            3
+          ],
+          [
+            3841,
+            519000,
+            2
+          ],
+          [
+            3857,
+            1632000,
+            1
+          ],
+          [
+            3858,
+            535000,
+            3
+          ],
+          [
+            3859,
+            537000,
+            2
+          ],
+          [
+            3873,
+            1648000,
+            1
+          ],
+          [
+            3873,
+            550000,
+            3
+          ],
+          [
+            3873,
+            551000,
+            2
+          ],
+          [
+            3889,
+            1664000,
+            1
+          ],
+          [
+            3889,
+            566000,
+            3
+          ],
+          [
+            3889,
+            567000,
+            2
+          ],
+          [
+            3906,
+            1681000,
+            1
+          ],
+          [
+            3907,
+            584000,
+            3
+          ],
+          [
+            3907,
+            585000,
+            2
+          ],
+          [
+            3922,
+            1697000,
+            1
+          ],
+          [
+            3923,
+            600000,
+            3
+          ],
+          [
+            3923,
+            601000,
+            2
+          ]
+        ],
+        "errors": []
+      }
+    },
+    "size": {
+      "setup": {
+        "marker": 0.6422474176464636,
+        "before": {
+          "changed": "20.5714px",
+          "zero": "20.5714px",
+          "same": "20.5714px"
+        },
+        "states": {
+          "changed": "submitted",
+          "zero": "submitted",
+          "same": "submitted"
+        }
+      },
+      "after": {
+        "marker": 0.6422474176464636,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 136
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2172
+          }
+        ],
+        "result": {
+          "changed": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2173,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2173,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2179,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              },
+              {
+                "at": 2179,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2179,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "10.2857px"
+            }
+          },
+          "zero": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2173,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2173,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              }
+            ],
+            "firstAttached": null,
+            "attachedAfterRestore": 0,
+            "status": "suspended",
+            "settled": {
+              "attached": false,
+              "width": null
+            }
+          },
+          "same": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2173,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2173,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2180,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2180,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2180,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "20.5714px"
+            }
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "engine": "webkit",
+    "driver": "WPEWebDriver with Playwright's WPE MiniBrowser",
+    "version": "MiniBrowser 2.51.4 (Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15)",
+    "checks": [
+      {
+        "label": "actual restoration: pageshow.persisted and surviving marker",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pagehide": {
+            "persisted": true
+          },
+          "pageshow": {
+            "persisted": true
+          }
+        }
+      },
+      {
+        "label": "no revocation at persisted pagehide or after restore",
+        "pass": true,
+        "details": {
+          "atPagehide": {
+            "animating": {
+              "status": "submitted",
+              "paused": false
+            },
+            "paused": {
+              "status": "submitted",
+              "paused": true
+            },
+            "pending": {
+              "status": "pending",
+              "paused": false
+            }
+          },
+          "afterRestore": {
+            "animating": {
+              "status": "submitted",
+              "paused": false
+            },
+            "paused": {
+              "status": "submitted",
+              "paused": true
+            },
+            "pending": {
+              "status": "pending",
+              "paused": false
+            }
+          }
+        }
+      },
+      {
+        "label": "BF-1: the frozen interval contributes no logical time",
+        "pass": true,
+        "details": {
+          "frozenMs": 2024,
+          "wallGapMs": 2051,
+          "logicalGapMs": 28,
+          "runningMs": 27.000000000000114,
+          "excessMs": 0.9999999999998863
+        }
+      },
+      {
+        "label": "pending initialization completes after restore",
+        "pass": true,
+        "details": {
+          "beforeRelease": {
+            "status": "pending",
+            "paused": false
+          },
+          "completed": {
+            "status": "submitted",
+            "paused": false
+          },
+          "compilesAtSetup": 3
+        }
+      },
+      {
+        "label": "explicit pause preserved across restore",
+        "pass": true,
+        "details": {
+          "afterRestore": {
+            "status": "submitted",
+            "paused": true
+          },
+          "held": {
+            "lastBeforePause": 290000,
+            "heldSamples": [
+              [
+                515,
+                303000
+              ],
+              [
+                2856,
+                303000
+              ]
+            ],
+            "heldElapsed": [
+              303000
+            ],
+            "firstAfterResume": [
+              3569,
+              308000
+            ],
+            "resumeExcessMs": 0
+          },
+          "resumed": {
+            "status": "submitted",
+            "paused": false
+          }
+        }
+      },
+      {
+        "label": "no page errors",
+        "pass": true,
+        "details": []
+      },
+      {
+        "label": "reduced motion re-read after restore",
+        "pass": false,
+        "details": {
+          "blocked": true,
+          "reason": "WPEWebDriver offers no preference emulation",
+          "observed": {
+            "url": "http://127.0.0.1:42791/blank",
+            "marker": null,
+            "lifecycle": [],
+            "navigation": "navigate"
+          }
+        }
+      },
+      {
+        "label": "non-persisted pagehide revokes",
+        "pass": true,
+        "details": {
+          "trigger": "reload",
+          "before": {
+            "marker": 0.0981219970249051,
+            "status": "submitted"
+          },
+          "after": {
+            "marker": null,
+            "record": {
+              "persisted": false,
+              "status": "destroyed"
+            },
+            "lifecycle": null
+          }
+        }
+      },
+      {
+        "label": "no-store navigation: revocation follows pagehide.persisted",
+        "pass": true,
+        "details": {
+          "cachedNoStorePage": true,
+          "before": {
+            "marker": 0.2323649307550809,
+            "status": "submitted"
+          },
+          "after": {
+            "marker": 0.2323649307550809,
+            "record": {
+              "persisted": true,
+              "status": "submitted"
+            },
+            "lifecycle": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: actual restoration",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pageshow": {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2224
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+        "pass": true,
+        "details": {
+          "before": "20.571429px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2225,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2225,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2239,
+              "attached": true,
+              "width": "10.285714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2239,
+              "attached": true,
+              "width": "10.285714px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2239,
+            "attached": true,
+            "width": "10.285714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "10.285714px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: zero size, no presentation after restore",
+        "pass": true,
+        "details": {
+          "before": "20.571429px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2225,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2225,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            }
+          ],
+          "firstAttached": null,
+          "attachedAfterRestore": 0,
+          "status": "suspended",
+          "settled": {
+            "attached": false,
+            "width": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+        "pass": true,
+        "details": {
+          "before": "20.571429px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2225,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2225,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2239,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            {
+              "at": 2239,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2239,
+            "attached": true,
+            "width": "20.571429px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "20.571429px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: no page errors",
+        "pass": true,
+        "details": []
+      }
+    ],
+    "raw": {
+      "setup": {
+        "marker": 0.8388930533848319,
+        "states": {
+          "animating": {
+            "status": "submitted",
+            "paused": false
+          },
+          "paused": {
+            "status": "submitted",
+            "paused": true
+          },
+          "pending": {
+            "status": "pending",
+            "paused": false
+          }
+        },
+        "compiles": 3,
+        "pausedAt": 511
+      },
+      "result": {
+        "marker": 0.8388930533848319,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 820.0000000000001,
+            "states": {
+              "animating": {
+                "status": "submitted",
+                "paused": false
+              },
+              "paused": {
+                "status": "submitted",
+                "paused": true
+              },
+              "pending": {
+                "status": "pending",
+                "paused": false
+              }
+            }
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2844,
+            "states": {
+              "animating": {
+                "status": "suspended",
+                "paused": false
+              },
+              "paused": {
+                "status": "suspended",
+                "paused": true
+              },
+              "pending": {
+                "status": "suspended",
+                "paused": false
+              }
+            }
+          }
+        ],
+        "states": {
+          "animating": {
+            "status": "submitted",
+            "paused": false
+          },
+          "paused": {
+            "status": "submitted",
+            "paused": true
+          },
+          "pending": {
+            "status": "pending",
+            "paused": false
+          }
+        },
+        "completed": {
+          "status": "submitted",
+          "paused": false
+        },
+        "resumed": {
+          "status": "submitted",
+          "paused": false
+        },
+        "pausedAt": 511,
+        "resumedAt": 3564,
+        "samples": [
+          [
+            191,
+            33000,
+            1
+          ],
+          [
+            207.00000000000003,
+            49000,
+            1
+          ],
+          [
+            223,
+            65000,
+            1
+          ],
+          [
+            224,
+            15999,
+            2
+          ],
+          [
+            239.00000000000003,
+            81000,
+            1
+          ],
+          [
+            240,
+            31999,
+            2
+          ],
+          [
+            256,
+            98000,
+            1
+          ],
+          [
+            257,
+            48999,
+            2
+          ],
+          [
+            272,
+            114000,
+            1
+          ],
+          [
+            272,
+            63999,
+            2
+          ],
+          [
+            288.00000000000006,
+            130000,
+            1
+          ],
+          [
+            289,
+            80999,
+            2
+          ],
+          [
+            304,
+            146000,
+            1
+          ],
+          [
+            306,
+            97999,
+            2
+          ],
+          [
+            320,
+            162000,
+            1
+          ],
+          [
+            321,
+            112999,
+            2
+          ],
+          [
+            338,
+            180000,
+            1
+          ],
+          [
+            339,
+            130999,
+            2
+          ],
+          [
+            352,
+            194000,
+            1
+          ],
+          [
+            353,
+            144999,
+            2
+          ],
+          [
+            369,
+            211000,
+            1
+          ],
+          [
+            369,
+            160999,
+            2
+          ],
+          [
+            385,
+            227000,
+            1
+          ],
+          [
+            385,
+            176999,
+            2
+          ],
+          [
+            401,
+            243000,
+            1
+          ],
+          [
+            401,
+            192999,
+            2
+          ],
+          [
+            417,
+            259000,
+            1
+          ],
+          [
+            418,
+            209999,
+            2
+          ],
+          [
+            433,
+            275000,
+            1
+          ],
+          [
+            434,
+            225999,
+            2
+          ],
+          [
+            450,
+            292000,
+            1
+          ],
+          [
+            450,
+            241999,
+            2
+          ],
+          [
+            466,
+            308000,
+            1
+          ],
+          [
+            466,
+            258000,
+            2
+          ],
+          [
+            482,
+            324000,
+            1
+          ],
+          [
+            482,
+            274000,
+            2
+          ],
+          [
+            498,
+            340000,
+            1
+          ],
+          [
+            498,
+            290000,
+            2
+          ],
+          [
+            514,
+            356000,
+            1
+          ],
+          [
+            515,
+            303000,
+            2
+          ],
+          [
+            530,
+            372000,
+            1
+          ],
+          [
+            547,
+            389000,
+            1
+          ],
+          [
+            563,
+            405000,
+            1
+          ],
+          [
+            579,
+            421000,
+            1
+          ],
+          [
+            595,
+            437000,
+            1
+          ],
+          [
+            611,
+            453000,
+            1
+          ],
+          [
+            627,
+            469000,
+            1
+          ],
+          [
+            644,
+            486000,
+            1
+          ],
+          [
+            660,
+            502000,
+            1
+          ],
+          [
+            676,
+            518000,
+            1
+          ],
+          [
+            692.0000000000001,
+            534000,
+            1
+          ],
+          [
+            708,
+            550000,
+            1
+          ],
+          [
+            724,
+            566000,
+            1
+          ],
+          [
+            741,
+            583000,
+            1
+          ],
+          [
+            757,
+            599000,
+            1
+          ],
+          [
+            773,
+            615000,
+            1
+          ],
+          [
+            789,
+            631000,
+            1
+          ],
+          [
+            805,
+            647000,
+            1
+          ],
+          [
+            2856,
+            675000,
+            1
+          ],
+          [
+            2856,
+            303000,
+            2
+          ],
+          [
+            2872,
+            691000,
+            1
+          ],
+          [
+            2888,
+            707000,
+            1
+          ],
+          [
+            2904,
+            723000,
+            1
+          ],
+          [
+            2921.0000000000005,
+            740000,
+            1
+          ],
+          [
+            2937.0000000000005,
+            756000,
+            1
+          ],
+          [
+            2953,
+            772000,
+            1
+          ],
+          [
+            2970,
+            789000,
+            1
+          ],
+          [
+            2986,
+            805000,
+            1
+          ],
+          [
+            3002,
+            821000,
+            1
+          ],
+          [
+            3019,
+            838000,
+            1
+          ],
+          [
+            3035,
+            854000,
+            1
+          ],
+          [
+            3051,
+            870000,
+            1
+          ],
+          [
+            3067,
+            886000,
+            1
+          ],
+          [
+            3083,
+            902000,
+            1
+          ],
+          [
+            3100,
+            919000,
+            1
+          ],
+          [
+            3116,
+            935000,
+            1
+          ],
+          [
+            3132,
+            951000,
+            1
+          ],
+          [
+            3149,
+            968000,
+            1
+          ],
+          [
+            3164,
+            983000,
+            1
+          ],
+          [
+            3180,
+            999000,
+            1
+          ],
+          [
+            3197,
+            1016000,
+            1
+          ],
+          [
+            3213,
+            1032000,
+            1
+          ],
+          [
+            3229,
+            1048000,
+            1
+          ],
+          [
+            3245,
+            1064000,
+            1
+          ],
+          [
+            3261,
+            1080000,
+            1
+          ],
+          [
+            3278,
+            1097000,
+            1
+          ],
+          [
+            3278,
+            16000,
+            3
+          ],
+          [
+            3294,
+            1113000,
+            1
+          ],
+          [
+            3294,
+            32000,
+            3
+          ],
+          [
+            3310,
+            1129000,
+            1
+          ],
+          [
+            3310,
+            48000,
+            3
+          ],
+          [
+            3326,
+            1145000,
+            1
+          ],
+          [
+            3326,
+            64000,
+            3
+          ],
+          [
+            3342,
+            1161000,
+            1
+          ],
+          [
+            3342,
+            80000,
+            3
+          ],
+          [
+            3358,
+            1177000,
+            1
+          ],
+          [
+            3359,
+            97000,
+            3
+          ],
+          [
+            3375,
+            1194000,
+            1
+          ],
+          [
+            3375,
+            113000,
+            3
+          ],
+          [
+            3391,
+            1210000,
+            1
+          ],
+          [
+            3391,
+            129000,
+            3
+          ],
+          [
+            3407,
+            1226000,
+            1
+          ],
+          [
+            3407,
+            145000,
+            3
+          ],
+          [
+            3423,
+            1242000,
+            1
+          ],
+          [
+            3423,
+            161000,
+            3
+          ],
+          [
+            3439,
+            1258000,
+            1
+          ],
+          [
+            3439,
+            177000,
+            3
+          ],
+          [
+            3455,
+            1274000,
+            1
+          ],
+          [
+            3456,
+            194000,
+            3
+          ],
+          [
+            3472,
+            1291000,
+            1
+          ],
+          [
+            3472,
+            210000,
+            3
+          ],
+          [
+            3488,
+            1307000,
+            1
+          ],
+          [
+            3488,
+            226000,
+            3
+          ],
+          [
+            3504,
+            1323000,
+            1
+          ],
+          [
+            3504,
+            242000,
+            3
+          ],
+          [
+            3520,
+            1339000,
+            1
+          ],
+          [
+            3521,
+            259000,
+            3
+          ],
+          [
+            3537,
+            1356000,
+            1
+          ],
+          [
+            3537,
+            275000,
+            3
+          ],
+          [
+            3553,
+            1372000,
+            1
+          ],
+          [
+            3553,
+            291000,
+            3
+          ],
+          [
+            3569,
+            1388000,
+            1
+          ],
+          [
+            3569,
+            307000,
+            3
+          ],
+          [
+            3569,
+            308000,
+            2
+          ],
+          [
+            3585,
+            1404000,
+            1
+          ],
+          [
+            3586,
+            324000,
+            3
+          ],
+          [
+            3586,
+            325000,
+            2
+          ],
+          [
+            3601,
+            1420000,
+            1
+          ],
+          [
+            3602,
+            340000,
+            3
+          ],
+          [
+            3602,
+            341000,
+            2
+          ],
+          [
+            3618,
+            1437000,
+            1
+          ],
+          [
+            3618,
+            356000,
+            3
+          ],
+          [
+            3618,
+            357000,
+            2
+          ],
+          [
+            3634,
+            1453000,
+            1
+          ],
+          [
+            3634,
+            372000,
+            3
+          ],
+          [
+            3635.0000000000005,
+            374000,
+            2
+          ],
+          [
+            3652,
+            1471000,
+            1
+          ],
+          [
+            3652,
+            390000,
+            3
+          ],
+          [
+            3653,
+            392000,
+            2
+          ],
+          [
+            3668,
+            1487000,
+            1
+          ],
+          [
+            3668,
+            406000,
+            3
+          ],
+          [
+            3668,
+            407000,
+            2
+          ],
+          [
+            3684,
+            1503000,
+            1
+          ],
+          [
+            3685,
+            423000,
+            3
+          ],
+          [
+            3685,
+            424000,
+            2
+          ],
+          [
+            3701,
+            1519000,
+            1
+          ],
+          [
+            3701,
+            439000,
+            3
+          ],
+          [
+            3701,
+            440000,
+            2
+          ],
+          [
+            3717,
+            1536000,
+            1
+          ],
+          [
+            3717,
+            455000,
+            3
+          ],
+          [
+            3717,
+            456000,
+            2
+          ],
+          [
+            3733,
+            1552000,
+            1
+          ],
+          [
+            3733,
+            471000,
+            3
+          ],
+          [
+            3733,
+            472000,
+            2
+          ],
+          [
+            3749,
+            1568000,
+            1
+          ],
+          [
+            3750,
+            488000,
+            3
+          ],
+          [
+            3750,
+            489000,
+            2
+          ],
+          [
+            3766,
+            1585000,
+            1
+          ],
+          [
+            3767,
+            505000,
+            3
+          ],
+          [
+            3767,
+            506000,
+            2
+          ],
+          [
+            3782,
+            1601000,
+            1
+          ],
+          [
+            3782,
+            520000,
+            3
+          ],
+          [
+            3782,
+            521000,
+            2
+          ],
+          [
+            3798,
+            1617000,
+            1
+          ],
+          [
+            3798,
+            536000,
+            3
+          ],
+          [
+            3798,
+            537000,
+            2
+          ],
+          [
+            3814,
+            1633000,
+            1
+          ],
+          [
+            3814,
+            552000,
+            3
+          ],
+          [
+            3814,
+            553000,
+            2
+          ],
+          [
+            3830,
+            1649000,
+            1
+          ],
+          [
+            3830,
+            568000,
+            3
+          ],
+          [
+            3830,
+            569000,
+            2
+          ],
+          [
+            3846,
+            1665000,
+            1
+          ],
+          [
+            3846,
+            584000,
+            3
+          ],
+          [
+            3846,
+            585000,
+            2
+          ],
+          [
+            3862,
+            1681000,
+            1
+          ],
+          [
+            3863,
+            601000,
+            3
+          ],
+          [
+            3863,
+            602000,
+            2
+          ]
+        ],
+        "errors": []
+      }
+    },
+    "size": {
+      "setup": {
+        "marker": 0.45010409035052135,
+        "before": {
+          "changed": "20.571429px",
+          "zero": "20.571429px",
+          "same": "20.571429px"
+        },
+        "states": {
+          "changed": "submitted",
+          "zero": "submitted",
+          "same": "submitted"
+        }
+      },
+      "after": {
+        "marker": 0.45010409035052135,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 214
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2224
+          }
+        ],
+        "result": {
+          "changed": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2225,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2225,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2239,
+                "attached": true,
+                "width": "10.285714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2239,
+                "attached": true,
+                "width": "10.285714px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2239,
+              "attached": true,
+              "width": "10.285714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "10.285714px"
+            }
+          },
+          "zero": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2225,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2225,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              }
+            ],
+            "firstAttached": null,
+            "attachedAfterRestore": 0,
+            "status": "suspended",
+            "settled": {
+              "attached": false,
+              "width": null
+            }
+          },
+          "same": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2225,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2225,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2239,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              },
+              {
+                "at": 2239,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2239,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "20.571429px"
+            }
+          }
+        },
+        "errors": []
+      }
+    }
+  }
+]

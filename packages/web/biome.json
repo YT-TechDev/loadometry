@@ -2,6 +2,7 @@
   "files": {
     "includes": [
       "**",
+      "!src/public/declarations.d.ts",
       "!package-lock.json",
       "!!dist",
       "!!node_modules",

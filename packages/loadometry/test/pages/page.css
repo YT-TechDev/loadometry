@@ -1,0 +1,26 @@
+html,
+body {
+  margin: 0;
+  background: #fff;
+}
+.slot {
+  position: absolute;
+  width: 240px;
+  height: 160px;
+  border: 0;
+  padding: 0;
+}
+.under {
+  position: absolute;
+  width: 240px;
+  height: 160px;
+}
+.passthrough {
+  pointer-events: none;
+}
+iframe {
+  position: absolute;
+  border: 0;
+  width: 280px;
+  height: 200px;
+}

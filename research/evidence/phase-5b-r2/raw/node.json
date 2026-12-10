@@ -1,0 +1,174 @@
+{
+  "node": "v24.22.3",
+  "results": [
+    {
+      "engine": "node",
+      "item": 5,
+      "name": "import does no timer, network or Wasm work and changes no global",
+      "pass": true,
+      "details": {
+        "counts": {},
+        "unattributed": [],
+        "changes": [],
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "window": "undefined",
+        "absentTokens": [
+          "fetch",
+          "XMLHttpRequest",
+          "import(",
+          "WebSocket",
+          "sendBeacon",
+          "EventSource",
+          "Worker",
+          "eval(",
+          "Function(",
+          "importScripts"
+        ]
+      }
+    },
+    {
+      "engine": "node",
+      "item": 5,
+      "name": "import without AbortController succeeds and keeps the admission order",
+      "pass": true,
+      "details": {
+        "missing": [
+          "AbortController"
+        ],
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "normalize": "accepted",
+        "invalidConfig": "invalid-config",
+        "unsupportedPreset": "unsupported-config",
+        "missingContainer": "invalid-config",
+        "valid": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "node",
+      "item": 5,
+      "name": "import without WebAssembly succeeds and keeps the admission order",
+      "pass": true,
+      "details": {
+        "missing": [
+          "WebAssembly"
+        ],
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "normalize": "accepted",
+        "invalidConfig": "invalid-config",
+        "unsupportedPreset": "unsupported-config",
+        "missingContainer": "invalid-config",
+        "valid": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "node",
+      "item": 5,
+      "name": "import without AbortController, AbortSignal, WebAssembly, atob succeeds and keeps the admission order",
+      "pass": true,
+      "details": {
+        "missing": [
+          "AbortController",
+          "AbortSignal",
+          "WebAssembly",
+          "atob"
+        ],
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "normalize": "accepted",
+        "invalidConfig": "invalid-config",
+        "unsupportedPreset": "unsupported-config",
+        "missingContainer": "invalid-config",
+        "valid": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "node",
+      "item": 1,
+      "name": "exactly three exports and the LoaderError model",
+      "pass": true,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "name": "LoaderError",
+        "code": "invalid-config"
+      }
+    },
+    {
+      "engine": "node",
+      "item": 1,
+      "name": "server creation: B is unsupported-environment and A takes precedence",
+      "pass": true,
+      "details": {
+        "valid config, container undefined": "unsupported-environment",
+        "valid config, object container": "unsupported-environment",
+        "repeated": "unsupported-environment",
+        "invalid config (A > B)": "invalid-config",
+        "unsupported config (A > B)": "unsupported-config",
+        "options null (A)": "invalid-config",
+        "container missing (A > B)": "invalid-config",
+        "container inherited (A > B)": "invalid-config",
+        "container accessor (A > B)": "invalid-config"
+      }
+    },
+    {
+      "engine": "node",
+      "item": 3,
+      "name": "P-8 matrix through normalizeConfig and options admission",
+      "pass": true,
+      "details": {
+        "orbit count undefined": "accepted",
+        "version undefined": "accepted",
+        "playback undefined": "accepted",
+        "object undefined": "accepted",
+        "camera undefined": "accepted",
+        "playback.speed undefined": "accepted",
+        "camera.motion undefined": "accepted",
+        "angleDeg undefined": "accepted",
+        "block track undefined": "accepted",
+        "unknown key undefined": "invalid-config",
+        "foreign geometry undefined": "invalid-config",
+        "block camera undefined": "unsupported-config",
+        "block camera {}": "unsupported-config",
+        "material undefined": "unsupported-config",
+        "material {}": "unsupported-config",
+        "preset undefined": "invalid-config",
+        "preset missing": "invalid-config",
+        "orbit axis undefined": "invalid-config",
+        "fixed durationMs undefined": "invalid-config",
+        "fixed durationMs 1": "invalid-config",
+        "accessor returning undefined": "invalid-config",
+        "accessor returning valid data": "invalid-config",
+        "inherited settings": "invalid-config",
+        "symbol key": "invalid-config",
+        "cycle": "invalid-config",
+        "non-JSON value": "invalid-config",
+        "config undefined": "invalid-config",
+        "options: delayMs undefined": "unsupported-environment",
+        "options: unknown option": "invalid-config",
+        "options: unknown option undefined": "invalid-config",
+        "options: option accessor": "invalid-config",
+        "options: config undefined": "invalid-config",
+        "options: config missing": "invalid-config",
+        "options: container undefined": "unsupported-environment"
+      }
+    }
+  ]
+}

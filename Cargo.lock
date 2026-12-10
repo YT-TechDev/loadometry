@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "loadometry-core"
 version = "0.1.0"
+
+[[package]]
+name = "loadometry-wasm"
+version = "0.1.0"
+dependencies = [
+ "loadometry-core",
+]

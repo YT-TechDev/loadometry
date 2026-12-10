@@ -1,0 +1,16 @@
+{
+  "name": "loadometry",
+  "version": "0.1.0-dev.0",
+  "description": "Geometry in Motion: lightweight, framework-independent 3D loading motion for the Web.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "sideEffects": false,
+  "private": true
+}

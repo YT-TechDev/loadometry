@@ -1,5 +1,6 @@
 import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Surface } from "./host.js";
+import { names, svgMountStyle, svgRootStyle } from "./surface-style.js";
 import { svgFaceCount, usableSvgExtent } from "./svg-geometry.js";
 
 const mint = ["#168b85", "#55c7ad", "#236375"] as const;
@@ -75,17 +76,19 @@ function allocate(dom: ReturnType<typeof enrolled>) {
   dom.attr(mount, "data-loadometry-svg", "");
   dom.attr(mount, "aria-hidden", "true");
   dom.attr(mount, "inert", "");
-  dom.attr(
-    mount,
-    "style",
-    "display:block;width:100%;height:100%;contain:strict;overflow:hidden;pointer-events:none",
-  );
+  dom.style(mount, svgMountStyle);
   const shadow = dom.shadow(mount);
   const svg = dom.svg("svg");
   dom.attr(svg, "width", "100%");
   dom.attr(svg, "height", "100%");
   dom.attr(svg, "focusable", "false");
-  dom.attr(svg, "style", "display:block;overflow:hidden;pointer-events:none");
+  dom.style(svg, svgRootStyle);
+  // S-1: refuse a surface whose detached declarations were not established.
+  if (
+    !dom.styled(mount, names(svgMountStyle)) ||
+    !dom.styled(svg, names(svgRootStyle))
+  )
+    throw new NativeError("SVG surface styles were not established");
   const paths: Record<number, Element> = create(null);
   for (let index = 0; index < svgFaceCount; index++) {
     const path = dom.svg("path");

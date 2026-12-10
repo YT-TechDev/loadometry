@@ -1,0 +1,920 @@
+[
+  {
+    "engine": "chromium",
+    "driver": "Playwright, full Chromium build (new headless)",
+    "version": "145.0.7632.6",
+    "checks": [
+      {
+        "label": "R1 size cycle: actual restoration",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pageshow": {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2393.8000000000466
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+        "pass": false,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2395.8000000000466,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2402.20000000007,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            {
+              "at": 2418.9000000000233,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            {
+              "at": 2435.70000000007,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2395.8000000000466,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "10.2857px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: zero size, no presentation after restore",
+        "pass": false,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2396,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2396.70000000007,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2396.70000000007,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            }
+          ],
+          "firstAttached": {
+            "at": 2396,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 1,
+          "status": "suspended",
+          "settled": {
+            "attached": false,
+            "width": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2396.0999999999767,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2402.3000000000466,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2419.0999999999767,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2435.9000000000233,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2396.0999999999767,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "20.5714px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: no page errors",
+        "pass": true,
+        "details": []
+      }
+    ],
+    "size": {
+      "setup": {
+        "marker": 0.46727449037691304,
+        "before": {
+          "changed": "20.5714px",
+          "zero": "20.5714px",
+          "same": "20.5714px"
+        },
+        "states": {
+          "changed": "submitted",
+          "zero": "submitted",
+          "same": "submitted"
+        }
+      },
+      "after": {
+        "marker": 0.46727449037691304,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 367.4000000000233
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2393.8000000000466
+          }
+        ],
+        "result": {
+          "changed": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2395.8000000000466,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2402.20000000007,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              },
+              {
+                "at": 2418.9000000000233,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              },
+              {
+                "at": 2435.70000000007,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2395.8000000000466,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "10.2857px"
+            }
+          },
+          "zero": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2396,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2396.70000000007,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2396.70000000007,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              }
+            ],
+            "firstAttached": {
+              "at": 2396,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 1,
+            "status": "suspended",
+            "settled": {
+              "attached": false,
+              "width": null
+            }
+          },
+          "same": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2396.0999999999767,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2402.3000000000466,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2419.0999999999767,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2435.9000000000233,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2396.0999999999767,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "20.5714px"
+            }
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "engine": "firefox",
+    "driver": "Marionette, Playwright Firefox build without its automation config",
+    "version": "146.0.1",
+    "checks": [
+      {
+        "label": "R1 size cycle: actual restoration",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pageshow": {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2302
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+        "pass": false,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2307,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2310,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            {
+              "at": 2324,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            },
+            {
+              "at": 2336,
+              "attached": true,
+              "width": "10.2857px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2307,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 39,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "10.2857px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: zero size, no presentation after restore",
+        "pass": false,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2307,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2309,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2309,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            }
+          ],
+          "firstAttached": {
+            "at": 2307,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 1,
+          "status": "suspended",
+          "settled": {
+            "attached": false,
+            "width": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+        "pass": true,
+        "details": {
+          "before": "20.5714px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2308,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2310,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2324,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2336,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2308,
+            "attached": true,
+            "width": "20.5714px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 39,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "20.5714px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: no page errors",
+        "pass": true,
+        "details": []
+      }
+    ],
+    "size": {
+      "setup": {
+        "marker": 0.7344307962787674,
+        "before": {
+          "changed": "20.5714px",
+          "zero": "20.5714px",
+          "same": "20.5714px"
+        },
+        "states": {
+          "changed": "submitted",
+          "zero": "submitted",
+          "same": "submitted"
+        }
+      },
+      "after": {
+        "marker": 0.7344307962787674,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 262
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2302
+          }
+        ],
+        "result": {
+          "changed": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2307,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2310,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              },
+              {
+                "at": 2324,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              },
+              {
+                "at": 2336,
+                "attached": true,
+                "width": "10.2857px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2307,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 39,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "10.2857px"
+            }
+          },
+          "zero": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2307,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2309,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2309,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              }
+            ],
+            "firstAttached": {
+              "at": 2307,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 1,
+            "status": "suspended",
+            "settled": {
+              "attached": false,
+              "width": null
+            }
+          },
+          "same": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2308,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2310,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2324,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2336,
+                "attached": true,
+                "width": "20.5714px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2308,
+              "attached": true,
+              "width": "20.5714px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 39,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "20.5714px"
+            }
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "engine": "webkit",
+    "driver": "WPEWebDriver with Playwright's WPE MiniBrowser",
+    "version": "MiniBrowser 2.51.4 (Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15)",
+    "checks": [
+      {
+        "label": "R1 size cycle: actual restoration",
+        "pass": true,
+        "details": {
+          "marker": true,
+          "pageshow": {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2385.0000000000005
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+        "pass": false,
+        "details": {
+          "before": "20.571429px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2389.0000000000005,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            {
+              "at": 2417.0000000000005,
+              "attached": true,
+              "width": "10.285714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2430,
+              "attached": true,
+              "width": "10.285714px",
+              "status": "submitted"
+            },
+            {
+              "at": 2445,
+              "attached": true,
+              "width": "10.285714px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2389.0000000000005,
+            "attached": true,
+            "width": "20.571429px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "10.285714px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: zero size, no presentation after restore",
+        "pass": false,
+        "details": {
+          "before": "20.571429px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2389.0000000000005,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            {
+              "at": 2390,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            },
+            {
+              "at": 2391,
+              "attached": false,
+              "width": null,
+              "status": "suspended"
+            }
+          ],
+          "firstAttached": {
+            "at": 2389.0000000000005,
+            "attached": true,
+            "width": "20.571429px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 1,
+          "status": "suspended",
+          "settled": {
+            "attached": false,
+            "width": null
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+        "pass": true,
+        "details": {
+          "before": "20.571429px",
+          "lastBeforeFreeze": null,
+          "firstAfterRestore": [
+            {
+              "at": 2389.0000000000005,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            {
+              "at": 2418,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            {
+              "at": 2430,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            {
+              "at": 2446,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            }
+          ],
+          "firstAttached": {
+            "at": 2389.0000000000005,
+            "attached": true,
+            "width": "20.571429px",
+            "status": "submitted"
+          },
+          "attachedAfterRestore": 38,
+          "status": "submitted",
+          "settled": {
+            "attached": true,
+            "width": "20.571429px"
+          }
+        }
+      },
+      {
+        "label": "R1 size cycle: no page errors",
+        "pass": true,
+        "details": []
+      }
+    ],
+    "size": {
+      "setup": {
+        "marker": 0.26273286999955114,
+        "before": {
+          "changed": "20.571429px",
+          "zero": "20.571429px",
+          "same": "20.571429px"
+        },
+        "states": {
+          "changed": "submitted",
+          "zero": "submitted",
+          "same": "submitted"
+        }
+      },
+      "after": {
+        "marker": 0.26273286999955114,
+        "lifecycle": [
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "at": 253
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "at": 2385.0000000000005
+          }
+        ],
+        "result": {
+          "changed": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2389.0000000000005,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              },
+              {
+                "at": 2417.0000000000005,
+                "attached": true,
+                "width": "10.285714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2430,
+                "attached": true,
+                "width": "10.285714px",
+                "status": "submitted"
+              },
+              {
+                "at": 2445,
+                "attached": true,
+                "width": "10.285714px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2389.0000000000005,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "10.285714px"
+            }
+          },
+          "zero": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2389.0000000000005,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              },
+              {
+                "at": 2390,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              },
+              {
+                "at": 2391,
+                "attached": false,
+                "width": null,
+                "status": "suspended"
+              }
+            ],
+            "firstAttached": {
+              "at": 2389.0000000000005,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 1,
+            "status": "suspended",
+            "settled": {
+              "attached": false,
+              "width": null
+            }
+          },
+          "same": {
+            "lastBeforeFreeze": null,
+            "firstAfterRestore": [
+              {
+                "at": 2389.0000000000005,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              },
+              {
+                "at": 2418,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              },
+              {
+                "at": 2430,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              },
+              {
+                "at": 2446,
+                "attached": true,
+                "width": "20.571429px",
+                "status": "submitted"
+              }
+            ],
+            "firstAttached": {
+              "at": 2389.0000000000005,
+              "attached": true,
+              "width": "20.571429px",
+              "status": "submitted"
+            },
+            "attachedAfterRestore": 38,
+            "status": "submitted",
+            "settled": {
+              "attached": true,
+              "width": "20.571429px"
+            }
+          }
+        },
+        "errors": []
+      }
+    }
+  }
+]

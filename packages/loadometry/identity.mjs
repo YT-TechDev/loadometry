@@ -1,0 +1,91 @@
+// Compares two clean package builds made at different checkout paths
+// (ADR-0009 artifact identity, Phase 5B acceptance item 12).
+// Usage: node packages/loadometry/identity.mjs <checkoutA> <checkoutB>
+// Each checkout must have run `node packages/loadometry/build.mjs`.
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+async function artifacts(checkout) {
+  const root = `${resolve(checkout)}/`;
+  const out = `${root}target/package/`;
+  const manifest = JSON.parse(await readFile(`${out}manifest.json`, "utf8"));
+  const read = (path) => readFile(path);
+  return {
+    root,
+    manifest,
+    bytes: {
+      wasm: await read(
+        `${root}target/wasm32-unknown-unknown/wasm-release/loadometry_wasm.wasm`,
+      ),
+      entry: await read(`${out}loadometry/dist/index.js`),
+      declarations: await read(`${out}loadometry/dist/index.d.ts`),
+      tarball: await read(`${out}${manifest.tarball.file}`),
+    },
+  };
+}
+
+/** The base64 literal embedded in the entry, decoded. */
+function embeddedWasm(entry) {
+  const literals =
+    entry.toString("latin1").match(/"AGFzbQ[A-Za-z0-9+/=]+"/g) ?? [];
+  if (literals.length !== 1)
+    throw new Error("expected one embedded Wasm literal");
+  return Buffer.from(literals[0].slice(1, -1), "base64");
+}
+
+export async function compare(checkoutA, checkoutB) {
+  const a = await artifacts(checkoutA);
+  const b = await artifacts(checkoutB);
+  if (a.root === b.root)
+    throw new Error("the two checkouts must be at different paths");
+  const problems = [];
+  const result = { paths: [a.root, b.root], artifacts: {} };
+  for (const name of Object.keys(a.bytes)) {
+    const hashes = [sha256(a.bytes[name]), sha256(b.bytes[name])];
+    const identical = a.bytes[name].equals(b.bytes[name]);
+    result.artifacts[name] = {
+      sha256: hashes[0],
+      bytes: a.bytes[name].length,
+      identical,
+    };
+    if (!identical) problems.push(`${name} differs: ${hashes.join(" != ")}`);
+  }
+  for (const side of [a, b]) {
+    const decoded = sha256(embeddedWasm(side.bytes.entry));
+    if (decoded !== side.manifest.wasm.sha256)
+      problems.push(
+        `${side.root}: embedded Wasm ${decoded} != ${side.manifest.wasm.sha256}`,
+      );
+    if (sha256(side.bytes.wasm) !== side.manifest.wasm.sha256)
+      problems.push(`${side.root}: Wasm differs from its manifest`);
+    if (sha256(side.bytes.tarball) !== side.manifest.tarball.sha256)
+      problems.push(`${side.root}: tarball differs from its manifest`);
+  }
+  const files = [a, b].map((side) =>
+    JSON.stringify(side.manifest.tarball.files),
+  );
+  result.tarballFiles = a.manifest.tarball.files;
+  if (files[0] !== files[1]) problems.push("tarball file lists differ");
+  const toolchains = [a, b].map((side) =>
+    JSON.stringify(side.manifest.toolchain),
+  );
+  result.toolchain = a.manifest.toolchain;
+  if (toolchains[0] !== toolchains[1]) problems.push("toolchains differ");
+  result.embeddedWasmMatches = !problems.some((problem) =>
+    problem.includes("embedded"),
+  );
+  if (problems.length > 0)
+    throw new Error(`identity check failed:\n- ${problems.join("\n- ")}`);
+  return result;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [checkoutA, checkoutB] = process.argv.slice(2);
+  if (!checkoutA || !checkoutB)
+    throw new Error("usage: node identity.mjs <checkoutA> <checkoutB>");
+  console.log(JSON.stringify(await compare(checkoutA, checkoutB), null, 2));
+}

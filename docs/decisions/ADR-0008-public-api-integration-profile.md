@@ -1,6 +1,21 @@
 # ADR-0008 — Public API and integration profile
 
-Status: **Proposed**, revised in Phase 5A-R1. Owner approval and an independent trust and lifecycle review of the actual Phase 5B implementation are required. Scope: the v0.1.0 public entry. No existing decision is superseded. It builds on the Proposed [ADR-0006](ADR-0006-declarative-api-foundation.md) and the Accepted [ADR-0007](ADR-0007-renderer-runtime-direction.md). Package and Wasm delivery are proposed in [ADR-0009](ADR-0009-package-wasm-delivery.md). Signatures and behavior are in the [public API specification](../specifications/public-api-5a.md). The R1 corrections are listed in the [correction summary](../../research/evidence/phase-5a-r1/README.md).
+Status: **Accepted** (Profile B, public API, P-1–P-9; P-2 iframes and P-4/BF-1 BFCache adopted **conditionally**). Revised in Phase 5A-R1. Scope: the v0.1.0 public entry. No existing decision is superseded. It builds on the Proposed [ADR-0006](ADR-0006-declarative-api-foundation.md) and the Accepted [ADR-0007](ADR-0007-renderer-runtime-direction.md). Package and Wasm delivery are in the Accepted [ADR-0009](ADR-0009-package-wasm-delivery.md). Signatures and behavior are in the [public API specification](../specifications/public-api-5a.md). The R1 corrections are listed in the [correction summary](../../research/evidence/phase-5a-r1/README.md).
+
+## Adoption record
+
+The Owner approved this decision and the integration of [PR #17](https://github.com/YT-TechDev/loadometry/pull/17). The verified squash merge commit `c68301b5ef429c5b4f397cefb3283bf62af9bae6` (tree `0006bb8faacf7a3e1d359119c96e25be5337c027`, 2026-12-10 JST) records: "Owner-approved ADR-0008 Profile B, public API and P-1 through P-9; iframe, BFCache and BF-1 conditional on qualification." The reviewed tree kept the Proposed status; Phase 5B synchronizes it. The decision text below is the reviewed Phase 5A-R2 text, with the decision markers and the Owner-decision list updated to record the adoption.
+
+| Item | Status |
+| --- | --- |
+| Profile B for v0.1.0; Profile A private; Profile C rejected for v0.1.0 | Adopted |
+| Public surface: `createLoader`, `LoaderError`, `normalizeConfig`, types; `getDiagnostics` | Adopted |
+| P-1, P-3, P-5, P-6, P-7, P-8, P-9 | Adopted |
+| P-2 nested browsing contexts | Adopted conditionally: supported only if the Phase 5B iframe acceptance passes in all three engines; otherwise the Owner decides between it and the top-level fallback |
+| P-4 and BF-1 BFCache lifecycle | Adopted conditionally: supported only if actual restoration is observed and passes in all three engines; otherwise the Owner decides between it and R3 revocation with a documented reload |
+| Independent trust and lifecycle review of the Phase 5B implementation | Required before integration |
+
+Conditional adoption is not qualification. No shipping-browser support, public API freeze, publication or release is adopted. Production and release remain NOT QUALIFIED.
 
 ## Context
 
@@ -126,7 +141,7 @@ Preferred proposal (P-4), conditional on actual restoration evidence; **not veri
 | Hidden loader | Nothing to do |
 | Reduced motion | Static pose; the preference is re-evaluated at `pageshow` |
 
-**BF-1 time semantics (scoped amendment to H-11) [decision].** The frozen interval between a persisted `pagehide` and its `pageshow` contributes zero elapsed time to both object and camera tracks: running segments are re-anchored at the restore sample, so the visual resumes from the pose it had when frozen. This is independent of whether a browser's monotonic clock advances while frozen. H-11 otherwise keeps counting hidden intervals after the origin. Alternative: count the interval under H-11, which makes the restored pose depend on undocumented per-engine clock behavior; not recommended.
+**BF-1 time semantics (scoped amendment to H-11) (adopted conditionally).** The frozen interval between a persisted `pagehide` and its `pageshow` contributes zero elapsed time to both object and camera tracks: running segments are re-anchored at the restore sample, so the visual resumes from the pose it had when frozen. This is independent of whether a browser's monotonic clock advances while frozen. H-11 otherwise keeps counting hidden intervals after the origin. Alternative: count the interval under H-11, which makes the restored pose depend on undocumented per-engine clock behavior; not recommended.
 
 Phase 5B acceptance must observe actual restoration (`pageshow` with `persisted === true` and a page-scoped marker that survived), distinct from a fresh load. Synthetic `pagehide`/`pageshow` dispatch may supplement but not substitute for it. If actual restoration cannot be produced in a required engine, that item is BLOCKED and the Owner decides the supported behavior: the conservative option is R3 revocation with a documented reload requirement.
 
@@ -158,18 +173,18 @@ Dispositions: **Retained** (unchanged), **Profile-specific** (holds differently 
 | R3 callback and dynamic-import handoff | N/A | Ordinary import (P-5) |
 | R3 closed shadow DOM ownership | Retained | Protects ordinary node ownership, not isolation from hostile same-realm code |
 
-## Proposed scoped amendments
+## Scoped amendments
 
-These change nothing until adopted.
+Adopted as recorded above; P-2 and P-4/BF-1 conditionally.
 
 - **P-1 Enrollment (ADR-0006 integration and trust; R3 ordering).** Only a `createLoader()` call that passes option and configuration validation can attempt enrollment, of the realm in which the package was evaluated. The first attempt's result is final. Failure leaves no listener or capture behind. Revocation is terminal for the package instance. The [state table](#enrollment-and-creation) is normative.
-- **P-2 Nested browsing contexts (R3 top-level restriction) [decision].** Allow Profile B in iframes under the [iframe lifecycle](#iframe-lifecycle), conditional on qualification; otherwise the conservative fallback.
+- **P-2 Nested browsing contexts (R3 top-level restriction) (adopted conditionally).** Allow Profile B in iframes under the [iframe lifecycle](#iframe-lifecycle), conditional on qualification; otherwise the conservative fallback.
 - **P-3 Container document (H-03).** A container must be a connected `HTMLElement` of the enrolled document, not owned by another live loader of the package instance. Failure is `invalid-container` and does not affect enrollment.
-- **P-4 Page lifecycle (R3 revocation) [decision].** The [BFCache lifecycle](#bfcache-lifecycle), with BF-1, conditional on actual restoration evidence.
+- **P-4 Page lifecycle (R3 revocation) (adopted conditionally).** The [BFCache lifecycle](#bfcache-lifecycle), with BF-1, conditional on actual restoration evidence.
 - **P-5 Import (R3 handoff).** Static or dynamic import from anywhere in the application graph.
 - **P-6 Error model.** One `LoaderError`; add `unsupported-environment`; a synchronous `initialization` for unexpected construction failure; remove `cleanup` from error codes; `getState().error.code` is `LoaderFailureCode`.
 - **P-7 Material.** `material?: never` in v0.1.0; the runtime keeps `unsupported-config`.
-- **P-8 Explicit `undefined` (configuration validator; options) [decision].** Omission only for an own data property that the selected variant recognizes and makes optional, in an otherwise admissible object; admissibility is decided first ([admission](../specifications/public-api-5a.md#admission)). Alternative: keep rejecting all explicit `undefined`, and declare optional properties without `| undefined`.
+- **P-8 Explicit `undefined` (configuration validator; options) (adopted).** Omission only for an own data property that the selected variant recognizes and makes optional, in an otherwise admissible object; admissibility is decided first ([admission](../specifications/public-api-5a.md#admission)). Alternative: keep rejecting all explicit `undefined`, and declare optional properties without `| undefined`.
 - **P-9 Multiple package copies.** Unsupported; each copy has its own enrollment, ownership table and compilation, and two copies can each claim one container without detection.
 
 ## Validation before integration
@@ -178,14 +193,14 @@ The [Phase 5B plan](../phase-5b-plan.md) lists mandatory acceptance: error prece
 
 ## Owner decisions
 
-1. Adopt Profile B for v0.1.0, keep Profile A private and reject Profile C for v0.1.0.
-2. P-1 enrollment states, including terminal failure and revocation.
-3. P-2: iframe support under the stated contract (recommended), or the top-level fallback.
-4. P-4 and BF-1: BFCache-compatible lifecycle with frozen time excluded (recommended), or R3 revocation with a documented reload.
-5. P-6 and P-7: the error model and the removal of material from v0.1.0.
-6. Export `normalizeConfig` and `getDiagnostics` (recommended).
-7. P-8: the bounded `undefined` omission rule (recommended), or keep rejection.
-8. Require the independent trust and lifecycle review of the Phase 5B implementation before integration.
+1. **Decided:** Profile B for v0.1.0; Profile A stays private; Profile C rejected for v0.1.0.
+2. **Decided:** P-1 enrollment states, including terminal failure and revocation.
+3. **Decided conditionally:** P-2 iframe support under the stated contract, subject to Phase 5B qualification.
+4. **Decided conditionally:** P-4 and BF-1, subject to actual restoration evidence.
+5. **Decided:** P-6 and P-7.
+6. **Decided:** export `normalizeConfig` and `getDiagnostics`.
+7. **Decided:** P-8 bounded `undefined` omission.
+8. **Decided:** an independent trust and lifecycle review of the Phase 5B implementation is required before integration.
 
 ## Consequences
 

@@ -110,8 +110,12 @@ test("D1 config · typed rejection of malformed or non-JSON data", () => {
     ["array", []],
     ["missing preset", {}],
     ["string version", { preset: "block", version: "1" }],
-    ["explicit undefined", { preset: "block", object: undefined }],
-    ["explicit undefined on Orbit", { preset: "orbit", object: undefined }],
+    // P-8: undefined is omission only for recognized optional properties.
+    ["undefined unknown key", { preset: "block", extra: undefined }],
+    [
+      "undefined foreign field",
+      { preset: "orbit", object: { gap: undefined } },
+    ],
     ["null playback", { preset: "block", playback: null }],
     ["unknown key", { preset: "block", durationMs: 10 }],
     ["wrong preset key", { preset: "orbit", object: { halfEdge: 0.5 } }],
@@ -239,7 +243,7 @@ test("D3 config · spatial preset geometry admits its full numeric domain", () =
       );
     }
     for (const [key, [, min, max]] of Object.entries(geometry)) {
-      const invalid = [min - 1, max + 1, NaN, Infinity, String(min), undefined];
+      const invalid = [min - 1, max + 1, NaN, Infinity, String(min), null];
       if (key === "count" || key === "seed") invalid.push(min + 0.5);
       for (const value of invalid) {
         rejects(
@@ -322,8 +326,13 @@ test("D3 config · foreign fields, unsupported features and aliasing", () => {
   };
   for (const [preset, object] of Object.entries(mixedGeometries)) {
     rejects({ preset, object }, "invalid-config");
-    rejects({ preset, object: undefined }, "invalid-config");
+    // P-8 omission never admits another preset's field.
+    const [foreign] = Object.keys(object).filter(
+      (key) => !(key in normalizeConfig({ preset }).object),
+    );
+    rejects({ preset, object: { [foreign]: undefined } }, "invalid-config");
     rejects({ preset, material: { opacity: 1 } }, "unsupported-config");
+    rejects({ preset, material: undefined }, "unsupported-config");
   }
   const raw = {
     preset: "particle",
@@ -464,7 +473,11 @@ test("config · camera and playback bounds reject malformed values", () => {
     { camera: { zoom: 0.24 } },
     { camera: { zoom: 1.01 } },
     { camera: { motion: {} } },
-    { camera: { motion: undefined } },
+    { camera: { motion: { type: undefined } } },
+    { camera: { motion: { type: "orbit", axis: undefined } } },
+    { camera: { motion: { type: "orbit", axis: [undefined, 1, 0] } } },
+    { camera: { motion: { type: "left", angleDeg: undefined } } },
+    { camera: { motion: { type: "fixed", durationMs: undefined } } },
     { camera: { motion: { type: "fixed", phase: 0 } } },
     { camera: { motion: { type: "left", angleDeg: 360 } } },
     { camera: { motion: { type: "orbit", angleDeg: 360 } } },

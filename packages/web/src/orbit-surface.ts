@@ -2,15 +2,18 @@ import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Surface } from "./host.js";
 import { freeze } from "./intrinsics.js";
 import { type OrbitGeometry, usableOrbitExtent } from "./orbit.js";
+import {
+  names,
+  orbitDiscFrame,
+  orbitDiscStyle,
+  orbitLayerStyle,
+  orbitMountStyle,
+} from "./surface-style.js";
 
 const NativeError = Error;
 const create = Object.create;
 const parse = JSON.parse;
 const isArray = Array.isArray;
-
-const sphere =
-  "position:absolute;top:0;left:0;border-radius:50%;" +
-  "background:#8b5cf6 radial-gradient(circle at 34% 29%,#d8c9ff 0%,#a180ff 29%,#8b5cf6 49%,#5134a1 79%,#37216d 100%)";
 
 class RetainedMountError extends NativeError {
   constructor(readonly outstandingMount: HTMLElement) {
@@ -37,7 +40,11 @@ function decode(staging: string, count: number) {
   )
     throw new NativeError("Invalid Orbit presentation size");
 
-  const styles: Record<number, string> = create(null);
+  // Checked finite numbers only, so each declaration is valid by construction.
+  const size = `${diameter}px`;
+  const styles: Record<number, readonly (readonly [string, string])[]> =
+    create(null);
+  const transforms: Record<number, string> = create(null);
   for (let index = 0; index < count; index++) {
     const left: unknown = data[3 + index * 2];
     const top: unknown = data[4 + index * 2];
@@ -48,10 +55,51 @@ function decode(staging: string, count: number) {
       !(top >= 0 && top + diameter <= height)
     )
       throw new NativeError("Orbit sphere escaped the presentation bounds");
-    styles[index] =
-      `${sphere};width:${diameter}px;height:${diameter}px;transform:translate(${left}px,${top}px)`;
+    const transform = `translate(${left}px,${top}px)`;
+    styles[index] = [
+      [orbitDiscFrame[0], size],
+      [orbitDiscFrame[1], size],
+      [orbitDiscFrame[2], transform],
+    ];
+    transforms[index] = transform;
   }
-  return { staging, styles };
+  return { staging, styles, size, transforms };
+}
+
+/**
+ * S-1, H-08, H-13 (F05): the exact declarations the browser serializes for
+ * this frame's written values, established on the drawing's private detached
+ * reference before the Host's final commit guard. A value the reference does
+ * not establish fails the preparation instead of weakening the check.
+ */
+function canonicalize(
+  dom: ReturnType<typeof enrolled>,
+  reference: HTMLSpanElement,
+  data: ReturnType<typeof decode>,
+  count: number,
+) {
+  const width = dom.canonical(reference, orbitDiscFrame[0], data.size);
+  const height = dom.canonical(reference, orbitDiscFrame[1], data.size);
+  if (width === "" || height === "")
+    throw new NativeError("Orbit reference did not establish the size");
+  const transforms: Record<number, string> = create(null);
+  for (let index = 0; index < count; index++) {
+    const transform = dom.canonical(
+      reference,
+      orbitDiscFrame[2],
+      data.transforms[index],
+    );
+    if (transform === "")
+      throw new NativeError("Orbit reference did not establish a transform");
+    transforms[index] = transform;
+  }
+  return {
+    staging: data.staging,
+    styles: data.styles,
+    width,
+    height,
+    transforms,
+  };
 }
 
 function allocate(dom: ReturnType<typeof enrolled>, count: number) {
@@ -59,21 +107,28 @@ function allocate(dom: ReturnType<typeof enrolled>, count: number) {
   dom.attr(mount, "data-loadometry-orbit", "");
   dom.attr(mount, "aria-hidden", "true");
   dom.attr(mount, "inert", "");
-  dom.attr(
-    mount,
-    "style",
-    "display:block;position:relative;width:100%;height:100%;contain:strict;overflow:hidden;pointer-events:none",
-  );
+  dom.style(mount, orbitMountStyle);
   const shadow = dom.shadow(mount);
   const layer = dom.element();
-  dom.attr(layer, "style", "position:absolute;inset:0;overflow:hidden");
+  dom.style(layer, orbitLayerStyle);
+  let established =
+    dom.styled(mount, names(orbitMountStyle)) &&
+    dom.styled(layer, names(orbitLayerStyle));
   const discs: Record<number, HTMLSpanElement> = create(null);
   for (let index = 0; index < count; index++) {
     const disc = dom.element();
+    dom.style(disc, orbitDiscStyle);
+    established &&= dom.styled(disc, names(orbitDiscStyle));
     dom.append(layer, disc);
     discs[index] = disc;
   }
-  return { mount, shadow, layer, discs, attached: false };
+  // S-1: refuse a surface whose detached declarations were not established.
+  if (!established)
+    throw new NativeError("Orbit surface styles were not established");
+  // F05: one private reference per drawing, never attached or exposed. It
+  // only canonicalizes declarations and is released with the drawing.
+  const reference = dom.element();
+  return { mount, shadow, layer, discs, reference, attached: false };
 }
 
 export function orbitSurface(
@@ -85,7 +140,7 @@ export function orbitSurface(
   dom.assertSlot(slot);
   const document = dom.ownerDocument(slot);
   let drawing: ReturnType<typeof allocate> | undefined = allocate(dom, count);
-  let pending: ReturnType<typeof decode> | undefined;
+  let pending: ReturnType<typeof canonicalize> | undefined;
   let withdrawalFailure: unknown;
 
   const discard = () => {
@@ -121,7 +176,13 @@ export function orbitSurface(
     intact,
     stage(staging) {
       discard();
-      pending = decode(staging, count);
+      if (!drawing) throw new NativeError("Orbit preparation lacks a drawing");
+      pending = canonicalize(
+        dom,
+        drawing.reference,
+        decode(staging, count),
+        count,
+      );
       return discard;
     },
     publish(staging) {
@@ -133,10 +194,25 @@ export function orbitSurface(
         );
       const { mount, shadow, layer, discs } = drawing;
       try {
-        // Owned sibling order is painter order. Only native writes of checked
-        // primitives can run after the Host's final commit guard.
+        // Owned sibling order is painter order. Only native writes and reads
+        // of checked primitives can run after the Host's final commit guard.
         for (let index = 0; index < count; index++)
-          dom.attr(discs[index], "style", data.styles[index]);
+          dom.style(discs[index], data.styles[index]);
+        // S-1, H-08, H-13 (F05): every frame, detached or attached, is
+        // refused unless each disc declares exactly the browser-canonical
+        // serialization of this frame's values. A missing, stale or
+        // incomplete declaration differs from it unless it serializes
+        // identically. Native reads and string equality only; a refused frame
+        // is withdrawn below before it can be rendered.
+        for (let index = 0; index < count; index++) {
+          const disc = discs[index];
+          if (
+            dom.declared(disc, orbitDiscFrame[0]) !== data.width ||
+            dom.declared(disc, orbitDiscFrame[1]) !== data.height ||
+            dom.declared(disc, orbitDiscFrame[2]) !== data.transforms[index]
+          )
+            throw new NativeError("Orbit frame was not presented as prepared");
+        }
         if (!drawing.attached) {
           dom.append(shadow, layer);
           dom.append(slot, mount);

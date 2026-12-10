@@ -7,6 +7,7 @@ import {
 } from "./catalog.js";
 import type { Surface } from "./host.js";
 import { freeze } from "./intrinsics.js";
+import { names, svgMountStyle, svgRootStyle } from "./surface-style.js";
 
 const palettes = {
   helix: ["#a13268", "#c94b7e", "#e46a97", "#f28aab"],
@@ -88,17 +89,19 @@ function allocate(
   dom.attr(mount, "data-loadometry-catalog", preset);
   dom.attr(mount, "aria-hidden", "true");
   dom.attr(mount, "inert", "");
-  dom.attr(
-    mount,
-    "style",
-    "display:block;width:100%;height:100%;contain:strict;overflow:hidden;pointer-events:none",
-  );
+  dom.style(mount, svgMountStyle);
   const shadow = dom.shadow(mount);
   const svg = dom.svg("svg");
   dom.attr(svg, "width", "100%");
   dom.attr(svg, "height", "100%");
   dom.attr(svg, "focusable", "false");
-  dom.attr(svg, "style", "display:block;overflow:hidden;pointer-events:none");
+  dom.style(svg, svgRootStyle);
+  // S-1: refuse a surface whose detached declarations were not established.
+  if (
+    !dom.styled(mount, names(svgMountStyle)) ||
+    !dom.styled(svg, names(svgRootStyle))
+  )
+    throw new NativeError("Catalog surface styles were not established");
   const nodes: Record<number, Element> = create(null);
   for (let index = 0; index < capacity; index++) {
     const node = dom.svg(preset === "crystal" ? "path" : "ellipse");

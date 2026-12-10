@@ -1,0 +1,322 @@
+{
+  "engine": "firefox",
+  "runs": 5,
+  "passed": 5,
+  "results": [
+    {
+      "run": 1,
+      "version": "146.0.1",
+      "checks": [
+        {
+          "label": "actual restoration: pageshow.persisted and surviving marker",
+          "pass": true
+        },
+        {
+          "label": "no revocation at persisted pagehide or after restore",
+          "pass": true
+        },
+        {
+          "label": "BF-1: the frozen interval contributes no logical time",
+          "pass": true
+        },
+        {
+          "label": "pending initialization completes after restore",
+          "pass": true
+        },
+        {
+          "label": "explicit pause preserved across restore",
+          "pass": true
+        },
+        {
+          "label": "no page errors",
+          "pass": true
+        },
+        {
+          "label": "reduced motion re-read after restore",
+          "pass": true
+        },
+        {
+          "label": "non-persisted pagehide revokes",
+          "pass": true
+        },
+        {
+          "label": "no-store navigation: revocation follows pagehide.persisted",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: actual restoration",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: zero size, no presentation after restore",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: no page errors",
+          "pass": true
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": 2,
+      "version": "146.0.1",
+      "checks": [
+        {
+          "label": "actual restoration: pageshow.persisted and surviving marker",
+          "pass": true
+        },
+        {
+          "label": "no revocation at persisted pagehide or after restore",
+          "pass": true
+        },
+        {
+          "label": "BF-1: the frozen interval contributes no logical time",
+          "pass": true
+        },
+        {
+          "label": "pending initialization completes after restore",
+          "pass": true
+        },
+        {
+          "label": "explicit pause preserved across restore",
+          "pass": true
+        },
+        {
+          "label": "no page errors",
+          "pass": true
+        },
+        {
+          "label": "reduced motion re-read after restore",
+          "pass": true
+        },
+        {
+          "label": "non-persisted pagehide revokes",
+          "pass": true
+        },
+        {
+          "label": "no-store navigation: revocation follows pagehide.persisted",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: actual restoration",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: zero size, no presentation after restore",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: no page errors",
+          "pass": true
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": 3,
+      "version": "146.0.1",
+      "checks": [
+        {
+          "label": "actual restoration: pageshow.persisted and surviving marker",
+          "pass": true
+        },
+        {
+          "label": "no revocation at persisted pagehide or after restore",
+          "pass": true
+        },
+        {
+          "label": "BF-1: the frozen interval contributes no logical time",
+          "pass": true
+        },
+        {
+          "label": "pending initialization completes after restore",
+          "pass": true
+        },
+        {
+          "label": "explicit pause preserved across restore",
+          "pass": true
+        },
+        {
+          "label": "no page errors",
+          "pass": true
+        },
+        {
+          "label": "reduced motion re-read after restore",
+          "pass": true
+        },
+        {
+          "label": "non-persisted pagehide revokes",
+          "pass": true
+        },
+        {
+          "label": "no-store navigation: revocation follows pagehide.persisted",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: actual restoration",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: zero size, no presentation after restore",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: no page errors",
+          "pass": true
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": 4,
+      "version": "146.0.1",
+      "checks": [
+        {
+          "label": "actual restoration: pageshow.persisted and surviving marker",
+          "pass": true
+        },
+        {
+          "label": "no revocation at persisted pagehide or after restore",
+          "pass": true
+        },
+        {
+          "label": "BF-1: the frozen interval contributes no logical time",
+          "pass": true
+        },
+        {
+          "label": "pending initialization completes after restore",
+          "pass": true
+        },
+        {
+          "label": "explicit pause preserved across restore",
+          "pass": true
+        },
+        {
+          "label": "no page errors",
+          "pass": true
+        },
+        {
+          "label": "reduced motion re-read after restore",
+          "pass": true
+        },
+        {
+          "label": "non-persisted pagehide revokes",
+          "pass": true
+        },
+        {
+          "label": "no-store navigation: revocation follows pagehide.persisted",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: actual restoration",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: zero size, no presentation after restore",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: no page errors",
+          "pass": true
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": 5,
+      "version": "146.0.1",
+      "checks": [
+        {
+          "label": "actual restoration: pageshow.persisted and surviving marker",
+          "pass": true
+        },
+        {
+          "label": "no revocation at persisted pagehide or after restore",
+          "pass": true
+        },
+        {
+          "label": "BF-1: the frozen interval contributes no logical time",
+          "pass": true
+        },
+        {
+          "label": "pending initialization completes after restore",
+          "pass": true
+        },
+        {
+          "label": "explicit pause preserved across restore",
+          "pass": true
+        },
+        {
+          "label": "no page errors",
+          "pass": true
+        },
+        {
+          "label": "reduced motion re-read after restore",
+          "pass": true
+        },
+        {
+          "label": "non-persisted pagehide revokes",
+          "pass": true
+        },
+        {
+          "label": "no-store navigation: revocation follows pagehide.persisted",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: actual restoration",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: changed size, first restored presentation uses current dimensions",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: zero size, no presentation after restore",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: unchanged size, restored presentation keeps its size",
+          "pass": true
+        },
+        {
+          "label": "R1 size cycle: no page errors",
+          "pass": true
+        }
+      ],
+      "failures": []
+    }
+  ]
+}

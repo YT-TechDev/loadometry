@@ -8,15 +8,18 @@ import {
   bindBlock,
   bindOrbit,
   bindTrack,
+  wasmReaders,
 } from "../../dist/src/runtime-wasm.js";
 import { captureCatalog, exerciseCatalog } from "./catalog-runtime.mjs";
 import { ordinaryWasm, runtimeWasm, startServer } from "./server.mjs";
+
+const readers = wasmReaders(WebAssembly);
 
 async function verifyBlockBinding() {
   const load = async (path) =>
     (await WebAssembly.instantiate(await readFile(path))).instance;
   const baseline = bind(await load(ordinaryWasm)).evaluate;
-  const candidate = bindBlock(await load(runtimeWasm));
+  const candidate = bindBlock(await load(runtimeWasm), readers);
   for (const duration of [1, 1_500_000, 4_294_967_000]) {
     const samples = [
       { kind: "direct", phase: 0 },
@@ -50,7 +53,7 @@ async function verifyOrbitBinding() {
   const { instance } = await WebAssembly.instantiate(
     await readFile(runtimeWasm),
   );
-  const evaluate = bindOrbit(instance);
+  const evaluate = bindOrbit(instance, readers);
   const hash = createHash("sha256");
   for (const [count, radius, size] of [
     [1, 0.25, 0.125],
@@ -94,7 +97,7 @@ async function verifyTrackBinding() {
   const { instance } = await WebAssembly.instantiate(
     await readFile(runtimeWasm),
   );
-  const advance = bindTrack(instance);
+  const advance = bindTrack(instance, readers);
   const scale = 2n ** 52n;
   const limit = Number.MAX_SAFE_INTEGER;
   for (const [raw, ticks, cycleUs, velocity, expected] of [

@@ -80,6 +80,12 @@ export interface Surface {
   release?(): void;
 }
 
+/** One native abort pair. The signal is read once, when the pair is made. */
+export interface Abortable {
+  readonly signal: AbortSignal;
+  abort(): void;
+}
+
 export interface Platform {
   now(): number;
   frame(deliver: () => void): Cancel;
@@ -91,6 +97,8 @@ export interface Platform {
   connected(): boolean;
   /** Acquire a detached surface. */
   surface(): Surface;
+  /** A fresh abort pair from constructors captured at enrollment, not import. */
+  abortable(): Abortable;
 }
 
 export type Diagnostic =
@@ -179,7 +187,7 @@ interface Generation<Frame, Success> {
   requestedAt: number | undefined;
   frame: Token | undefined;
   timer: Token | undefined;
-  controller: AbortController | undefined;
+  controller: Abortable | undefined;
   session: FrameSession<Frame, Success> | undefined;
   surface:
     | { readonly value: Surface; readonly lease: Lease<Surface> }
@@ -195,14 +203,6 @@ const initialSignals: Signals = {
 const createId = Symbol;
 const NativeError = Error;
 const NativeSet = Set;
-const NativeAbort = AbortController;
-const abort = uncurry(NativeAbort.prototype.abort);
-const signal = uncurry(
-  descriptor(NativeAbort.prototype, "signal")?.get ??
-    (() => {
-      throw new NativeError("AbortSignal unavailable");
-    }),
-) as (controller: AbortController) => AbortSignal;
 const commitTimeline = uncurry(Timeline.prototype.commit);
 const maxTimerDelay = 2_147_483_647;
 const maxCleanupEntries = 32;
@@ -271,6 +271,7 @@ export class ActivationHost<
   #lastDiagnostic: DiagnosticSlot = { value: undefined };
   #attempt: object | undefined;
   #suppressed = false;
+  #frozen = false;
   #theme = "";
 
   constructor(
@@ -442,6 +443,44 @@ export class ActivationHost<
     this.#destroy();
   }
 
+  /**
+   * P-4/BF-1: a persisted pagehide retains the generation and its resources,
+   * makes prepared submissions stale, cancels wakes and holds logical time.
+   */
+  freeze(): void {
+    const platform = this.#platform;
+    if (!platform || this.#frozen) return;
+    this.#frozen = true;
+    const g = this.#active;
+    if (!g) return;
+    try {
+      g.timeline.freeze(this.#now(platform));
+    } catch (cause) {
+      this.#fail(g, { category: "host", stage: "clock", cause });
+      return;
+    }
+    g.revision = {};
+    g.dirty = true;
+    this.#disarm(g, "frame");
+    this.#disarm(g, "timer");
+  }
+
+  /** P-4/BF-1: a persisted pageshow re-anchors time and requests one wake. */
+  thaw(): void {
+    const platform = this.#platform;
+    if (!platform || !this.#frozen) return;
+    this.#frozen = false;
+    const g = this.#active;
+    if (!g) return;
+    try {
+      g.timeline.thaw(this.#now(platform));
+    } catch (cause) {
+      this.#fail(g, { category: "host", stage: "clock", cause });
+      return;
+    }
+    this.#invalidate(g);
+  }
+
   #destroy(diagnostic?: Diagnostic): void {
     const current = this.#active;
     this.#active = undefined;
@@ -596,6 +635,8 @@ export class ActivationHost<
   #drive(g: Generation<Frame, Success>): void {
     const platform = this.#platform;
     if (!platform || !this.#checkOwnership(g)) return;
+    // Nothing is scheduled while frozen; thaw() drives again (P-4).
+    if (this.#frozen) return;
     if (!this.#drawable(g)) {
       this.#disarm(g, "frame");
       this.#disarm(g, "timer");
@@ -646,17 +687,18 @@ export class ActivationHost<
         return;
       }
     }
-    void this.#acquire(g);
+    void this.#acquire(g, platform);
   }
 
-  async #acquire(g: Generation<Frame, Success>): Promise<void> {
-    const controller = new NativeAbort();
-    g.controller = controller;
+  async #acquire(
+    g: Generation<Frame, Success>,
+    origin: Platform,
+  ): Promise<void> {
     try {
-      const value = await this.#adapter.initialize(
-        g.ledger,
-        signal(controller),
-      );
+      // Set before the first await, so a reentrant drive does not restart.
+      const controller = origin.abortable();
+      g.controller = controller;
+      const value = await this.#adapter.initialize(g.ledger, controller.signal);
       if (g !== this.#active) return;
       const session = this.#adapter.session(value);
       const platform = this.#platform;
@@ -719,6 +761,7 @@ export class ActivationHost<
       !surface ||
       !this.#checkOwnership(g) ||
       this.#attempt ||
+      this.#frozen ||
       !this.#drawable(g)
     )
       return;
@@ -731,6 +774,7 @@ export class ActivationHost<
     });
     const fresh = () =>
       this.#active === g &&
+      !this.#frozen &&
       g.revision === revision &&
       this.#drawable(g) &&
       g.session === session &&
@@ -823,7 +867,7 @@ export class ActivationHost<
       if (entry.cancel) this.#cleanup(g.report, "unsubscribe", entry.cancel);
     });
     clear(g.listeners);
-    if (controller) this.#cleanup(g.report, "abort", () => abort(controller));
+    if (controller) this.#cleanup(g.report, "abort", () => controller.abort());
     g.ledger.drain();
   }
 

@@ -1,0 +1,211 @@
+{
+  "note": "Item 7 repeat runs on the same build. diagnostics=true: the runner records the page state when a restore wait times out.",
+  "runs": [
+    {
+      "run": "final three-engine run",
+      "diagnostics": false,
+      "engines": {
+        "chromium": {
+          "failed": []
+        },
+        "firefox": {
+          "failed": [
+            "reduced motion re-read after restore (timed out waiting for restored)"
+          ]
+        },
+        "webkit": {
+          "failed": [
+            "reduced motion re-read after restore (BLOCKED)"
+          ]
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 1",
+      "diagnostics": false,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 2",
+      "diagnostics": false,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 3",
+      "diagnostics": false,
+      "engines": {
+        "firefox": {
+          "failed": [
+            "reduced motion re-read after restore (timed out waiting for restored)"
+          ]
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 4",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 5",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 6",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 7",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 8",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 9",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 10",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 11",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 12",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "firefox repeat 13",
+      "diagnostics": true,
+      "engines": {
+        "firefox": {
+          "failed": []
+        }
+      }
+    },
+    {
+      "run": "three-engine repeat 1",
+      "diagnostics": true,
+      "engines": {
+        "chromium": {
+          "failed": []
+        },
+        "firefox": {
+          "failed": []
+        },
+        "webkit": {
+          "failed": [
+            "reduced motion re-read after restore (BLOCKED)"
+          ]
+        }
+      }
+    },
+    {
+      "run": "three-engine repeat 2",
+      "diagnostics": true,
+      "engines": {
+        "chromium": {
+          "failed": []
+        },
+        "firefox": {
+          "failed": []
+        },
+        "webkit": {
+          "failed": [
+            "reduced motion re-read after restore (BLOCKED)"
+          ]
+        }
+      }
+    },
+    {
+      "run": "three-engine repeat 3",
+      "diagnostics": true,
+      "engines": {
+        "chromium": {
+          "failed": []
+        },
+        "firefox": {
+          "failed": []
+        },
+        "webkit": {
+          "failed": [
+            "reduced motion re-read after restore (BLOCKED)"
+          ]
+        }
+      }
+    },
+    {
+      "run": "three-engine repeat 4",
+      "diagnostics": true,
+      "engines": {
+        "chromium": {
+          "failed": []
+        },
+        "firefox": {
+          "failed": []
+        },
+        "webkit": {
+          "failed": [
+            "reduced motion re-read after restore (BLOCKED)"
+          ]
+        }
+      }
+    }
+  ]
+}

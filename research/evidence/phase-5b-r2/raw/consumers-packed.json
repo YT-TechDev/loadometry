@@ -1,0 +1,146 @@
+{
+  "installed": {
+    "dir": "/tmp/claude-0/s/674157804182/scratchpad/consumers-r2/packed",
+    "identity": {
+      "tarball": "loadometry-0.1.0-dev.0.tgz",
+      "tarballSha256": "00be0449ee09409bad0047aba1999872ac40007d121e138d7899262d9e8adaac",
+      "entrySha256": "c19e144e7bdd44828b645b1047170271c7c8010f95d3b31b50e69cfdb5ff270f",
+      "declarationsSha256": "99d853a6ed0cd55a772f91bc8abd5fce64c792d152bc782e1791b074682321ea"
+    },
+    "versions": {
+      "vite": "8.4.2"
+    }
+  },
+  "typescript": "Version 5.9.3",
+  "checks": {
+    "typecheck bundler": {
+      "pass": true
+    },
+    "typecheck node16": {
+      "pass": true
+    },
+    "typecheck node10": {
+      "pass": true
+    },
+    "typecheck exact": {
+      "pass": true
+    },
+    "typecheck loose": {
+      "pass": true
+    },
+    "node import": {
+      "pass": true,
+      "node": "v24.22.3",
+      "exports": [
+        "LoaderError",
+        "createLoader",
+        "normalizeConfig"
+      ],
+      "p8": "explicit undefined accepted for recognized optional properties",
+      "deepImport": "ERR_PACKAGE_PATH_NOT_EXPORTED",
+      "requireEsm": [
+        "LoaderError",
+        "createLoader",
+        "normalizeConfig"
+      ]
+    },
+    "native import map chromium": {
+      "pass": true,
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    },
+    "native import map firefox": {
+      "pass": true,
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    },
+    "native import map webkit": {
+      "pass": true,
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    },
+    "esbuild bundle chromium": {
+      "pass": true,
+      "esbuild": "0.27.2",
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    },
+    "vite build chromium": {
+      "pass": true,
+      "assets": [
+        "index-CnMXqfbd.js"
+      ],
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    },
+    "vite dev chromium": {
+      "pass": true,
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    },
+    "vite dev optimizeDeps.exclude chromium": {
+      "pass": true,
+      "typedError": true,
+      "presets": {
+        "block": "submitted children=1",
+        "orbit": "submitted children=1",
+        "helix": "submitted children=1",
+        "crystal": "submitted children=1",
+        "wave": "submitted children=1",
+        "particle": "submitted children=1"
+      },
+      "errors": []
+    }
+  },
+  "chromium": "145.0.7632.6",
+  "firefox": "146.0.1",
+  "webkit": "26.0"
+}

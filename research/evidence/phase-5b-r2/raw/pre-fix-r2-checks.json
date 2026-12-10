@@ -1,0 +1,1150 @@
+{
+  "environment": {
+    "package": {
+      "name": "loadometry",
+      "version": "0.1.0-dev.0",
+      "private": true
+    },
+    "tarball": "f7e1ed2c82582a06c0d32fe458cc17a06dc13e3a7cb47bcce8e7cf64bf842d81",
+    "browsers": {
+      "chromium": "145.0.7632.6",
+      "firefox": "146.0.1",
+      "webkit": "26.0"
+    }
+  },
+  "passed": 27,
+  "failed": 27,
+  "results": [
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": true,
+      "ms": 137,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 97,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": true,
+      "ms": 101,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 943,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 939,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 304,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "import without AbortController succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 87,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: AbortController is not defined\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "import without WebAssembly succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 96,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: WebAssembly is not defined\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "import without AbortController, AbortSignal, WebAssembly, atob, ResizeObserver, matchMedia succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 109,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: AbortController is not defined\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (hide) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 942,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"hidden\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"hidden\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":36,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (pause) revokes the enrollment; restoring the root does not restore it",
+      "pass": true,
+      "ms": 934,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "pending",
+          "hidden": "hidden"
+        },
+        "actionCode": "accepted",
+        "restored": true,
+        "atRestore": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 5,
+        "evaluationsAfter": 5,
+        "cleanup": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "create": "unsupported-environment",
+        "createInvalid": "invalid-config",
+        "reshow": "destroyed",
+        "children": 0,
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (destroy) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 933,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"destroyed\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"destroyed\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":36,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "identity loss detected by a timer wake cancellation (hide) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 938,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"hidden\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"hidden\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":83,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "identity loss detected by a timer wake cancellation (destroy) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 947,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"destroyed\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"destroyed\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":83,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": true,
+      "ms": 1075,
+      "details": [
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "width",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "height",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "first",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "throw",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "Orbit accepts identical canonical declarations and refuses distinct stale ones",
+      "pass": false,
+      "ms": 10150,
+      "error": "Error: canonical verification rows: {\"summary\":{\"small size identical -> submitted\":8,\"small size distinct-within-r1-tolerance -> submitted\":4,\"small size distinct-beyond-r1-tolerance -> failed\":2,\"small transform identical -> submitted\":3,\"small transform distinct-within-r1-tolerance -> submitted\":3,\"small transform distinct-beyond-r1-tolerance -> failed\":1,\"ordinary size identical -> submitted\":8,\"ordinary size distinct-within-r1-tolerance -> submitted\":4,\"ordinary size distinct-beyond-r1-tolerance -> failed\":2,\"ordinary transform identical -> submitted\":3,\"ordinary transform distinct-within-r1-tolerance -> submitted\":3,\"ordinary transform distinct-beyond-r1-tolerance -> failed\":1,\"large size identical -> submitted\":8,\"large size distinct-within-r1-tolerance -> submitted\":2,\"large size distinct-beyond-r1-tolerance -> failed\":4,\"large transform identical -> submitted\":6,\"large transform distinct-beyond-r1-tolerance -> failed\":1,\"exponent size identical -> submitted\":8,\"exponent size distinct-within-r1-tolerance -> submitted\":2,\"exponent size distinct-beyond-r1-tolerance -> failed\":4,\"exponent transform identical -> submitted\":3,\"exponent transform distinct-within-r1-tolerance -> submitted\":3,\"exponent transform distinct-beyond-r1-tolerance -> failed\":1},\"wrong\":[{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.1142998204001024px\",\"stale\":\"4.11429px\",\"intended\":\"4.1143px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.00001,\"disc\":5,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.114426774704144px\",\"stale\":\"4.11429px\",\"intended\":\"4.11443px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.1142998204001024px\",\"stale\":\"4.11429px\",\"intended\":\"4.1143px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.00001,\"disc\":4,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.114426774704144px\",\"stale\":\"4.11429px\",\"intended\":\"4.11443px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(16.4469px, 17.6314px)\",\"beforeB\":\"translate(16.4469px, 17.6314px)\",\"written\":\"translate(16.44686347884749px,17.631349230534667px)\",\"stale\":\"translate(16.4469px, 17.6314px)\",\"intended\":\"translate(16.4469px, 17.6313px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(32.8496px, 17.6314px)\",\"beforeB\":\"translate(32.8496px, 17.6314px)\",\"written\":\"translate(32.84959495809443px,17.63134098584549px)\",\"stale\":\"translate(32.8496px, 17.6314px)\",\"intended\":\"translate(32.8496px, 17.6313px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(10.3444px, 13.9429px)\",\"beforeB\":\"translate(10.3444px, 13.9429px)\",\"written\":\"translate(10.344361112807572px,13.942786612647929px)\",\"stale\":\"translate(10.3444px, 13.9429px)\",\"intended\":\"translate(10.3444px, 13.9428px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.571499102000512px\",\"stale\":\"20.5714px\",\"intended\":\"20.5715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.00001,\"disc\":5,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.572133873520723px\",\"stale\":\"20.5714px\",\"intended\":\"20.5721px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.571499102000512px\",\"stale\":\"20.5714px\",\"intended\":\"20.5715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.00001,\"disc\":4,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.572133873520723px\",\"stale\":\"20.5714px\",\"intended\":\"20.5721px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(82.2343px, 88.1568px)\",\"beforeB\":\"translate(82.2343px, 88.1568px)\",\"written\":\"translate(82.23431739423745px,88.15674615267332px)\",\"stale\":\"translate(82.2343px, 88.1568px)\",\"intended\":\"translate(82.2343px, 88.1567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(164.248px, 88.1568px)\",\"beforeB\":\"translate(164.248px, 88.1568px)\",\"written\":\"translate(164.2479747904721px,88.15670492922744px)\",\"stale\":\"translate(164.248px, 88.1568px)\",\"intended\":\"translate(164.248px, 88.1567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(51.7218px, 69.7143px)\",\"beforeB\":\"translate(51.7218px, 69.7143px)\",\"written\":\"translate(51.72180556403786px,69.71393306323964px)\",\"stale\":\"translate(51.7218px, 69.7143px)\",\"intended\":\"translate(51.7218px, 69.7139px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"385.714px\",\"beforeB\":\"385.714px\",\"written\":\"385.7156081625096px\",\"stale\":\"385.714px\",\"intended\":\"385.716px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"385.714px\",\"beforeB\":\"385.714px\",\"written\":\"385.7156081625096px\",\"stale\":\"385.714px\",\"intended\":\"385.716px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"205714px\",\"beforeB\":\"205714px\",\"written\":\"205714.9910200051px\",\"stale\":\"205714px\",\"intended\":\"205715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"205714px\",\"beforeB\":\"205714px\",\"written\":\"205714.9910200051px\",\"stale\":\"205714px\",\"intended\":\"205715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(822343px, 881568px)\",\"beforeB\":\"translate(822343px, 881568px)\",\"written\":\"translate(822343.1739423744px,881567.4615267332px)\",\"stale\":\"translate(822343px, 881568px)\",\"intended\":\"translate(822343px, 881567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(1.64248e+06px, 881568px)\",\"beforeB\":\"translate(1.64248e+06px, 881568px)\",\"written\":\"translate(1642479.7479047212px,881567.0492922743px)\",\"stale\":\"translate(1.64248e+06px, 881568px)\",\"intended\":\"translate(1.64248e+06px, 881567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(517218px, 697143px)\",\"beforeB\":\"translate(517218px, 697143px)\",\"written\":\"translate(517218.0556403786px,697139.3306323964px)\",\"stale\":\"translate(517218px, 697143px)\",\"intended\":\"translate(517218px, 697139px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]}]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:465:7\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async canonicalChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:328:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:873:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "Orbit exact verification passes motion and resize at small, ordinary, large and exponent sizes",
+      "pass": true,
+      "ms": 3101,
+      "details": [
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "small"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "ordinary"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "large"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "exponent"
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "an Orbit canonical reference that is not established fails the preparation",
+      "pass": false,
+      "ms": 2207,
+      "error": "Error: reference failure row: {\"hits\":0,\"status\":\"submitted\",\"code\":null,\"children\":1,\"errors\":[],\"ink\":2934}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:608:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async canonicalChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:561:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:873:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": true,
+      "ms": 1108,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 375,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": true,
+      "ms": 365,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1145,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1163,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 464,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "import without AbortController succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 285,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: AbortController is not defined\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "import without WebAssembly succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 284,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: WebAssembly is not defined\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "import without AbortController, AbortSignal, WebAssembly, atob, ResizeObserver, matchMedia succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 360,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: AbortController is not defined\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (hide) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1225,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"hidden\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"hidden\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":36,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (pause) revokes the enrollment; restoring the root does not restore it",
+      "pass": true,
+      "ms": 1369,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "pending",
+          "hidden": "hidden"
+        },
+        "actionCode": "accepted",
+        "restored": true,
+        "atRestore": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 5,
+        "evaluationsAfter": 5,
+        "cleanup": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "create": "unsupported-environment",
+        "createInvalid": "invalid-config",
+        "reshow": "destroyed",
+        "children": 0,
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (destroy) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1178,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"destroyed\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"destroyed\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":36,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "identity loss detected by a timer wake cancellation (hide) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1173,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"hidden\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"hidden\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":83,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "identity loss detected by a timer wake cancellation (destroy) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1167,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"destroyed\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"destroyed\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":83,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": true,
+      "ms": 2272,
+      "details": [
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "width",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "height",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "first",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "throw",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "Orbit accepts identical canonical declarations and refuses distinct stale ones",
+      "pass": false,
+      "ms": 11023,
+      "error": "Error: canonical verification rows: {\"summary\":{\"small size identical -> submitted\":8,\"small size distinct-within-r1-tolerance -> submitted\":4,\"small size distinct-beyond-r1-tolerance -> failed\":2,\"small transform identical -> submitted\":4,\"small transform distinct-within-r1-tolerance -> submitted\":2,\"small transform distinct-beyond-r1-tolerance -> failed\":1,\"ordinary size identical -> submitted\":8,\"ordinary size distinct-within-r1-tolerance -> submitted\":4,\"ordinary size distinct-beyond-r1-tolerance -> failed\":2,\"ordinary transform identical -> submitted\":3,\"ordinary transform distinct-within-r1-tolerance -> submitted\":3,\"ordinary transform distinct-beyond-r1-tolerance -> failed\":1,\"large size identical -> submitted\":8,\"large size distinct-within-r1-tolerance -> submitted\":2,\"large size distinct-beyond-r1-tolerance -> failed\":4,\"large transform identical -> submitted\":6,\"large transform distinct-beyond-r1-tolerance -> failed\":1,\"exponent size identical -> submitted\":8,\"exponent size distinct-within-r1-tolerance -> submitted\":2,\"exponent size distinct-beyond-r1-tolerance -> failed\":4,\"exponent transform identical -> submitted\":3,\"exponent transform distinct-within-r1-tolerance -> submitted\":3,\"exponent transform distinct-beyond-r1-tolerance -> failed\":1},\"wrong\":[{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.1142998204001024px\",\"stale\":\"4.11429px\",\"intended\":\"4.1143px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.00001,\"disc\":5,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.114426774704144px\",\"stale\":\"4.11429px\",\"intended\":\"4.11443px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.1142998204001024px\",\"stale\":\"4.11429px\",\"intended\":\"4.1143px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.00001,\"disc\":4,\"before\":\"4.11429px\",\"beforeB\":\"4.11429px\",\"written\":\"4.114426774704144px\",\"stale\":\"4.11429px\",\"intended\":\"4.11443px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(32.8496px, 17.6314px)\",\"beforeB\":\"translate(32.8496px, 17.6314px)\",\"written\":\"translate(32.84959495809443px,17.63134098584549px)\",\"stale\":\"translate(32.8496px, 17.6314px)\",\"intended\":\"translate(32.8496px, 17.6313px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(10.3444px, 13.9429px)\",\"beforeB\":\"translate(10.3444px, 13.9429px)\",\"written\":\"translate(10.344361112807572px,13.942786612647929px)\",\"stale\":\"translate(10.3444px, 13.9429px)\",\"intended\":\"translate(10.3444px, 13.9428px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.571499102000512px\",\"stale\":\"20.5714px\",\"intended\":\"20.5715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.00001,\"disc\":5,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.572133873520723px\",\"stale\":\"20.5714px\",\"intended\":\"20.5721px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.571499102000512px\",\"stale\":\"20.5714px\",\"intended\":\"20.5715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.00001,\"disc\":4,\"before\":\"20.5714px\",\"beforeB\":\"20.5714px\",\"written\":\"20.572133873520723px\",\"stale\":\"20.5714px\",\"intended\":\"20.5721px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(82.2343px, 88.1568px)\",\"beforeB\":\"translate(82.2343px, 88.1568px)\",\"written\":\"translate(82.23431739423745px,88.15674615267332px)\",\"stale\":\"translate(82.2343px, 88.1568px)\",\"intended\":\"translate(82.2343px, 88.1567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(164.248px, 88.1568px)\",\"beforeB\":\"translate(164.248px, 88.1568px)\",\"written\":\"translate(164.2479747904721px,88.15670492922744px)\",\"stale\":\"translate(164.248px, 88.1568px)\",\"intended\":\"translate(164.248px, 88.1567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(51.7218px, 69.7143px)\",\"beforeB\":\"translate(51.7218px, 69.7143px)\",\"written\":\"translate(51.72180556403786px,69.71393306323964px)\",\"stale\":\"translate(51.7218px, 69.7143px)\",\"intended\":\"translate(51.7218px, 69.7139px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"385.714px\",\"beforeB\":\"385.714px\",\"written\":\"385.7156081625096px\",\"stale\":\"385.714px\",\"intended\":\"385.716px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"385.714px\",\"beforeB\":\"385.714px\",\"written\":\"385.7156081625096px\",\"stale\":\"385.714px\",\"intended\":\"385.716px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"205714px\",\"beforeB\":\"205714px\",\"written\":\"205714.9910200051px\",\"stale\":\"205714px\",\"intended\":\"205715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"205714px\",\"beforeB\":\"205714px\",\"written\":\"205714.9910200051px\",\"stale\":\"205714px\",\"intended\":\"205715px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(822343px, 881568px)\",\"beforeB\":\"translate(822343px, 881568px)\",\"written\":\"translate(822343.1739423744px,881567.4615267332px)\",\"stale\":\"translate(822343px, 881568px)\",\"intended\":\"translate(822343px, 881567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(1642480px, 881568px)\",\"beforeB\":\"translate(1642480px, 881568px)\",\"written\":\"translate(1642479.7479047212px,881567.0492922743px)\",\"stale\":\"translate(1642480px, 881568px)\",\"intended\":\"translate(1642480px, 881567px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(517218px, 697143px)\",\"beforeB\":\"translate(517218px, 697143px)\",\"written\":\"translate(517218.0556403786px,697139.3306323964px)\",\"stale\":\"translate(517218px, 697143px)\",\"intended\":\"translate(517218px, 697139px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]}]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:465:7\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async canonicalChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:328:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:873:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "Orbit exact verification passes motion and resize at small, ordinary, large and exponent sizes",
+      "pass": true,
+      "ms": 3909,
+      "details": [
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "small"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "ordinary"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "large"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "exponent"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "an Orbit canonical reference that is not established fails the preparation",
+      "pass": false,
+      "ms": 2430,
+      "error": "Error: reference failure row: {\"hits\":0,\"status\":\"submitted\",\"code\":null,\"children\":1,\"errors\":[],\"ink\":2892}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:608:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async canonicalChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:561:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:873:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": true,
+      "ms": 243,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 239,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": true,
+      "ms": 227,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1087,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 5,
+        "evaluationsAfter": 5,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1083,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 5,
+        "evaluationsAfter": 5,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 426,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "import without AbortController succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 242,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: Can't find variable: AbortController\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "import without WebAssembly succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 253,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: Can't find variable: WebAssembly\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "import without AbortController, AbortSignal, WebAssembly, atob, ResizeObserver, matchMedia succeeds; valid creation fails terminally as unsupported-environment",
+      "pass": false,
+      "ms": 205,
+      "error": "Error: import failed without the capability: [\"load: ReferenceError: Can't find variable: AbortController\"]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:98:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async importChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:34:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:856:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (hide) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1127,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"hidden\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"hidden\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":36,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (pause) revokes the enrollment; restoring the root does not restore it",
+      "pass": true,
+      "ms": 1146,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "pending",
+          "hidden": "hidden"
+        },
+        "actionCode": "accepted",
+        "restored": true,
+        "atRestore": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 6,
+        "evaluationsAfter": 6,
+        "cleanup": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "create": "unsupported-environment",
+        "createInvalid": "invalid-config",
+        "reshow": "destroyed",
+        "children": 0,
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "identity loss detected by a frame wake cancellation (destroy) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1140,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"destroyed\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"destroyed\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":37,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "identity loss detected by a timer wake cancellation (hide) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1126,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"hidden\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"hidden\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":86,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "identity loss detected by a timer wake cancellation (destroy) revokes the enrollment; restoring the root does not restore it",
+      "pass": false,
+      "ms": 1123,
+      "error": "Error: every handle destroyed after the detected loss: {\"before\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"pending\",\"hidden\":\"hidden\"},\"actionCode\":\"accepted\",\"restored\":true,\"atRestore\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"pending\",\"delayed\":\"destroyed\",\"hidden\":\"hidden\"},\"after\":{\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"submitted\",\"delayed\":\"destroyed\",\"hidden\":\"hidden\"},\"evaluationsBefore\":5,\"evaluationsAfter\":86,\"cleanup\":{\"animating\":0,\"paused\":0,\"pending\":0,\"delayed\":0,\"hidden\":0},\"create\":\"accepted\",\"createInvalid\":\"invalid-config\",\"reshow\":\"accepted\",\"children\":0,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:266:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async wakeRevocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:157:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:857:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": true,
+      "ms": 1748,
+      "details": [
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "width",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.571429px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "height",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.571429px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "first",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "throw",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "Orbit accepts identical canonical declarations and refuses distinct stale ones",
+      "pass": false,
+      "ms": 10616,
+      "error": "Error: canonical verification rows: {\"summary\":{\"small size identical -> submitted\":6,\"small size distinct-within-r1-tolerance -> submitted\":6,\"small size distinct-beyond-r1-tolerance -> failed\":2,\"small transform identical -> submitted\":3,\"small transform distinct-within-r1-tolerance -> submitted\":3,\"small transform distinct-beyond-r1-tolerance -> failed\":1,\"ordinary size identical -> submitted\":6,\"ordinary size distinct-within-r1-tolerance -> submitted\":6,\"ordinary size distinct-beyond-r1-tolerance -> failed\":2,\"ordinary transform identical -> submitted\":2,\"ordinary transform distinct-within-r1-tolerance -> submitted\":4,\"ordinary transform distinct-beyond-r1-tolerance -> failed\":1,\"large size identical -> submitted\":4,\"large size distinct-within-r1-tolerance -> submitted\":6,\"large size distinct-beyond-r1-tolerance -> failed\":4,\"large transform identical -> submitted\":2,\"large transform distinct-within-r1-tolerance -> submitted\":4,\"large transform distinct-beyond-r1-tolerance -> failed\":1,\"exponent size identical -> submitted\":2,\"exponent size distinct-within-r1-tolerance -> submitted\":8,\"exponent size distinct-beyond-r1-tolerance -> failed\":4,\"exponent transform identical -> submitted\":1,\"exponent transform distinct-within-r1-tolerance -> submitted\":5,\"exponent transform distinct-beyond-r1-tolerance -> failed\":1},\"wrong\":[{\"property\":\"width\",\"delta\":1e-7,\"disc\":3,\"before\":\"4.114286px\",\"beforeB\":\"4.114286px\",\"written\":\"4.114287124897879px\",\"stale\":\"4.114286px\",\"intended\":\"4.114287px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"4.114286px\",\"beforeB\":\"4.114286px\",\"written\":\"4.1142998204001024px\",\"stale\":\"4.114286px\",\"intended\":\"4.1143px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.00001,\"disc\":5,\"before\":\"4.114286px\",\"beforeB\":\"4.114286px\",\"written\":\"4.114426774704144px\",\"stale\":\"4.114286px\",\"intended\":\"4.114427px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-7,\"disc\":2,\"before\":\"4.114286px\",\"beforeB\":\"4.114286px\",\"written\":\"4.114287124897879px\",\"stale\":\"4.114286px\",\"intended\":\"4.114287px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"4.114286px\",\"beforeB\":\"4.114286px\",\"written\":\"4.1142998204001024px\",\"stale\":\"4.114286px\",\"intended\":\"4.1143px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.00001,\"disc\":4,\"before\":\"4.114286px\",\"beforeB\":\"4.114286px\",\"written\":\"4.114426774704144px\",\"stale\":\"4.114286px\",\"intended\":\"4.114427px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(16.446864px, 17.63135px)\",\"beforeB\":\"translate(16.446864px, 17.63135px)\",\"written\":\"translate(16.44686347884749px,17.631349230534667px)\",\"stale\":\"translate(16.446864px, 17.63135px)\",\"intended\":\"translate(16.446863px, 17.631349px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(32.849608px, 17.63135px)\",\"beforeB\":\"translate(32.849608px, 17.63135px)\",\"written\":\"translate(32.84959495809443px,17.63134098584549px)\",\"stale\":\"translate(32.849608px, 17.63135px)\",\"intended\":\"translate(32.849595px, 17.631341px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(10.344365px, 13.942857px)\",\"beforeB\":\"translate(10.344365px, 13.942857px)\",\"written\":\"translate(10.344361112807572px,13.942786612647929px)\",\"stale\":\"translate(10.344365px, 13.942857px)\",\"intended\":\"translate(10.344361px, 13.942787px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"small\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":1e-7,\"disc\":3,\"before\":\"20.571429px\",\"beforeB\":\"20.571429px\",\"written\":\"20.571435624489393px\",\"stale\":\"20.571429px\",\"intended\":\"20.571436px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"20.571429px\",\"beforeB\":\"20.571429px\",\"written\":\"20.571499102000512px\",\"stale\":\"20.571429px\",\"intended\":\"20.571499px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.00001,\"disc\":5,\"before\":\"20.571429px\",\"beforeB\":\"20.571429px\",\"written\":\"20.572133873520723px\",\"stale\":\"20.571429px\",\"intended\":\"20.572134px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-7,\"disc\":2,\"before\":\"20.571429px\",\"beforeB\":\"20.571429px\",\"written\":\"20.571435624489393px\",\"stale\":\"20.571429px\",\"intended\":\"20.571436px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"20.571429px\",\"beforeB\":\"20.571429px\",\"written\":\"20.571499102000512px\",\"stale\":\"20.571429px\",\"intended\":\"20.571499px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.00001,\"disc\":4,\"before\":\"20.571429px\",\"beforeB\":\"20.571429px\",\"written\":\"20.572133873520723px\",\"stale\":\"20.571429px\",\"intended\":\"20.572134px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-8,\"disc\":0,\"before\":\"translate(128.844203px, 95.79587px)\",\"beforeB\":\"translate(128.844203px, 95.79587px)\",\"written\":\"translate(128.8442030098617px,95.79586936573534px)\",\"stale\":\"translate(128.844203px, 95.79587px)\",\"intended\":\"translate(128.844203px, 95.795869px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(82.234319px, 88.156751px)\",\"beforeB\":\"translate(82.234319px, 88.156751px)\",\"written\":\"translate(82.23431739423745px,88.15674615267332px)\",\"stale\":\"translate(82.234319px, 88.156751px)\",\"intended\":\"translate(82.234317px, 88.156746px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(164.248041px, 88.156751px)\",\"beforeB\":\"translate(164.248041px, 88.156751px)\",\"written\":\"translate(164.2479747904721px,88.15670492922744px)\",\"stale\":\"translate(164.248041px, 88.156751px)\",\"intended\":\"translate(164.247975px, 88.156705px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(51.721827px, 69.714286px)\",\"beforeB\":\"translate(51.721827px, 69.714286px)\",\"written\":\"translate(51.72180556403786px,69.71393306323964px)\",\"stale\":\"translate(51.721827px, 69.714286px)\",\"intended\":\"translate(51.721806px, 69.713933px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"ordinary\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":1e-8,\"disc\":2,\"before\":\"385.714286px\",\"beforeB\":\"385.714286px\",\"written\":\"385.7142989387754px\",\"stale\":\"385.714286px\",\"intended\":\"385.714299px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":1e-7,\"disc\":3,\"before\":\"385.714286px\",\"beforeB\":\"385.714286px\",\"written\":\"385.7144179591761px\",\"stale\":\"385.714286px\",\"intended\":\"385.714418px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"385.714286px\",\"beforeB\":\"385.714286px\",\"written\":\"385.7156081625096px\",\"stale\":\"385.714286px\",\"intended\":\"385.715608px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-8,\"disc\":1,\"before\":\"385.714286px\",\"beforeB\":\"385.714286px\",\"written\":\"385.7142989387754px\",\"stale\":\"385.714286px\",\"intended\":\"385.714299px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-7,\"disc\":2,\"before\":\"385.714286px\",\"beforeB\":\"385.714286px\",\"written\":\"385.7144179591761px\",\"stale\":\"385.714286px\",\"intended\":\"385.714418px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"385.714286px\",\"beforeB\":\"385.714286px\",\"written\":\"385.7156081625096px\",\"stale\":\"385.714286px\",\"intended\":\"385.715608px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-8,\"disc\":0,\"before\":\"translate(2165.828815px, 1796.17256px)\",\"beforeB\":\"translate(2165.828815px, 1796.17256px)\",\"written\":\"translate(2165.8288064349067px,1796.1725506075377px)\",\"stale\":\"translate(2165.828815px, 1796.17256px)\",\"intended\":\"translate(2165.828806px, 1796.172551px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(1291.893488px, 1652.939076px)\",\"beforeB\":\"translate(1291.893488px, 1652.939076px)\",\"written\":\"translate(1291.8934511419523px,1652.938990362625px)\",\"stale\":\"translate(1291.893488px, 1652.939076px)\",\"intended\":\"translate(1291.893451px, 1652.93899px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(2829.650773px, 1652.939076px)\",\"beforeB\":\"translate(2829.650773px, 1652.939076px)\",\"written\":\"translate(2829.6495273213523px,1652.9382174230145px)\",\"stale\":\"translate(2829.650773px, 1652.939076px)\",\"intended\":\"translate(2829.649527px, 1652.938217px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(719.784253px, 1307.142857px)\",\"beforeB\":\"translate(719.784253px, 1307.142857px)\",\"written\":\"translate(719.7838543257099px,1307.1362449357432px)\",\"stale\":\"translate(719.784253px, 1307.142857px)\",\"intended\":\"translate(719.783854px, 1307.136245px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"large\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":1e-10,\"disc\":1,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.28578481634px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.285785px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":1e-8,\"disc\":2,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.29276734692px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.292767px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":1e-7,\"disc\":3,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.35624489392px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.356245px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"width\",\"delta\":0.000001,\"disc\":4,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.9910200051px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.99102px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-10,\"disc\":0,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.28578481634px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.285785px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-8,\"disc\":1,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.29276734692px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.292767px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":1e-7,\"disc\":2,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.35624489392px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.356245px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"height\",\"delta\":0.000001,\"disc\":3,\"before\":\"205714.285714px\",\"beforeB\":\"205714.285714px\",\"written\":\"205714.9910200051px\",\"stale\":\"205714.285714px\",\"intended\":\"205714.99102px\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-10,\"disc\":7,\"before\":\"translate(905843.679567px, 436327.015611px)\",\"beforeB\":\"translate(905843.679567px, 436327.015611px)\",\"written\":\"translate(905843.6795430946px,436327.0155910925px)\",\"stale\":\"translate(905843.679567px, 436327.015611px)\",\"intended\":\"translate(905843.679543px, 436327.015591px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-8,\"disc\":0,\"before\":\"translate(1288442.034718px, 957958.698674px)\",\"beforeB\":\"translate(1288442.034718px, 957958.698674px)\",\"written\":\"translate(1288442.030098617px,957958.6936573535px)\",\"stale\":\"translate(1288442.034718px, 957958.698674px)\",\"intended\":\"translate(1288442.030099px, 957958.693657px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":1e-7,\"disc\":1,\"before\":\"translate(822343.193505px, 881567.507331px)\",\"beforeB\":\"translate(822343.193505px, 881567.507331px)\",\"written\":\"translate(822343.1739423744px,881567.4615267332px)\",\"stale\":\"translate(822343.193505px, 881567.507331px)\",\"intended\":\"translate(822343.173942px, 881567.461527px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.000001,\"disc\":2,\"before\":\"translate(1642480.412179px, 881567.507331px)\",\"beforeB\":\"translate(1642480.412179px, 881567.507331px)\",\"written\":\"translate(1642479.7479047212px,881567.0492922743px)\",\"stale\":\"translate(1642480.412179px, 881567.507331px)\",\"intended\":\"translate(1642479.747905px, 881567.049292px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]},{\"property\":\"transform\",\"delta\":0.00001,\"disc\":3,\"before\":\"translate(517218.268315px, 697142.857143px)\",\"beforeB\":\"translate(517218.268315px, 697142.857143px)\",\"written\":\"translate(517218.0556403786px,697139.3306323964px)\",\"stale\":\"translate(517218.268315px, 697142.857143px)\",\"intended\":\"translate(517218.05564px, 697139.330632px)\",\"hits\":1,\"statusA\":\"submitted\",\"codeA\":null,\"statusB\":\"submitted\",\"childrenA\":1,\"container\":\"exponent\",\"identical\":false,\"r1Accepts\":true,\"errors\":[]}]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:465:7\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async canonicalChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:328:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:873:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "Orbit exact verification passes motion and resize at small, ordinary, large and exponent sizes",
+      "pass": true,
+      "ms": 3789,
+      "details": [
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "small"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "ordinary"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "large"
+        },
+        {
+          "first": "submitted",
+          "moving": 30,
+          "resized": 40,
+          "status": "submitted",
+          "code": null,
+          "errors": [],
+          "container": "exponent"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "an Orbit canonical reference that is not established fails the preparation",
+      "pass": false,
+      "ms": 2350,
+      "error": "Error: reference failure row: {\"hits\":0,\"status\":\"submitted\",\"code\":null,\"children\":1,\"errors\":[],\"ink\":2896}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:608:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async canonicalChecks (file:///home/user/loadometry/packages/loadometry/test/remediation-r2.mjs:561:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:873:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:897:1"
+    }
+  ]
+}

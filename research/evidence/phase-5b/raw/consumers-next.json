@@ -1,0 +1,520 @@
+{
+  "installed": {
+    "dir": "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next",
+    "identity": {
+      "tarball": "loadometry-0.1.0-dev.0.tgz",
+      "tarballSha256": "49159c250b7031500d9ab7726f4544f800f65293fdaeb1cdd1d7b1acede6a7e1",
+      "entrySha256": "b2762d7983c42ea2ca60107029074e4c29545ad5eb58c6b0dabc582d81508bec",
+      "declarationsSha256": "99d853a6ed0cd55a772f91bc8abd5fce64c792d152bc782e1791b074682321ea"
+    },
+    "versions": {
+      "next": "16.5.1",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "typescript": "5.9.3",
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0",
+      "@types/node": "24.19.4"
+    }
+  },
+  "checks": {
+    "next build": {
+      "pass": true
+    },
+    "hydrate and present": {
+      "pass": true,
+      "status": 200,
+      "serverHtmlHasMount": false,
+      "serverNormalized": "orbit v1 count=8",
+      "snapshot": {
+        "path": "/",
+        "handles": 1,
+        "statuses": [
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "orbit",
+        "speed": 1,
+        "kind": "orbit",
+        "children": 1,
+        "connected": true,
+        "sameContainer": null,
+        "mounts": 1,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "server rendered markup has no mount": {
+      "pass": true
+    },
+    "configure without remount": {
+      "pass": true,
+      "snapshot": {
+        "path": "/",
+        "handles": 1,
+        "statuses": [
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "wave",
+        "speed": 2,
+        "kind": "wave",
+        "children": 1,
+        "connected": true,
+        "sameContainer": null,
+        "mounts": 1,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "hide and show": {
+      "pass": true,
+      "hidden": {
+        "path": "/",
+        "handles": 1,
+        "statuses": [
+          "hidden"
+        ],
+        "status": "hidden",
+        "preset": "wave",
+        "speed": 2,
+        "kind": null,
+        "children": 0,
+        "connected": true,
+        "sameContainer": null,
+        "mounts": 0,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      },
+      "shown": {
+        "path": "/",
+        "handles": 1,
+        "statuses": [
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "wave",
+        "speed": 2,
+        "kind": "wave",
+        "children": 1,
+        "connected": true,
+        "sameContainer": null,
+        "mounts": 1,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "unmount and remount": {
+      "pass": true,
+      "unmounted": {
+        "path": "/",
+        "handles": 1,
+        "statuses": [
+          "destroyed"
+        ],
+        "status": "destroyed",
+        "preset": "wave",
+        "speed": 2,
+        "kind": null,
+        "children": 0,
+        "connected": false,
+        "sameContainer": null,
+        "mounts": 0,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      },
+      "remounted": {
+        "path": "/",
+        "handles": 2,
+        "statuses": [
+          "destroyed",
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "wave",
+        "speed": 2,
+        "kind": "wave",
+        "children": 1,
+        "connected": true,
+        "sameContainer": false,
+        "mounts": 1,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "invalid update keeps configuration": {
+      "pass": true,
+      "snapshot": {
+        "path": "/",
+        "handles": 2,
+        "statuses": [
+          "destroyed",
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "wave",
+        "speed": 2,
+        "kind": "wave",
+        "children": 1,
+        "connected": true,
+        "sameContainer": false,
+        "mounts": 1,
+        "errors": [
+          "LoaderError:invalid-config"
+        ],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "navigation away destroys": {
+      "pass": true,
+      "snapshot": {
+        "path": "/other",
+        "handles": 2,
+        "statuses": [
+          "destroyed",
+          "destroyed"
+        ],
+        "status": "destroyed",
+        "preset": "wave",
+        "speed": 2,
+        "kind": null,
+        "children": 0,
+        "connected": false,
+        "sameContainer": false,
+        "mounts": 0,
+        "errors": [
+          "LoaderError:invalid-config"
+        ],
+        "serverNormalized": null
+      }
+    },
+    "client module from server component": {
+      "pass": true,
+      "snapshot": {
+        "path": "/direct",
+        "handles": 3,
+        "statuses": [
+          "destroyed",
+          "destroyed",
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "helix",
+        "speed": 1,
+        "kind": "helix",
+        "children": 1,
+        "connected": true,
+        "sameContainer": false,
+        "mounts": 1,
+        "errors": [
+          "LoaderError:invalid-config"
+        ],
+        "serverNormalized": null
+      }
+    },
+    "navigation back": {
+      "pass": true,
+      "snapshot": {
+        "path": "/",
+        "handles": 4,
+        "statuses": [
+          "destroyed",
+          "destroyed",
+          "destroyed",
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "orbit",
+        "speed": 1,
+        "kind": "orbit",
+        "children": 1,
+        "connected": true,
+        "sameContainer": false,
+        "mounts": 1,
+        "errors": [
+          "LoaderError:invalid-config"
+        ],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "full load /direct": {
+      "pass": true,
+      "snapshot": {
+        "path": "/direct",
+        "handles": 1,
+        "statuses": [
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "helix",
+        "speed": 1,
+        "kind": "helix",
+        "children": 1,
+        "connected": true,
+        "sameContainer": null,
+        "mounts": 1,
+        "errors": [],
+        "serverNormalized": null
+      }
+    },
+    "full load /": {
+      "pass": true,
+      "snapshot": {
+        "path": "/",
+        "handles": 1,
+        "statuses": [
+          "submitted"
+        ],
+        "status": "submitted",
+        "preset": "orbit",
+        "speed": 1,
+        "kind": "orbit",
+        "children": 1,
+        "connected": true,
+        "sameContainer": null,
+        "mounts": 1,
+        "errors": [],
+        "serverNormalized": "orbit v1 count=8"
+      }
+    },
+    "no console errors, warnings or page errors": {
+      "pass": true,
+      "console": [],
+      "pageErrors": []
+    },
+    "server log clean": {
+      "pass": true,
+      "lines": []
+    },
+    "build log clean": {
+      "pass": true,
+      "lines": []
+    },
+    "server acquires no browser resources": {
+      "pass": true,
+      "packageServerFiles": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/.next/server/chunks/ssr/app_1cf2zz1_2467x._.js",
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/.next/server/chunks/ssr/app_spinner_tsx_0ug88meyjohzb._.js"
+      ],
+      "serverBundlesEmbedWasm": false,
+      "summary": [
+        {
+          "name": "probe-build.6537.json",
+          "argv": [
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/.bin/next",
+            "build"
+          ],
+          "wasm": 2,
+          "packageWasm": 0,
+          "wasmCallers": [
+            "Module at lazyllhttp (node:internal/deps/undici/undici:7221:17)",
+            "Instance at lazyllhttp (node:internal/deps/undici/undici:7228:14)"
+          ],
+          "totalTimers": 151,
+          "packageTimers": 0,
+          "packageOwnKeys": 0
+        },
+        {
+          "name": "probe-build.6553.json",
+          "argv": [
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/typescript/bin/tsc",
+            "--showConfig",
+            "--project"
+          ],
+          "wasm": 0,
+          "packageWasm": 0,
+          "wasmCallers": [],
+          "totalTimers": 1,
+          "packageTimers": 0,
+          "packageOwnKeys": 0
+        },
+        {
+          "name": "probe-build.6561.json",
+          "argv": [
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/typescript/bin/tsc",
+            "--project",
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/tsconfig.json"
+          ],
+          "wasm": 0,
+          "packageWasm": 0,
+          "wasmCallers": [],
+          "totalTimers": 1,
+          "packageTimers": 0,
+          "packageOwnKeys": 0
+        },
+        {
+          "name": "probe-build.6568.json",
+          "argv": [
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/next/dist/lib/worker/worker-process-child.js"
+          ],
+          "wasm": 0,
+          "packageWasm": 0,
+          "wasmCallers": [],
+          "totalTimers": 556,
+          "packageTimers": 0,
+          "packageOwnKeys": 0
+        },
+        {
+          "name": "probe-build.6576.json",
+          "argv": [
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/next/dist/lib/worker/worker-process-child.js"
+          ],
+          "wasm": 0,
+          "packageWasm": 0,
+          "wasmCallers": [],
+          "totalTimers": 12,
+          "packageTimers": 0,
+          "packageOwnKeys": 0
+        },
+        {
+          "name": "probe-start.6592.json",
+          "argv": [
+            "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/.bin/next",
+            "start",
+            "-p"
+          ],
+          "wasm": 0,
+          "packageWasm": 0,
+          "wasmCallers": [],
+          "totalTimers": 919,
+          "packageTimers": 0,
+          "packageOwnKeys": 4
+        }
+      ]
+    }
+  },
+  "buildOutput": [
+    "▲ Next.js 16.5.1 (Turbopack)",
+    "✓ Running next.config.mjs took 19ms",
+    "",
+    "  Creating an optimized production build ...",
+    "✓ Compiled successfully in 2.4s",
+    "  Running TypeScript ...",
+    "  Finished TypeScript in 1771ms ...",
+    "  Collecting page data using 3 workers ...",
+    "  Generating static pages using 3 workers (0/3) ...",
+    "✓ Generating static pages using 3 workers (3/3) in 163ms",
+    "  Finalizing page optimization ...",
+    "",
+    "Route (app)",
+    "┌ ƒ /",
+    "├ ○ /_not-found",
+    "├ ƒ /direct",
+    "└ ○ /other",
+    "",
+    "",
+    "○  (Static)   prerendered as static content",
+    "ƒ  (Dynamic)  server-rendered on demand",
+    "",
+    ""
+  ],
+  "packageFiles": {
+    "server": {
+      "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/.next/server/chunks/ssr/app_1cf2zz1_2467x._.js": [
+        "config"
+      ],
+      "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/.next/server/chunks/ssr/app_spinner_tsx_0ug88meyjohzb._.js": [
+        "config"
+      ]
+    },
+    "client": {
+      "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/.next/static/chunks/04-0akw28n012.js": [
+        "wasm",
+        "config"
+      ]
+    }
+  },
+  "chromium": "145.0.7632.6",
+  "serverOutput": [
+    "▲ Next.js 16.5.1",
+    "- Local:         http://127.0.0.1:41253",
+    "- Network:       http://127.0.0.1:41253",
+    "✓ Ready in 178ms",
+    "✓ Running next.config.mjs took 25ms",
+    ""
+  ],
+  "serverProbe": [
+    {
+      "name": "probe-build.6537.json",
+      "argv": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/.bin/next",
+        "build"
+      ],
+      "wasm": 2,
+      "packageWasm": 0,
+      "wasmCallers": [
+        "Module at lazyllhttp (node:internal/deps/undici/undici:7221:17)",
+        "Instance at lazyllhttp (node:internal/deps/undici/undici:7228:14)"
+      ],
+      "totalTimers": 151,
+      "packageTimers": 0,
+      "packageOwnKeys": 0
+    },
+    {
+      "name": "probe-build.6553.json",
+      "argv": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/typescript/bin/tsc",
+        "--showConfig",
+        "--project"
+      ],
+      "wasm": 0,
+      "packageWasm": 0,
+      "wasmCallers": [],
+      "totalTimers": 1,
+      "packageTimers": 0,
+      "packageOwnKeys": 0
+    },
+    {
+      "name": "probe-build.6561.json",
+      "argv": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/typescript/bin/tsc",
+        "--project",
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/tsconfig.json"
+      ],
+      "wasm": 0,
+      "packageWasm": 0,
+      "wasmCallers": [],
+      "totalTimers": 1,
+      "packageTimers": 0,
+      "packageOwnKeys": 0
+    },
+    {
+      "name": "probe-build.6568.json",
+      "argv": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/next/dist/lib/worker/worker-process-child.js"
+      ],
+      "wasm": 0,
+      "packageWasm": 0,
+      "wasmCallers": [],
+      "totalTimers": 556,
+      "packageTimers": 0,
+      "packageOwnKeys": 0
+    },
+    {
+      "name": "probe-build.6576.json",
+      "argv": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/next/dist/lib/worker/worker-process-child.js"
+      ],
+      "wasm": 0,
+      "packageWasm": 0,
+      "wasmCallers": [],
+      "totalTimers": 12,
+      "packageTimers": 0,
+      "packageOwnKeys": 0
+    },
+    {
+      "name": "probe-start.6592.json",
+      "argv": [
+        "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/next/node_modules/.bin/next",
+        "start",
+        "-p"
+      ],
+      "wasm": 0,
+      "packageWasm": 0,
+      "wasmCallers": [],
+      "totalTimers": 919,
+      "packageTimers": 0,
+      "packageOwnKeys": 4
+    }
+  ]
+}

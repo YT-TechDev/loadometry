@@ -1,5 +1,5 @@
 import { browserPlatform } from "./browser.js";
-import { type Enrollment, enrolled } from "./browser-native.js";
+import { type Enrollment, enrolled, type PageHooks } from "./browser-native.js";
 import {
   type EvaluateCatalog,
   ownCatalogFrame,
@@ -7,7 +7,9 @@ import {
 } from "./catalog.js";
 import { catalogSurface } from "./catalog-surface.js";
 import {
-  LoaderConfigError,
+  type AdmittedOptions,
+  admitOptions,
+  type LoaderConfigError,
   type MotionConfig,
   type NormalizedConfig,
   normalizeConfig,
@@ -96,7 +98,6 @@ export interface LoaderBackends {
 }
 
 const NativeError = Error;
-const isInteger = Number.isInteger;
 const owners = new WeakMap<HTMLElement, object>();
 const getOwner = uncurry(WeakMap.prototype.get);
 const setOwner = uncurry(WeakMap.prototype.set);
@@ -107,6 +108,8 @@ const request = uncurry(ActivationHost.prototype.request);
 const show = uncurry(ActivationHost.prototype.show);
 const destroy = uncurry(ActivationHost.prototype.destroy);
 const revise = uncurry(ActivationHost.prototype.revise);
+const freezeHost = uncurry(ActivationHost.prototype.freeze);
+const thawHost = uncurry(ActivationHost.prototype.thaw);
 
 export class LoaderError extends NativeError {
   constructor(
@@ -241,6 +244,7 @@ export function runtimeLoader(
   backends: LoaderBackends,
   delay = 0,
   retire: Cancel = () => {},
+  lifecycle?: (hooks: PageHooks) => void,
 ): Loader {
   let config = initial;
   let object = new TrackCursor(config.object, config.playback);
@@ -423,6 +427,9 @@ export function runtimeLoader(
     delay,
     { onTerminal: retire },
   );
+  lifecycle?.(
+    freeze({ freeze: () => freezeHost(host), thaw: () => thawHost(host) }),
+  );
 
   const assertLive = () => {
     if (inspect(host).status === "destroyed")
@@ -493,20 +500,35 @@ export function runtimeLoader(
   });
 }
 
+/**
+ * Test-only construction seam. Called after slot ownership is taken, inside
+ * the construction that releases it on failure. Production entries omit it.
+ */
+export type ConstructionProbe = () => void;
+
 /** Linked into the trusted early bundle. Only createLoader crosses into the app. */
 export function loaderFactory(
   enrollment: Enrollment,
   backends: LoaderBackends,
 ) {
+  const create = admittedLoaderFactory(enrollment, backends);
   return function createLoader(options: LoaderOptions): Loader {
-    const config = normalizeConfig(options.config);
-    const { delayMs: delay = 0 } = options;
-    if (!isInteger(delay) || delay < 0 || delay > 60_000)
-      throw new LoaderConfigError(
-        "invalid-config",
-        "delayMs must be an integer in [0, 60000]",
-      );
-    const slot = options.container;
+    return create(admitOptions(options));
+  };
+}
+
+/**
+ * Creates loaders from options that already passed admission (P-8). Container
+ * and ownership checks follow; construction failures release ownership.
+ */
+export function admittedLoaderFactory(
+  enrollment: Enrollment,
+  backends: LoaderBackends,
+  probe?: ConstructionProbe,
+) {
+  return function createAdmitted(options: AdmittedOptions): Loader {
+    const { config, delayMs: delay } = options;
+    const slot = options.container as HTMLElement;
     let realm: ReturnType<typeof enrolled>;
     try {
       realm = enrolled(enrollment);
@@ -533,6 +555,7 @@ export function loaderFactory(
     };
     let loader: Loader | undefined;
     try {
+      probe?.();
       const platform = browserPlatform(
         enrollment,
         slot,
@@ -543,15 +566,19 @@ export function loaderFactory(
               ? orbitSurface(enrollment, slot, current.object)
               : catalogSurface(enrollment, slot, current),
       );
+      let hooks: PageHooks | undefined;
       const ownedLoader = runtimeLoader(
         config,
         platform,
         backends,
         delay,
         retire,
+        (value) => {
+          hooks = value;
+        },
       );
       loader = ownedLoader;
-      untrack = realm.track(ownedLoader.destroy);
+      untrack = realm.track(ownedLoader.destroy, hooks);
       return ownedLoader;
     } catch (cause) {
       if (loader) loader.destroy();

@@ -11,6 +11,9 @@ This guide supports [AGENTS.md](../AGENTS.md). It is an operational index, not a
 | `packages/web/src/` | Private TypeScript host, browser integration and SVG renderer |
 | `packages/web/experiments/` | Private TypeScript and Rust/Wasm evaluator experiments |
 | `packages/web/test/` | Deterministic tests, browser fixtures and measurement tools |
+| `packages/web/src/public/` | Public ESM entry and adopted declarations of the unpublished `loadometry` package |
+| `crates/loadometry-wasm/` | Release Wasm crate (workspace member) built from the evaluator bindings in `packages/web/experiments/wasm/src/` |
+| `packages/loadometry/` | Private package metadata, build, allowlist and identity checks, and packed-tarball acceptance |
 | `docs/` | Current product, API, architecture, decisions, specifications and workflow indices |
 | `research/architecture/` | Immutable original architecture subtree, including accepted source contracts and historical evidence |
 | `research/experiments/` | New standalone research prototypes (when added) |
@@ -50,6 +53,25 @@ npm --prefix packages/web test
 ```
 
 For browser integration changes, build the private ordinary and conformance Wasm experiments and install the locked browser engines as specified in CI. Then run the applicable browser, evaluator and realm checks. Browser setup or infrastructure failures are not product-test failures; investigate the actual failed step before remediation.
+
+### Package
+
+The `loadometry` package is private and unpublished (`private: true`). Never publish it, reserve its name or upload it to a registry without Owner approval.
+
+```sh
+source /opt/loadometry/env.sh        # local environment only: Node 24.22.3 and the locked browsers
+rustup target add wasm32-unknown-unknown
+node packages/loadometry/build.mjs   # release Wasm, entry, declarations, tarball and the allowlist check
+node packages/loadometry/identity.mjs <checkoutA> <checkoutB>   # two clean builds at different paths
+node packages/loadometry/test/node.mjs
+node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
+node packages/loadometry/test/bfcache.mjs --engines chromium,firefox,webkit
+node packages/loadometry/test/consumers/packed.mjs
+node packages/loadometry/test/consumers/react.mjs
+node packages/loadometry/test/consumers/next.mjs
+```
+
+The build writes `target/package/` (tarball, `manifest.json` with hashes and sizes, and a separate test build with a probe that never enters the tarball). The acceptance runners load only the packed tarball; the consumer runners install it with pinned tools into scratch projects outside the repository (`LOADOMETRY_5B_SCRATCH`). `acceptance.mjs --baseline <bundle>` adds the pre-S-1 negative control. The Phase 5B-R1 regressions run with the default items; `acceptance.mjs --r1-only` and `bfcache.mjs --size-only` run them alone ([R1 corrections](../research/evidence/phase-5b-r1/README.md)). The Phase 5B-R2 regressions also run with the default items, and `acceptance.mjs --r2-only` runs them alone ([R2 corrections](../research/evidence/phase-5b-r2/README.md)). The Firefox and WebKit BFCache drivers are described in `bfcache.mjs`. [Phase 5B evidence](../research/evidence/phase-5b/README.md)
 
 ### Private motion playground
 
