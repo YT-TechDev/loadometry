@@ -1,0 +1,25 @@
+{
+  "node": "v24.22.3",
+  "flags": "--jitless (V8 disables WebAssembly; no global is deleted by the test)",
+  "results": {
+    "phase-5b-r1 (f7e1ed2c\u2026)": {
+      "webAssembly": "undefined",
+      "abortController": "function",
+      "import": "failed",
+      "error": "ReferenceError: WebAssembly is not defined"
+    },
+    "phase-5b-r2 (00be0449\u2026)": {
+      "webAssembly": "undefined",
+      "abortController": "function",
+      "import": "ok",
+      "exports": [
+        "LoaderError",
+        "createLoader",
+        "normalizeConfig"
+      ],
+      "normalize": "accepted",
+      "invalidConfig": "invalid-config",
+      "valid": "unsupported-environment"
+    }
+  }
+}

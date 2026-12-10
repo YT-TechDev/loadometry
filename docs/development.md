@@ -71,7 +71,7 @@ node packages/loadometry/test/consumers/react.mjs
 node packages/loadometry/test/consumers/next.mjs
 ```
 
-The build writes `target/package/` (tarball, `manifest.json` with hashes and sizes, and a separate test build with a probe that never enters the tarball). The acceptance runners load only the packed tarball; the consumer runners install it with pinned tools into scratch projects outside the repository (`LOADOMETRY_5B_SCRATCH`). `acceptance.mjs --baseline <bundle>` adds the pre-S-1 negative control. The Phase 5B-R1 regressions run with the default items; `acceptance.mjs --r1-only` and `bfcache.mjs --size-only` run them alone ([R1 corrections](../research/evidence/phase-5b-r1/README.md)). The Firefox and WebKit BFCache drivers are described in `bfcache.mjs`. [Phase 5B evidence](../research/evidence/phase-5b/README.md)
+The build writes `target/package/` (tarball, `manifest.json` with hashes and sizes, and a separate test build with a probe that never enters the tarball). The acceptance runners load only the packed tarball; the consumer runners install it with pinned tools into scratch projects outside the repository (`LOADOMETRY_5B_SCRATCH`). `acceptance.mjs --baseline <bundle>` adds the pre-S-1 negative control. The Phase 5B-R1 regressions run with the default items; `acceptance.mjs --r1-only` and `bfcache.mjs --size-only` run them alone ([R1 corrections](../research/evidence/phase-5b-r1/README.md)). The Phase 5B-R2 regressions also run with the default items, and `acceptance.mjs --r2-only` runs them alone ([R2 corrections](../research/evidence/phase-5b-r2/README.md)). The Firefox and WebKit BFCache drivers are described in `bfcache.mjs`. [Phase 5B evidence](../research/evidence/phase-5b/README.md)
 
 ### Private motion playground
 

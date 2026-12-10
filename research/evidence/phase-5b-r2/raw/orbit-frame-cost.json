@@ -1,0 +1,102 @@
+{
+  "browser": "chromium (Playwright headless)",
+  "loaders": 16,
+  "windowMs": 4000,
+  "note": "rAF callback busy time summed per frame across all loaders; performance.now is coarsened in a non-isolated page",
+  "runs": [
+    {
+      "round": 0,
+      "label": "phase-5b-r1",
+      "frames": 240,
+      "meanFrameMs": 1.4762500000050447,
+      "medianFrameMs": 1.5,
+      "p95FrameMs": 2,
+      "submitted": 16,
+      "errors": [],
+      "perLoaderMeanMs": 0.0922656250003153
+    },
+    {
+      "round": 0,
+      "label": "phase-5b-r2",
+      "frames": 240,
+      "meanFrameMs": 1.9770833333362436,
+      "medianFrameMs": 1.9000000001396984,
+      "p95FrameMs": 3,
+      "submitted": 16,
+      "errors": [],
+      "perLoaderMeanMs": 0.12356770833351523
+    },
+    {
+      "round": 1,
+      "label": "phase-5b-r1",
+      "frames": 240,
+      "meanFrameMs": 1.5466666666587117,
+      "medianFrameMs": 1.5,
+      "p95FrameMs": 2.699999999953434,
+      "submitted": 16,
+      "errors": [],
+      "perLoaderMeanMs": 0.09666666666616948
+    },
+    {
+      "round": 1,
+      "label": "phase-5b-r2",
+      "frames": 240,
+      "meanFrameMs": 2.0837500000110594,
+      "medianFrameMs": 2,
+      "p95FrameMs": 3,
+      "submitted": 16,
+      "errors": [],
+      "perLoaderMeanMs": 0.1302343750006912
+    },
+    {
+      "round": 2,
+      "label": "phase-5b-r1",
+      "frames": 240,
+      "meanFrameMs": 1.5370833333445868,
+      "medianFrameMs": 1.5,
+      "p95FrameMs": 2.2000000001862645,
+      "submitted": 16,
+      "errors": [],
+      "perLoaderMeanMs": 0.09606770833403667
+    },
+    {
+      "round": 2,
+      "label": "phase-5b-r2",
+      "frames": 240,
+      "meanFrameMs": 1.9979166666724875,
+      "medianFrameMs": 1.9000000001396984,
+      "p95FrameMs": 2.800000000046566,
+      "submitted": 16,
+      "errors": [],
+      "perLoaderMeanMs": 0.12486979166703047
+    }
+  ],
+  "summary": {
+    "phase-5b-r1": {
+      "meanFrameMs": 1.5200000000027811,
+      "medianFrameMs": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "p95FrameMs": [
+        2,
+        2.699999999953434,
+        2.2000000001862645
+      ]
+    },
+    "phase-5b-r2": {
+      "meanFrameMs": 2.0195833333399302,
+      "medianFrameMs": [
+        1.9000000001396984,
+        2,
+        1.9000000001396984
+      ],
+      "p95FrameMs": [
+        3,
+        3,
+        2.800000000046566
+      ]
+    }
+  }
+}

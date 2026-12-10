@@ -1,0 +1,44 @@
+{
+  "paths": [
+    "/tmp/claude-0/s/674157804182/scratchpad/repro/a/loadometry/",
+    "/tmp/claude-0/s/674157804182/scratchpad/repro/bb/nested/deeper/lm/"
+  ],
+  "artifacts": {
+    "wasm": {
+      "sha256": "74fca170c0291bc7cc01231ec30563be173a159f2a58fbe0bc2503f0f4b4c4b6",
+      "bytes": 36549,
+      "identical": true
+    },
+    "entry": {
+      "sha256": "c19e144e7bdd44828b645b1047170271c7c8010f95d3b31b50e69cfdb5ff270f",
+      "bytes": 101891,
+      "identical": true
+    },
+    "declarations": {
+      "sha256": "99d853a6ed0cd55a772f91bc8abd5fce64c792d152bc782e1791b074682321ea",
+      "bytes": 6051,
+      "identical": true
+    },
+    "tarball": {
+      "sha256": "00be0449ee09409bad0047aba1999872ac40007d121e138d7899262d9e8adaac",
+      "bytes": 45776,
+      "identical": true
+    }
+  },
+  "tarballFiles": [
+    "package/LICENSE",
+    "package/README.md",
+    "package/dist/index.d.ts",
+    "package/dist/index.js",
+    "package/package.json"
+  ],
+  "toolchain": {
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "esbuild": "0.27.2",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "cargo": "cargo 1.88.0 (873a06493 2025-05-10)"
+  },
+  "embeddedWasmMatches": true,
+  "commit": "8549ae9 (Add Phase 5B-R2 regression tests)"
+}
