@@ -1,6 +1,6 @@
 import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Surface } from "./host.js";
-import { freeze } from "./intrinsics.js";
+import { freeze, uncurry } from "./intrinsics.js";
 import { type OrbitGeometry, usableOrbitExtent } from "./orbit.js";
 import {
   names,
@@ -14,6 +14,42 @@ const NativeError = Error;
 const create = Object.create;
 const parse = JSON.parse;
 const isArray = Array.isArray;
+const toNumber = Number;
+const abs = Math.abs;
+const cut = uncurry(String.prototype.slice);
+const find = uncurry(String.prototype.indexOf);
+const trim = uncurry(String.prototype.trim);
+const translatePrefix = "translate(";
+
+/** A serialized `<number>px` declaration; NaN for anything else. */
+function pixels(text: string): number {
+  const end = text.length - 2;
+  if (end < 1 || cut(text, end) !== "px") return NaN;
+  return toNumber(cut(text, 0, end));
+}
+
+/** Engines canonicalize numbers to about six significant digits or decimals. */
+function near(actual: number, expected: number): boolean {
+  return abs(actual - expected) <= 1e-3 + 1e-5 * abs(expected);
+}
+
+/** `translate(Xpx[, Ypx])`, as engines serialize the written translation. */
+function translates(text: string, left: number, top: number): boolean {
+  const end = text.length - 1;
+  if (
+    end <= translatePrefix.length ||
+    cut(text, 0, translatePrefix.length) !== translatePrefix ||
+    cut(text, end) !== ")"
+  )
+    return false;
+  const inner = cut(text, translatePrefix.length, end);
+  const comma = find(inner, ",");
+  if (comma < 0) return near(pixels(trim(inner)), left) && near(0, top);
+  return (
+    near(pixels(trim(cut(inner, 0, comma))), left) &&
+    near(pixels(trim(cut(inner, comma + 1))), top)
+  );
+}
 
 class RetainedMountError extends NativeError {
   constructor(readonly outstandingMount: HTMLElement) {
@@ -44,6 +80,10 @@ function decode(staging: string, count: number) {
   const size = `${diameter}px`;
   const styles: Record<number, readonly (readonly [string, string])[]> =
     create(null);
+  const centers: Record<
+    number,
+    { readonly left: number; readonly top: number }
+  > = create(null);
   for (let index = 0; index < count; index++) {
     const left: unknown = data[3 + index * 2];
     const top: unknown = data[4 + index * 2];
@@ -59,8 +99,9 @@ function decode(staging: string, count: number) {
       [orbitDiscFrame[1], size],
       [orbitDiscFrame[2], `translate(${left}px,${top}px)`],
     ];
+    centers[index] = freeze({ left, top });
   }
-  return { staging, styles };
+  return { staging, styles, diameter, centers };
 }
 
 function allocate(dom: ReturnType<typeof enrolled>, count: number) {
@@ -146,16 +187,35 @@ export function orbitSurface(
         );
       const { mount, shadow, layer, discs } = drawing;
       try {
-        // Owned sibling order is painter order. Only native writes of checked
-        // primitives can run after the Host's final commit guard.
+        // Owned sibling order is painter order. Only native writes and reads
+        // of checked primitives can run after the Host's final commit guard.
         for (let index = 0; index < count; index++)
           dom.style(discs[index], data.styles[index]);
+        // S-1, H-08, H-13: every frame, detached or attached, is refused
+        // unless each disc declares exactly this frame's size and center.
+        // Native reads and primitive comparisons only; a refused frame is
+        // withdrawn below before it can be rendered.
+        for (let index = 0; index < count; index++) {
+          const disc = discs[index];
+          const center = data.centers[index];
+          if (
+            !near(
+              pixels(dom.declared(disc, orbitDiscFrame[0])),
+              data.diameter,
+            ) ||
+            !near(
+              pixels(dom.declared(disc, orbitDiscFrame[1])),
+              data.diameter,
+            ) ||
+            !translates(
+              dom.declared(disc, orbitDiscFrame[2]),
+              center.left,
+              center.top,
+            )
+          )
+            throw new NativeError("Orbit frame was not presented as prepared");
+        }
         if (!drawing.attached) {
-          // S-1: the first frame is still detached; refuse it unless every
-          // per-frame declaration was established.
-          for (let index = 0; index < count; index++)
-            if (!dom.styled(discs[index], orbitDiscFrame))
-              throw new NativeError("Orbit frame styles were not established");
           dom.append(shadow, layer);
           dom.append(slot, mount);
           drawing.attached = true;

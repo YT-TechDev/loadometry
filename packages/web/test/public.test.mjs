@@ -107,7 +107,25 @@ test("public · options admission (P-8 for options)", () => {
       { container: undefined, config },
       "unsupported-environment",
     ],
-    ["container missing", { config }, "unsupported-environment"],
+    ["container missing", { config }, "invalid-config"],
+    [
+      "container missing, delayMs invalid",
+      { config, delayMs: -1 },
+      "invalid-config",
+    ],
+    [
+      "container inherited",
+      Object.assign(Object.create({ container }), { config }),
+      "invalid-config",
+    ],
+    [
+      "container accessor",
+      Object.defineProperty({ config }, "container", {
+        get: () => container,
+        enumerable: true,
+      }),
+      "invalid-config",
+    ],
     ["config undefined", { container, config: undefined }, "invalid-config"],
     ["config missing", { container }, "invalid-config"],
     ["unknown option", { container, config, extra: 1 }, "invalid-config"],

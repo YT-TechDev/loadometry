@@ -527,10 +527,13 @@ export interface AdmittedOptions {
  * Admits loader options with the configuration rules: a plain record of own
  * data properties `container` (required, checked later as a container),
  * `config` (required) and `delayMs` (optional, P-8 omission). Unknown keys and
- * accessors are rejected before any property value is used.
+ * accessors are rejected before any property value is used. A missing own
+ * `container` is an options-shape failure; a present one, even `undefined`, is
+ * judged later as a container (environment first, then the container).
  */
 export function admitOptions(input: unknown): AdmittedOptions {
   const data = readRecord(input, "options", ["container", "config", "delayMs"]);
+  if (!owns(data, "container")) invalid("options.container is required");
   const config = normalizeConfig(data.config);
   return freeze({
     container: data.container,

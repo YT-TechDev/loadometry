@@ -28,17 +28,35 @@ export function browserPlatform<Args extends unknown[]>(
           : "unknown";
         notify({ width, height, visible: realm.visible(), preference });
       };
-      acquire(() =>
-        realm.watchSize(slot, (w, h) => {
+      let refresh: (() => void) | undefined;
+      acquire(() => {
+        const size = realm.watchSize(slot, (w, h) => {
           width = w;
           height = h;
           emit();
-        }),
-      );
+        });
+        refresh = size.refresh;
+        return size.cancel;
+      });
       acquire(() => realm.listenDocument(emit));
       if (media) acquire(() => realm.listenPreference(media, emit));
-      // A persisted pageshow re-reads visibility and reduced motion (P-4).
-      acquire(() => realm.listenRestore(emit));
+      // A persisted pageshow re-reads visibility and reduced motion now and
+      // the size by a fresh content-box observation (P-4, BF-1). A size
+      // observed before the freeze never authorizes presentation: until the
+      // fresh observation arrives the size is empty and nothing is eligible.
+      acquire(() =>
+        realm.listenRestore(() => {
+          width = 0;
+          height = 0;
+          try {
+            refresh?.();
+          } catch {
+            // An explicit dimensions failure, never a silently stuck surface.
+            width = NaN;
+          }
+          emit();
+        }),
+      );
       emit();
     },
   };

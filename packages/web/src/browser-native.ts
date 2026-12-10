@@ -57,6 +57,17 @@ function getter<T, R>(start: object, name: string): (receiver: T) => R {
   throw new CapabilityError(`Missing browser accessor: ${name}`);
 }
 
+/** Whether `start` has `ancestor` on its prototype chain. */
+function inherits(start: object, ancestor: object): boolean {
+  for (
+    let current: object | null = getPrototype(start);
+    current;
+    current = getPrototype(current)
+  )
+    if (current === ancestor) return true;
+  return false;
+}
+
 function method<T, Args extends unknown[], Result>(
   value: (this: T, ...args: Args) => Result,
   name: string,
@@ -158,13 +169,22 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
     view.Document.prototype,
     "visibilityState",
   );
+  // ADR-0009: Profile B requires reduced-motion observation, with no degraded
+  // mode: matchMedia, the MediaQueryList matches accessor and change events.
+  // The private R3 profile keeps its optional preference read.
+  const requireMedia = profile === "realm";
   const matchMedia =
-    typeof view.matchMedia === "function"
-      ? uncurry(view.matchMedia)
+    requireMedia || typeof view.matchMedia === "function"
+      ? method(view.matchMedia, "Window.matchMedia")
       : undefined;
   const matches = matchMedia
     ? getter<MediaQueryList, boolean>(view.MediaQueryList.prototype, "matches")
     : undefined;
+  if (
+    requireMedia &&
+    !inherits(view.MediaQueryList.prototype, view.EventTarget.prototype)
+  )
+    throw new CapabilityError("MediaQueryList change events are required");
   const readRect = getter<ResizeObserverEntry, DOMRectReadOnly>(
     view.ResizeObserverEntry.prototype,
     "contentRect",
@@ -227,7 +247,15 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
       return false;
     }
   };
-  const current = () => liveEpoch === epoch && originalDocument();
+  // Profile B (ADR-0008 E): a detected loss of document identity revokes the
+  // whole enrollment and retires every live handle, not only the observer.
+  // revoke() clears liveEpoch first, so a reentrant check returns false.
+  const current = () => {
+    if (liveEpoch !== epoch) return false;
+    if (originalDocument()) return true;
+    if (profile === "realm") revoke();
+    return false;
+  };
   const slotIntact = (slot: HTMLElement) =>
     current() && ownerDocument(slot) === document && isConnected(slot);
   const assertSlot = (slot: HTMLElement) => {
@@ -275,8 +303,13 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
     if (liveEpoch === undefined) return;
     liveEpoch = undefined;
     // Each exact host owns its native wakes, drawable surface and releases.
+    // One loader's failure must not keep its peers alive.
     forEach(instances, (tracked: Tracked) => {
-      tracked.destroy();
+      try {
+        tracked.destroy();
+      } catch {
+        // The failed loader keeps its own diagnostics.
+      }
     });
   };
   const isPersisted = (event: Event) => {
@@ -372,6 +405,9 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
         if (getPropertyValue(declaration, names[index]) === "") return false;
       return true;
     },
+    /** The serialized inline declaration, read through the captured CSSOM. */
+    declared: (target: Element, name: string): string =>
+      getPropertyValue(styleOf(target), name),
     element: () => createElement(document, "span") as HTMLSpanElement,
     shadow: (mount: HTMLSpanElement) =>
       attachShadow(mount, {
@@ -413,7 +449,23 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
         disconnect(observer);
         throw error;
       }
-      return () => disconnect(observer);
+      let active = true;
+      return freeze({
+        cancel: () => {
+          active = false;
+          disconnect(observer);
+        },
+        /**
+         * Restarts the content-box observation. A new observation reports any
+         * nonzero size at the next rendering update; a zero size stays
+         * unreported, so the caller's empty size keeps presentation ineligible.
+         */
+        refresh: () => {
+          if (!active) return;
+          disconnect(observer);
+          observe(observer, slot, { box: "content-box" });
+        },
+      });
     },
     track: (destroy: Cancel, hooks?: PageHooks) => {
       if (!current()) throw new CapabilityError("Enrollment is inactive");
