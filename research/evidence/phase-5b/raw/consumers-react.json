@@ -1,0 +1,896 @@
+{
+  "installed": {
+    "dir": "/tmp/claude-0/s/674157804182/scratchpad/consumers-final/react",
+    "identity": {
+      "tarball": "loadometry-0.1.0-dev.0.tgz",
+      "tarballSha256": "49159c250b7031500d9ab7726f4544f800f65293fdaeb1cdd1d7b1acede6a7e1",
+      "entrySha256": "b2762d7983c42ea2ca60107029074e4c29545ad5eb58c6b0dabc582d81508bec",
+      "declarationsSha256": "99d853a6ed0cd55a772f91bc8abd5fce64c792d152bc782e1791b074682321ea"
+    },
+    "versions": {
+      "vite": "8.4.2",
+      "react": "19.3.1",
+      "react-dom": "19.3.1"
+    }
+  },
+  "engines": {
+    "chromium": {
+      "version": "145.0.7632.6",
+      "vite build (production)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 5,
+            "handles": 1,
+            "log": [
+              "create #1 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 30,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 3,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 19
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 42
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 29
+          },
+          "9 same-JSON invalid configuration": {
+            "pass": true,
+            "sameSerialization": true,
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal",
+            "status": "submitted"
+          },
+          "10 cyclic configuration": {
+            "pass": true,
+            "setThrew": null,
+            "newRenderErrors": [],
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal"
+          },
+          "11 recovery after invalid updates": {
+            "pass": true,
+            "ms": 39,
+            "sameHandle": true
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 1,
+            "sameContainerAsPrevious": false,
+            "ms": 14
+          },
+          "12 initial creation failure and remount": {
+            "pass": true,
+            "creationFailures": 1,
+            "handlesCreatedWhileFailed": 0,
+            "recoveredByRemountMs": 42
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 submitted",
+          "create #2 wave",
+          "destroy #2 suspended",
+          "create #3 wave",
+          "destroy #3 pending",
+          "create #4 particle",
+          "destroy #4 submitted",
+          "create #5 orbit"
+        ],
+        "playwrightPageErrors": [],
+        "pass": true
+      },
+      "vite dev (StrictMode)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 28,
+            "handles": 2,
+            "log": [
+              "create #1 orbit",
+              "destroy #1 suspended",
+              "create #2 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 28,
+            "statusRightAfterChange": "pending",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 2,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 14
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 26
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 39
+          },
+          "9 same-JSON invalid configuration": {
+            "pass": true,
+            "sameSerialization": true,
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal",
+            "status": "submitted"
+          },
+          "10 cyclic configuration": {
+            "pass": true,
+            "setThrew": null,
+            "newRenderErrors": [],
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal"
+          },
+          "11 recovery after invalid updates": {
+            "pass": true,
+            "ms": 27,
+            "sameHandle": true
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 2,
+            "sameContainerAsPrevious": true,
+            "ms": 15
+          },
+          "12 initial creation failure and remount": {
+            "pass": true,
+            "creationFailures": 2,
+            "handlesCreatedWhileFailed": 0,
+            "recoveredByRemountMs": 27
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 suspended",
+          "create #2 orbit",
+          "destroy #2 submitted",
+          "create #3 wave",
+          "destroy #3 suspended",
+          "create #4 wave",
+          "destroy #4 suspended",
+          "create #5 wave",
+          "destroy #5 suspended",
+          "create #6 wave",
+          "destroy #6 pending",
+          "create #7 particle",
+          "destroy #7 suspended",
+          "create #8 particle",
+          "destroy #8 submitted",
+          "create #9 orbit",
+          "destroy #9 suspended",
+          "create #10 orbit"
+        ],
+        "playwrightPageErrors": [],
+        "pass": true
+      }
+    },
+    "firefox": {
+      "version": "146.0.1",
+      "vite build (production)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 21,
+            "handles": 1,
+            "log": [
+              "create #1 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 49,
+            "statusRightAfterChange": "pending",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 13,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 20
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 32
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 21
+          },
+          "9 same-JSON invalid configuration": {
+            "pass": true,
+            "sameSerialization": true,
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal",
+            "status": "submitted"
+          },
+          "10 cyclic configuration": {
+            "pass": true,
+            "setThrew": null,
+            "newRenderErrors": [],
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal"
+          },
+          "11 recovery after invalid updates": {
+            "pass": true,
+            "ms": 29,
+            "sameHandle": true
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 1,
+            "sameContainerAsPrevious": false,
+            "ms": 32
+          },
+          "12 initial creation failure and remount": {
+            "pass": true,
+            "creationFailures": 1,
+            "handlesCreatedWhileFailed": 0,
+            "recoveredByRemountMs": 19
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 submitted",
+          "create #2 wave",
+          "destroy #2 suspended",
+          "create #3 wave",
+          "destroy #3 pending",
+          "create #4 particle",
+          "destroy #4 submitted",
+          "create #5 orbit"
+        ],
+        "playwrightPageErrors": [],
+        "pass": true
+      },
+      "vite dev (StrictMode)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 2,
+            "handles": 2,
+            "log": [
+              "create #1 orbit",
+              "destroy #1 suspended",
+              "create #2 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 29,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 3,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 16
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 28
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 27
+          },
+          "9 same-JSON invalid configuration": {
+            "pass": true,
+            "sameSerialization": true,
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal",
+            "status": "submitted"
+          },
+          "10 cyclic configuration": {
+            "pass": true,
+            "setThrew": null,
+            "newRenderErrors": [],
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal"
+          },
+          "11 recovery after invalid updates": {
+            "pass": true,
+            "ms": 32,
+            "sameHandle": true
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 2,
+            "sameContainerAsPrevious": true,
+            "ms": 31
+          },
+          "12 initial creation failure and remount": {
+            "pass": true,
+            "creationFailures": 2,
+            "handlesCreatedWhileFailed": 0,
+            "recoveredByRemountMs": 43
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 suspended",
+          "create #2 orbit",
+          "destroy #2 submitted",
+          "create #3 wave",
+          "destroy #3 suspended",
+          "create #4 wave",
+          "destroy #4 suspended",
+          "create #5 wave",
+          "destroy #5 suspended",
+          "create #6 wave",
+          "destroy #6 pending",
+          "create #7 particle",
+          "destroy #7 suspended",
+          "create #8 particle",
+          "destroy #8 submitted",
+          "create #9 orbit",
+          "destroy #9 suspended",
+          "create #10 orbit"
+        ],
+        "playwrightPageErrors": [],
+        "pass": true
+      }
+    },
+    "webkit": {
+      "version": "26.0",
+      "vite build (production)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 49,
+            "handles": 1,
+            "log": [
+              "create #1 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 33,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 5,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 31
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 28
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 28
+          },
+          "9 same-JSON invalid configuration": {
+            "pass": true,
+            "sameSerialization": true,
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal",
+            "status": "submitted"
+          },
+          "10 cyclic configuration": {
+            "pass": true,
+            "setThrew": null,
+            "newRenderErrors": [],
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal"
+          },
+          "11 recovery after invalid updates": {
+            "pass": true,
+            "ms": 20,
+            "sameHandle": true
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 1,
+            "sameContainerAsPrevious": false,
+            "ms": 42
+          },
+          "12 initial creation failure and remount": {
+            "pass": true,
+            "creationFailures": 1,
+            "handlesCreatedWhileFailed": 0,
+            "recoveredByRemountMs": 34
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 submitted",
+          "create #2 wave",
+          "destroy #2 suspended",
+          "create #3 wave",
+          "destroy #3 pending",
+          "create #4 particle",
+          "destroy #4 submitted",
+          "create #5 orbit"
+        ],
+        "playwrightPageErrors": [],
+        "pass": true
+      },
+      "vite dev (StrictMode)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 17,
+            "handles": 2,
+            "log": [
+              "create #1 orbit",
+              "destroy #1 suspended",
+              "create #2 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 33,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 3,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 30
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 40
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 20
+          },
+          "9 same-JSON invalid configuration": {
+            "pass": true,
+            "sameSerialization": true,
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal",
+            "status": "submitted"
+          },
+          "10 cyclic configuration": {
+            "pass": true,
+            "setThrew": null,
+            "newRenderErrors": [],
+            "newReports": [
+              "LoaderError:invalid-config"
+            ],
+            "retained": "crystal"
+          },
+          "11 recovery after invalid updates": {
+            "pass": true,
+            "ms": 36,
+            "sameHandle": true
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 2,
+            "sameContainerAsPrevious": true,
+            "ms": 42
+          },
+          "12 initial creation failure and remount": {
+            "pass": true,
+            "creationFailures": 2,
+            "handlesCreatedWhileFailed": 0,
+            "recoveredByRemountMs": 30
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 suspended",
+          "create #2 orbit",
+          "destroy #2 submitted",
+          "create #3 wave",
+          "destroy #3 suspended",
+          "create #4 wave",
+          "destroy #4 suspended",
+          "create #5 wave",
+          "destroy #5 suspended",
+          "create #6 wave",
+          "destroy #6 pending",
+          "create #7 particle",
+          "destroy #7 suspended",
+          "create #8 particle",
+          "destroy #8 submitted",
+          "create #9 orbit",
+          "destroy #9 suspended",
+          "create #10 orbit"
+        ],
+        "playwrightPageErrors": [],
+        "pass": true
+      }
+    }
+  },
+  "r1Control": {
+    "chromium": {
+      "sameJsonReachedValidation": false,
+      "cycleSetThrew": null,
+      "cycleRenderErrors": [
+        "TypeError: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    |     property 'object' -> object with constructor 'Ob"
+      ],
+      "cycleReachedValidation": false,
+      "defectReproduced": true
+    },
+    "firefox": {
+      "sameJsonReachedValidation": false,
+      "cycleSetThrew": null,
+      "cycleRenderErrors": [
+        "TypeError: cyclic object value"
+      ],
+      "cycleReachedValidation": false,
+      "defectReproduced": true
+    },
+    "webkit": {
+      "sameJsonReachedValidation": false,
+      "cycleSetThrew": null,
+      "cycleRenderErrors": [
+        "TypeError: JSON.stringify cannot serialize cyclic structures."
+      ],
+      "cycleReachedValidation": false,
+      "defectReproduced": true
+    }
+  }
+}

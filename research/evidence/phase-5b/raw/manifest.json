@@ -1,0 +1,71 @@
+{
+  "package": {
+    "name": "loadometry",
+    "version": "0.1.0-dev.0",
+    "private": true
+  },
+  "toolchain": {
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "esbuild": "0.27.2",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "cargo": "cargo 1.88.0 (873a06493 2025-05-10)"
+  },
+  "wasm": {
+    "profile": "wasm-release",
+    "sha256": "74fca170c0291bc7cc01231ec30563be173a159f2a58fbe0bc2503f0f4b4c4b6",
+    "raw": 36549,
+    "gzip": 16341,
+    "brotli": 14264
+  },
+  "entry": {
+    "sha256": "b2762d7983c42ea2ca60107029074e4c29545ad5eb58c6b0dabc582d81508bec",
+    "raw": 100120,
+    "gzip": 41591,
+    "brotli": 36360
+  },
+  "declarations": {
+    "sha256": "99d853a6ed0cd55a772f91bc8abd5fce64c792d152bc782e1791b074682321ea",
+    "raw": 6051,
+    "gzip": 1760,
+    "brotli": 1546
+  },
+  "packageJson": {
+    "sha256": "4de9e714fc127490606805303c52fd977e64772a848d9ddb4206267dbb118618",
+    "raw": 458,
+    "gzip": 269,
+    "brotli": 208
+  },
+  "readme": {
+    "sha256": "23cd9d4b99877740228d89b08173c77df97552f0951d7ac7ad75aeab81230c29",
+    "raw": 2308,
+    "gzip": 1214,
+    "brotli": 967
+  },
+  "license": {
+    "sha256": "75d73ff55802875b0c3da3e9531c61d6858f9e63015b9e137c701e34d3b106df",
+    "raw": 1061,
+    "gzip": 649,
+    "brotli": 458
+  },
+  "tarball": {
+    "file": "loadometry-0.1.0-dev.0.tgz",
+    "sha256": "49159c250b7031500d9ab7726f4544f800f65293fdaeb1cdd1d7b1acede6a7e1",
+    "size": 45189,
+    "unpackedSize": 109998,
+    "files": [
+      "package/LICENSE",
+      "package/README.md",
+      "package/dist/index.d.ts",
+      "package/dist/index.js",
+      "package/package.json"
+    ]
+  },
+  "testEntry": {
+    "sha256": "674e43448dc1961f453aff0f338ba84d09266fbc211c86d0d8e92fa04bc6e18e",
+    "raw": 100675,
+    "gzip": 41782,
+    "brotli": 36547,
+    "packaged": false
+  }
+}
