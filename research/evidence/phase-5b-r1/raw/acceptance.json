@@ -1,0 +1,5110 @@
+{
+  "environment": {
+    "package": {
+      "name": "loadometry",
+      "version": "0.1.0-dev.0",
+      "private": true
+    },
+    "tarball": "f7e1ed2c82582a06c0d32fe458cc17a06dc13e3a7cb47bcce8e7cf64bf842d81",
+    "browsers": {
+      "chromium": "145.0.7632.6",
+      "firefox": "146.0.1",
+      "webkit": "26.0"
+    }
+  },
+  "passed": 121,
+  "failed": 0,
+  "results": [
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "exactly three exports and the LoaderError model",
+      "pass": true,
+      "ms": 105,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "isLoaderError": true,
+        "isError": true,
+        "name": "LoaderError",
+        "code": "invalid-config",
+        "codeWritable": false,
+        "codeAfterAssignment": "invalid-config",
+        "reassigned": "allowed",
+        "messageType": "string",
+        "prototypeKeys": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "creation order, codes and precedence A > B > E > C in a browser",
+      "pass": true,
+      "ms": 96,
+      "details": {
+        "rows": {
+          "A before enrollment: invalid config": "invalid-config",
+          "A before enrollment: unsupported config": "unsupported-config",
+          "A before enrollment: options null": "invalid-config",
+          "A > C before enrollment": "invalid-config",
+          "C after enrollment: detached container": "invalid-container",
+          "C: container undefined": "invalid-container",
+          "C: SVG element": "invalid-container",
+          "C: foreign document": "invalid-container",
+          "C: plain object": "invalid-container",
+          "ownership: second loader on an owned container": "invalid-container",
+          "A > C: invalid config on an owned container": "invalid-config"
+        },
+        "methods": [
+          "configure",
+          "destroy",
+          "getConfig",
+          "getDiagnostics",
+          "getState",
+          "hide",
+          "pause",
+          "reset",
+          "resume",
+          "show"
+        ],
+        "frozen": true,
+        "afterDestroy": {
+          "status": "destroyed",
+          "children": 0,
+          "show": "destroyed",
+          "pause": "destroyed",
+          "resume": "destroyed",
+          "reset": "destroyed",
+          "configure": "destroyed",
+          "hide": "accepted",
+          "destroy": "accepted",
+          "getConfig": "accepted",
+          "getDiagnostics": "accepted"
+        },
+        "reuse": "accepted"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "worker realm: B unsupported-environment, A > B, normalizeConfig works",
+      "pass": true,
+      "ms": 167,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "valid": "unsupported-environment",
+        "invalidConfig": "invalid-config",
+        "normalized": "orbit",
+        "validAgain": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "enrollment failure B > C, and A > B after failure",
+      "pass": true,
+      "ms": 79,
+      "details": {
+        "bOverC": "unsupported-environment",
+        "aOverB": "invalid-config",
+        "again": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "construction failure is initialization and releases ownership",
+      "pass": true,
+      "ms": 105,
+      "details": {
+        "failed": "initialization",
+        "children": 0,
+        "after": "submitted"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "missing required container fails admission before enrollment",
+      "pass": true,
+      "ms": 138,
+      "details": {
+        "rows": {
+          "missing": "invalid-config",
+          "missingWithInvalidDelay": "invalid-config",
+          "missingWithDelay": "invalid-config",
+          "inherited": "invalid-config",
+          "accessor": "invalid-config",
+          "presentUndefined": "invalid-container",
+          "missingAfterEnrollment": "invalid-config"
+        },
+        "getterCalls": 0,
+        "beforeEnrollment": {
+          "listeners": [],
+          "shadows": 0,
+          "children": 0,
+          "compiles": 0
+        },
+        "afterPresentUndefined": [
+          [
+            "add",
+            "window",
+            "pagehide"
+          ],
+          [
+            "add",
+            "window",
+            "pageshow"
+          ]
+        ],
+        "status": "submitted"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "invalid config never enrolls; container failure enrolls once and keeps it",
+      "pass": true,
+      "ms": 113,
+      "details": {
+        "invalid": [
+          "invalid-config",
+          "unsupported-config"
+        ],
+        "container": "invalid-container",
+        "enrollmentListeners": [
+          "pagehide",
+          "pageshow"
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "injected capability failure (missing ResizeObserver) is terminal and leaves no listener",
+      "pass": true,
+      "ms": 117,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "windowOrDocumentListeners": 0
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "injected capability failure (legacy MutationEvent present) is terminal and leaves no listener",
+      "pass": true,
+      "ms": 112,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "windowOrDocumentListeners": 0
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": true,
+      "ms": 99,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 101,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": true,
+      "ms": 100,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 928,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 928,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 298,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 7,
+      "name": "synthetic restore with changed size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 362,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "pending"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "10.2857px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 7,
+      "name": "synthetic restore with zero size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 383,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          }
+        ],
+        "settled": "20.5714px",
+        "status": "submitted",
+        "recovered": "submitted",
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 7,
+      "name": "synthetic restore with unchanged size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 333,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "pending"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "20.5714px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 3,
+      "name": "P-8 matrix through createLoader and configure",
+      "pass": true,
+      "ms": 112,
+      "details": {
+        "orbit count undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "version undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "playback undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "object undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "camera undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "playback.speed undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "camera.motion undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "angleDeg undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "block track undefined": {
+          "created": "accepted",
+          "configured": "accepted",
+          "ok": true
+        },
+        "unknown key undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "foreign geometry undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "block camera undefined": {
+          "created": "unsupported-config",
+          "configured": "unsupported-config",
+          "expected": "unsupported-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "block camera {}": {
+          "created": "unsupported-config",
+          "configured": "unsupported-config",
+          "expected": "unsupported-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "material undefined": {
+          "created": "unsupported-config",
+          "configured": "unsupported-config",
+          "expected": "unsupported-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "material {}": {
+          "created": "unsupported-config",
+          "configured": "unsupported-config",
+          "expected": "unsupported-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "preset undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "preset missing": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "orbit axis undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "fixed durationMs undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "fixed durationMs 1": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "accessor returning undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "accessor returning valid data": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "inherited settings": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "symbol key": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "cycle": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "non-JSON value": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "config undefined": {
+          "created": "invalid-config",
+          "configured": "invalid-config",
+          "expected": "invalid-config",
+          "unchanged": true,
+          "ok": true
+        },
+        "accessors invoked": 0,
+        "options: delayMs undefined": {
+          "created": "accepted",
+          "expected": "accepted"
+        },
+        "options: unknown option": {
+          "created": "invalid-config",
+          "expected": "invalid-config"
+        },
+        "options: unknown option undefined": {
+          "created": "invalid-config",
+          "expected": "invalid-config"
+        },
+        "options: option accessor": {
+          "created": "invalid-config",
+          "expected": "invalid-config"
+        },
+        "options: config undefined": {
+          "created": "invalid-config",
+          "expected": "invalid-config"
+        },
+        "options: config missing": {
+          "created": "invalid-config",
+          "expected": "invalid-config"
+        },
+        "options: container undefined": {
+          "created": "invalid-container",
+          "expected": "invalid-container"
+        },
+        "option accessors invoked": 0
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 5,
+      "name": "import does no DOM, network, timer or Wasm work and mutates no global",
+      "pass": true,
+      "ms": 691,
+      "details": {
+        "purity": {
+          "calls": {},
+          "mutations": 0,
+          "globalChanges": [],
+          "resources": [
+            "/pkg/dist/index.js"
+          ]
+        },
+        "controlCalls": {
+          "addEventListener": 4,
+          "isConnected": 101,
+          "matchMedia": 1,
+          "ResizeObserver": 1,
+          "AbortController": 1,
+          "atob": 1,
+          "compile": 1,
+          "Instance": 1,
+          "createElement": 10,
+          "setAttribute": 3,
+          "style": 404,
+          "setProperty": 349,
+          "attachShadow": 1,
+          "getPropertyValue": 349,
+          "appendChild": 10,
+          "parentNode": 100,
+          "requestAnimationFrame": 13,
+          "now": 12,
+          "removeChild": 2,
+          "removeEventListener": 2
+        },
+        "lifecycle": {
+          "states": [
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted"
+          ],
+          "globalChanges": [],
+          "newResources": 0
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 5,
+      "name": "substituting captured globals after enrollment leaves loaders working",
+      "pass": true,
+      "ms": 497,
+      "details": {
+        "states": [
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted"
+        ],
+        "ink": [
+          5546,
+          2971,
+          2896,
+          3086,
+          1337,
+          2319
+        ],
+        "resized": "submitted",
+        "hidden": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "calls": {},
+        "substituted": 31,
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "enrollment and presentation inside a same-origin iframe",
+      "pass": true,
+      "ms": 543,
+      "details": {
+        "parent": "submitted",
+        "inner": {
+          "status": "submitted",
+          "top": true,
+          "origin": "http://127.0.0.1:43943"
+        },
+        "ink": 2972,
+        "after": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "enrollment and presentation inside a cross-origin iframe",
+      "pass": true,
+      "ms": 517,
+      "details": {
+        "parent": "submitted",
+        "inner": {
+          "status": "submitted",
+          "top": true,
+          "origin": "http://127.0.0.1:44913"
+        },
+        "ink": 2978,
+        "after": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "containers from the parent or another frame are rejected",
+      "pass": true,
+      "ms": 494,
+      "details": {
+        "frame with parent container": "invalid-container",
+        "frame with sibling frame container": "invalid-container",
+        "parent with frame container": "invalid-container",
+        "unenrolled sibling with parent container": "invalid-container",
+        "crossOriginParentDocument": "SecurityError"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "same-origin frame navigation during pending initialization publishes nothing afterwards",
+      "pass": true,
+      "ms": 1134,
+      "details": {
+        "before": {
+          "status": "pending",
+          "compiles": 1,
+          "evaluations": 0
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 0
+          },
+          "status": "destroyed",
+          "evaluations": 0,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "same-origin frame navigation during submitted publishes nothing afterwards",
+      "pass": true,
+      "ms": 868,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "compiles": 1,
+          "evaluations": 1
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 1
+          },
+          "status": "destroyed",
+          "evaluations": 1,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "same-origin frame removal during pending initialization publishes nothing afterwards",
+      "pass": true,
+      "ms": 1119,
+      "details": {
+        "before": {
+          "status": "pending",
+          "compiles": 1,
+          "evaluations": 0
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 0
+          },
+          "status": "destroyed",
+          "evaluations": 0,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "same-origin frame removal during submitted publishes nothing afterwards",
+      "pass": true,
+      "ms": 865,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "compiles": 1,
+          "evaluations": 1
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 1
+          },
+          "status": "destroyed",
+          "evaluations": 1,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "cross-origin frame navigation during pending initialization leaves the parent unaffected",
+      "pass": true,
+      "ms": 1139,
+      "details": {
+        "before": {
+          "status": "pending",
+          "evaluations": 0
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 0
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "cross-origin frame navigation during submitted leaves the parent unaffected",
+      "pass": true,
+      "ms": 874,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "evaluations": 1
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 1
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "cross-origin frame removal during pending initialization leaves the parent unaffected",
+      "pass": true,
+      "ms": 1116,
+      "details": {
+        "before": {
+          "status": "pending",
+          "evaluations": 0
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 0
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 6,
+      "name": "cross-origin frame removal during submitted leaves the parent unaffected",
+      "pass": true,
+      "ms": 862,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "evaluations": 1
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 1
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "static pose under strict CSP equals the unrestricted policy and pre-S-1 output",
+      "pass": true,
+      "ms": 1745,
+      "details": {
+        "presets": [
+          "block",
+          "orbit",
+          "helix",
+          "crystal",
+          "wave",
+          "particle"
+        ],
+        "strictInk": [
+          5495,
+          2923,
+          2887,
+          2540,
+          1336,
+          2279
+        ],
+        "identicalToUnrestricted": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "identicalToPreS1": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "negativeControl": {
+          "states": [
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted"
+          ],
+          "ink": [
+            5495,
+            0,
+            2887,
+            2540,
+            1336,
+            2279
+          ],
+          "identicalToUnrestricted": [
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "effective mount, root and Orbit disc styles under strict CSP",
+      "pass": true,
+      "ms": 332,
+      "details": {
+        "mount": [
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "relative",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          }
+        ],
+        "orbitDisc": {
+          "position": "absolute",
+          "top": "0px",
+          "left": "0px",
+          "border-top-left-radius": "50%",
+          "background-color": "rgb(139, 92, 246)",
+          "background-image": "radial-gradient(circle at 34% 29%, rgb(216, 201, 255) 0%, rgb(161, 128, 255) 29%, rgb(139, 92, 246) 49%, rgb(81, 52, 161) 79%, rgb(55, 33, 109) 100%)",
+          "width": "20.5625px",
+          "height": "20.5625px",
+          "transform": "matrix(1, 0, 0, 1, 128.844, 95.7959)"
+        },
+        "formerAttributeComparison": "full computed style equal for mount, root, layer and discs"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "pointer transparency: application controls under and around the loader",
+      "pass": true,
+      "ms": 732,
+      "details": {
+        "underHits": [
+          "under",
+          "under",
+          "under",
+          "under",
+          "under",
+          "under"
+        ],
+        "eventTargets": [
+          {
+            "preset": "block",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "orbit",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "helix",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "crystal",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "wave",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "particle",
+            "targetIsContainer": true
+          }
+        ],
+        "aroundClicks": 1,
+        "negativeControl": [
+          {
+            "preset": "block",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "orbit",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "helix",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "crystal",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "wave",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "particle",
+            "targetIsContainer": true
+          }
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "injected CSSOM failures leave no partial visual",
+      "pass": true,
+      "ms": 2232,
+      "details": [
+        {
+          "preset": "block",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "helix",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "crystal",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "wave",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "particle",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "block",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "helix",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "crystal",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "wave",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "particle",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "publication: first frame transform skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "publication: attached frame throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "resize and structural replacement under strict CSP",
+      "pass": true,
+      "ms": 1023,
+      "details": [
+        {
+          "step": "orbit 240x160",
+          "status": "submitted",
+          "ink": 2923,
+          "box": [
+            138,
+            74
+          ]
+        },
+        {
+          "step": "resize 480x320",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "orbit",
+          "ink": 10861,
+          "box": [
+            274,
+            146
+          ]
+        },
+        {
+          "step": "orbit count 12",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "orbit",
+          "ink": 15473,
+          "box": [
+            280,
+            146
+          ]
+        },
+        {
+          "step": "preset helix",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "helix",
+          "ink": 11260,
+          "box": [
+            227,
+            210
+          ]
+        },
+        {
+          "step": "preset block",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "block",
+          "ink": 21812,
+          "box": [
+            160,
+            166
+          ]
+        },
+        {
+          "step": "resize 200x200",
+          "status": "submitted",
+          "mount": [
+            "200px",
+            "200px"
+          ],
+          "config": "block",
+          "ink": 8552,
+          "box": [
+            100,
+            104
+          ]
+        },
+        {
+          "step": "preset particle",
+          "status": "submitted",
+          "mount": [
+            "200px",
+            "200px"
+          ],
+          "config": "particle",
+          "ink": 3426,
+          "box": [
+            122,
+            112
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "reduced motion is static and motion animates under strict CSP",
+      "pass": true,
+      "ms": 1968,
+      "details": {
+        "presets": [
+          "block",
+          "orbit",
+          "helix",
+          "crystal",
+          "wave",
+          "particle"
+        ],
+        "reducedChanged": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "motionChanged": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "synchronous hide() and destroy() under strict CSP",
+      "pass": true,
+      "ms": 709,
+      "details": {
+        "rows": [
+          {
+            "preset": "block",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "orbit",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "helix",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "crystal",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "wave",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "particle",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          }
+        ],
+        "inks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "missing 'wasm-unsafe-eval' fails with initialization",
+      "pass": true,
+      "ms": 167,
+      "details": {
+        "rows": [
+          {
+            "preset": "block",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "orbit",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "helix",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "crystal",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "wave",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "particle",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          }
+        ],
+        "consoleMessages": 0
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": true,
+      "ms": 1042,
+      "details": [
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "width",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "height",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "first",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "throw",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "exactly three exports and the LoaderError model",
+      "pass": true,
+      "ms": 999,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "isLoaderError": true,
+        "isError": true,
+        "name": "LoaderError",
+        "code": "invalid-config",
+        "codeWritable": false,
+        "codeAfterAssignment": "invalid-config",
+        "reassigned": "allowed",
+        "messageType": "string",
+        "prototypeKeys": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "creation order, codes and precedence A > B > E > C in a browser",
+      "pass": true,
+      "ms": 337,
+      "details": {
+        "rows": {
+          "A before enrollment: invalid config": "invalid-config",
+          "A before enrollment: unsupported config": "unsupported-config",
+          "A before enrollment: options null": "invalid-config",
+          "A > C before enrollment": "invalid-config",
+          "C after enrollment: detached container": "invalid-container",
+          "C: container undefined": "invalid-container",
+          "C: SVG element": "invalid-container",
+          "C: foreign document": "invalid-container",
+          "C: plain object": "invalid-container",
+          "ownership: second loader on an owned container": "invalid-container",
+          "A > C: invalid config on an owned container": "invalid-config"
+        },
+        "methods": [
+          "configure",
+          "destroy",
+          "getConfig",
+          "getDiagnostics",
+          "getState",
+          "hide",
+          "pause",
+          "reset",
+          "resume",
+          "show"
+        ],
+        "frozen": true,
+        "afterDestroy": {
+          "status": "destroyed",
+          "children": 0,
+          "show": "destroyed",
+          "pause": "destroyed",
+          "resume": "destroyed",
+          "reset": "destroyed",
+          "configure": "destroyed",
+          "hide": "accepted",
+          "destroy": "accepted",
+          "getConfig": "accepted",
+          "getDiagnostics": "accepted"
+        },
+        "reuse": "accepted"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "worker realm: B unsupported-environment, A > B, normalizeConfig works",
+      "pass": true,
+      "ms": 384,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "valid": "unsupported-environment",
+        "invalidConfig": "invalid-config",
+        "normalized": "orbit",
+        "validAgain": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "enrollment failure B > C, and A > B after failure",
+      "pass": true,
+      "ms": 284,
+      "details": {
+        "bOverC": "unsupported-environment",
+        "aOverB": "invalid-config",
+        "again": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "construction failure is initialization and releases ownership",
+      "pass": true,
+      "ms": 310,
+      "details": {
+        "failed": "initialization",
+        "children": 0,
+        "after": "submitted"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "missing required container fails admission before enrollment",
+      "pass": true,
+      "ms": 283,
+      "details": {
+        "rows": {
+          "missing": "invalid-config",
+          "missingWithInvalidDelay": "invalid-config",
+          "missingWithDelay": "invalid-config",
+          "inherited": "invalid-config",
+          "accessor": "invalid-config",
+          "presentUndefined": "invalid-container",
+          "missingAfterEnrollment": "invalid-config"
+        },
+        "getterCalls": 0,
+        "beforeEnrollment": {
+          "listeners": [],
+          "shadows": 0,
+          "children": 0,
+          "compiles": 0
+        },
+        "afterPresentUndefined": [
+          [
+            "add",
+            "window",
+            "pagehide"
+          ],
+          [
+            "add",
+            "window",
+            "pageshow"
+          ]
+        ],
+        "status": "submitted"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "invalid config never enrolls; container failure enrolls once and keeps it",
+      "pass": true,
+      "ms": 302,
+      "details": {
+        "invalid": [
+          "invalid-config",
+          "unsupported-config"
+        ],
+        "container": "invalid-container",
+        "enrollmentListeners": [
+          "pagehide",
+          "pageshow"
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "injected capability failure (missing ResizeObserver) is terminal and leaves no listener",
+      "pass": true,
+      "ms": 280,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "windowOrDocumentListeners": 0
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "injected capability failure (legacy MutationEvent present) is terminal and leaves no listener",
+      "pass": true,
+      "ms": 302,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "windowOrDocumentListeners": 0
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": true,
+      "ms": 313,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 332,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": true,
+      "ms": 331,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1183,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1182,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 474,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 7,
+      "name": "synthetic restore with changed size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 546,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "pending"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.2857px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "10.2857px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 7,
+      "name": "synthetic restore with zero size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 618,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          }
+        ],
+        "settled": "20.5714px",
+        "status": "submitted",
+        "recovered": "submitted",
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 7,
+      "name": "synthetic restore with unchanged size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 566,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "pending"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "20.5714px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 5,
+      "name": "import does no DOM, network, timer or Wasm work and mutates no global",
+      "pass": true,
+      "ms": 1105,
+      "details": {
+        "purity": {
+          "calls": {},
+          "mutations": 0,
+          "globalChanges": [],
+          "resources": [
+            "/pkg/dist/index.js"
+          ]
+        },
+        "controlCalls": {
+          "addEventListener": 4,
+          "isConnected": 101,
+          "matchMedia": 1,
+          "ResizeObserver": 1,
+          "AbortController": 1,
+          "atob": 1,
+          "compile": 1,
+          "Instance": 1,
+          "createElement": 10,
+          "setAttribute": 3,
+          "style": 404,
+          "setProperty": 349,
+          "attachShadow": 1,
+          "getPropertyValue": 349,
+          "appendChild": 10,
+          "parentNode": 100,
+          "requestAnimationFrame": 13,
+          "now": 12,
+          "removeChild": 2,
+          "removeEventListener": 2
+        },
+        "lifecycle": {
+          "states": [
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted"
+          ],
+          "globalChanges": [],
+          "newResources": 0
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 5,
+      "name": "substituting captured globals after enrollment leaves loaders working",
+      "pass": true,
+      "ms": 600,
+      "details": {
+        "states": [
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted"
+        ],
+        "ink": [
+          5531,
+          2776,
+          2883,
+          3122,
+          1367,
+          2321
+        ],
+        "resized": "submitted",
+        "hidden": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "calls": {},
+        "substituted": 31,
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "enrollment and presentation inside a same-origin iframe",
+      "pass": true,
+      "ms": 766,
+      "details": {
+        "parent": "submitted",
+        "inner": {
+          "status": "submitted",
+          "top": true,
+          "origin": "http://127.0.0.1:43943"
+        },
+        "ink": 2856,
+        "after": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "enrollment and presentation inside a cross-origin iframe",
+      "pass": true,
+      "ms": 818,
+      "details": {
+        "parent": "submitted",
+        "inner": {
+          "status": "submitted",
+          "top": true,
+          "origin": "http://127.0.0.1:44913"
+        },
+        "ink": 2814,
+        "after": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "containers from the parent or another frame are rejected",
+      "pass": true,
+      "ms": 884,
+      "details": {
+        "frame with parent container": "invalid-container",
+        "frame with sibling frame container": "invalid-container",
+        "parent with frame container": "invalid-container",
+        "unenrolled sibling with parent container": "invalid-container",
+        "crossOriginParentDocument": "SecurityError"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "same-origin frame navigation during pending initialization publishes nothing afterwards",
+      "pass": true,
+      "ms": 1429,
+      "details": {
+        "before": {
+          "status": "pending",
+          "compiles": 1,
+          "evaluations": 0
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 0
+          },
+          "status": "destroyed",
+          "evaluations": 0,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "same-origin frame navigation during submitted publishes nothing afterwards",
+      "pass": true,
+      "ms": 1138,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "compiles": 1,
+          "evaluations": 1
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 1
+          },
+          "status": "destroyed",
+          "evaluations": 1,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "same-origin frame removal during pending initialization publishes nothing afterwards",
+      "pass": true,
+      "ms": 1429,
+      "details": {
+        "before": {
+          "status": "pending",
+          "compiles": 1,
+          "evaluations": 0
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 0
+          },
+          "status": "destroyed",
+          "evaluations": 0,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "same-origin frame removal during submitted publishes nothing afterwards",
+      "pass": true,
+      "ms": 1131,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "compiles": 1,
+          "evaluations": 1
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 1
+          },
+          "status": "destroyed",
+          "evaluations": 1,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "cross-origin frame navigation during pending initialization leaves the parent unaffected",
+      "pass": true,
+      "ms": 1449,
+      "details": {
+        "before": {
+          "status": "pending",
+          "evaluations": 0
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 0
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "cross-origin frame navigation during submitted leaves the parent unaffected",
+      "pass": true,
+      "ms": 1199,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "evaluations": 1
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 2
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "cross-origin frame removal during pending initialization leaves the parent unaffected",
+      "pass": true,
+      "ms": 1406,
+      "details": {
+        "before": {
+          "status": "pending",
+          "evaluations": 0
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 0
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 6,
+      "name": "cross-origin frame removal during submitted leaves the parent unaffected",
+      "pass": true,
+      "ms": 1358,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "evaluations": 1
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 1
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "static pose under strict CSP equals the unrestricted policy and pre-S-1 output",
+      "pass": true,
+      "ms": 2138,
+      "details": {
+        "presets": [
+          "block",
+          "orbit",
+          "helix",
+          "crystal",
+          "wave",
+          "particle"
+        ],
+        "strictInk": [
+          5495,
+          2792,
+          2943,
+          2540,
+          1363,
+          2276
+        ],
+        "identicalToUnrestricted": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "identicalToPreS1": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "negativeControl": {
+          "states": [
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted"
+          ],
+          "ink": [
+            5495,
+            0,
+            2943,
+            2540,
+            1363,
+            2276
+          ],
+          "identicalToUnrestricted": [
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "effective mount, root and Orbit disc styles under strict CSP",
+      "pass": true,
+      "ms": 857,
+      "details": {
+        "mount": [
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "relative",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          }
+        ],
+        "orbitDisc": {
+          "position": "absolute",
+          "top": "0px",
+          "left": "0px",
+          "border-top-left-radius": "50%",
+          "background-color": "rgb(139, 92, 246)",
+          "background-image": "radial-gradient(circle at 34% 29%, rgb(216, 201, 255) 0%, rgb(161, 128, 255) 29%, rgb(139, 92, 246) 49%, rgb(81, 52, 161) 79%, rgb(55, 33, 109) 100%)",
+          "width": "20.5667px",
+          "height": "20.5667px",
+          "transform": "matrix(1, 0, 0, 1, 128.844, 95.7959)"
+        },
+        "formerAttributeComparison": "full computed style equal for mount, root, layer and discs"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "pointer transparency: application controls under and around the loader",
+      "pass": true,
+      "ms": 1760,
+      "details": {
+        "underHits": [
+          "under",
+          "under",
+          "under",
+          "under",
+          "under",
+          "under"
+        ],
+        "eventTargets": [
+          {
+            "preset": "block",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "orbit",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "helix",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "crystal",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "wave",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "particle",
+            "targetIsContainer": true
+          }
+        ],
+        "aroundClicks": 1,
+        "negativeControl": [
+          {
+            "preset": "block",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "orbit",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "helix",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "crystal",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "wave",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "particle",
+            "targetIsContainer": true
+          }
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "injected CSSOM failures leave no partial visual",
+      "pass": true,
+      "ms": 5941,
+      "details": [
+        {
+          "preset": "block",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "helix",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "crystal",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "wave",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "particle",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "block",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "helix",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "crystal",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "wave",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "particle",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "publication: first frame transform skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "publication: attached frame throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "resize and structural replacement under strict CSP",
+      "pass": true,
+      "ms": 1164,
+      "details": [
+        {
+          "step": "orbit 240x160",
+          "status": "submitted",
+          "ink": 2792,
+          "box": [
+            136,
+            72
+          ]
+        },
+        {
+          "step": "resize 480x320",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "orbit",
+          "ink": 11116,
+          "box": [
+            274,
+            146
+          ]
+        },
+        {
+          "step": "orbit count 12",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "orbit",
+          "ink": 15582,
+          "box": [
+            280,
+            146
+          ]
+        },
+        {
+          "step": "preset helix",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "helix",
+          "ink": 11238,
+          "box": [
+            227,
+            210
+          ]
+        },
+        {
+          "step": "preset block",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "block",
+          "ink": 21806,
+          "box": [
+            160,
+            166
+          ]
+        },
+        {
+          "step": "resize 200x200",
+          "status": "submitted",
+          "mount": [
+            "200px",
+            "200px"
+          ],
+          "config": "block",
+          "ink": 8552,
+          "box": [
+            100,
+            104
+          ]
+        },
+        {
+          "step": "preset particle",
+          "status": "submitted",
+          "mount": [
+            "200px",
+            "200px"
+          ],
+          "config": "particle",
+          "ink": 3451,
+          "box": [
+            122,
+            112
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "reduced motion is static and motion animates under strict CSP",
+      "pass": true,
+      "ms": 2360,
+      "details": {
+        "presets": [
+          "block",
+          "orbit",
+          "helix",
+          "crystal",
+          "wave",
+          "particle"
+        ],
+        "reducedChanged": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "motionChanged": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "synchronous hide() and destroy() under strict CSP",
+      "pass": true,
+      "ms": 870,
+      "details": {
+        "rows": [
+          {
+            "preset": "block",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "orbit",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "helix",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "crystal",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "wave",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "particle",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          }
+        ],
+        "inks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "missing 'wasm-unsafe-eval' fails with initialization",
+      "pass": true,
+      "ms": 414,
+      "details": {
+        "rows": [
+          {
+            "preset": "block",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "orbit",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "helix",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "crystal",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "wave",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "particle",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          }
+        ],
+        "consoleMessages": 6
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": true,
+      "ms": 2186,
+      "details": [
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "width",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "height",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.5714px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "first",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "throw",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "exactly three exports and the LoaderError model",
+      "pass": true,
+      "ms": 251,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "isLoaderError": true,
+        "isError": true,
+        "name": "LoaderError",
+        "code": "invalid-config",
+        "codeWritable": false,
+        "codeAfterAssignment": "invalid-config",
+        "reassigned": "allowed",
+        "messageType": "string",
+        "prototypeKeys": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "creation order, codes and precedence A > B > E > C in a browser",
+      "pass": true,
+      "ms": 210,
+      "details": {
+        "rows": {
+          "A before enrollment: invalid config": "invalid-config",
+          "A before enrollment: unsupported config": "unsupported-config",
+          "A before enrollment: options null": "invalid-config",
+          "A > C before enrollment": "invalid-config",
+          "C after enrollment: detached container": "invalid-container",
+          "C: container undefined": "invalid-container",
+          "C: SVG element": "invalid-container",
+          "C: foreign document": "invalid-container",
+          "C: plain object": "invalid-container",
+          "ownership: second loader on an owned container": "invalid-container",
+          "A > C: invalid config on an owned container": "invalid-config"
+        },
+        "methods": [
+          "configure",
+          "destroy",
+          "getConfig",
+          "getDiagnostics",
+          "getState",
+          "hide",
+          "pause",
+          "reset",
+          "resume",
+          "show"
+        ],
+        "frozen": true,
+        "afterDestroy": {
+          "status": "destroyed",
+          "children": 0,
+          "show": "destroyed",
+          "pause": "destroyed",
+          "resume": "destroyed",
+          "reset": "destroyed",
+          "configure": "destroyed",
+          "hide": "accepted",
+          "destroy": "accepted",
+          "getConfig": "accepted",
+          "getDiagnostics": "accepted"
+        },
+        "reuse": "accepted"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "worker realm: B unsupported-environment, A > B, normalizeConfig works",
+      "pass": true,
+      "ms": 258,
+      "details": {
+        "exports": [
+          "LoaderError",
+          "createLoader",
+          "normalizeConfig"
+        ],
+        "valid": "unsupported-environment",
+        "invalidConfig": "invalid-config",
+        "normalized": "orbit",
+        "validAgain": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "enrollment failure B > C, and A > B after failure",
+      "pass": true,
+      "ms": 207,
+      "details": {
+        "bOverC": "unsupported-environment",
+        "aOverB": "invalid-config",
+        "again": "unsupported-environment"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "construction failure is initialization and releases ownership",
+      "pass": true,
+      "ms": 258,
+      "details": {
+        "failed": "initialization",
+        "children": 0,
+        "after": "submitted"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "missing required container fails admission before enrollment",
+      "pass": true,
+      "ms": 282,
+      "details": {
+        "rows": {
+          "missing": "invalid-config",
+          "missingWithInvalidDelay": "invalid-config",
+          "missingWithDelay": "invalid-config",
+          "inherited": "invalid-config",
+          "accessor": "invalid-config",
+          "presentUndefined": "invalid-container",
+          "missingAfterEnrollment": "invalid-config"
+        },
+        "getterCalls": 0,
+        "beforeEnrollment": {
+          "listeners": [],
+          "shadows": 0,
+          "children": 0,
+          "compiles": 0
+        },
+        "afterPresentUndefined": [
+          [
+            "add",
+            "window",
+            "pagehide"
+          ],
+          [
+            "add",
+            "window",
+            "pageshow"
+          ]
+        ],
+        "status": "submitted"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "invalid config never enrolls; container failure enrolls once and keeps it",
+      "pass": true,
+      "ms": 293,
+      "details": {
+        "invalid": [
+          "invalid-config",
+          "unsupported-config"
+        ],
+        "container": "invalid-container",
+        "enrollmentListeners": [
+          "pagehide",
+          "pageshow"
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "injected capability failure (missing ResizeObserver) is terminal and leaves no listener",
+      "pass": true,
+      "ms": 233,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "windowOrDocumentListeners": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "injected capability failure (legacy MutationEvent present) is terminal and leaves no listener",
+      "pass": true,
+      "ms": 212,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "windowOrDocumentListeners": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": true,
+      "ms": 241,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 246,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": true,
+      "ms": 244,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1103,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": true,
+      "ms": 1090,
+      "details": {
+        "before": {
+          "animating": "submitted",
+          "paused": "submitted",
+          "pending": "pending",
+          "delayed": "suspended",
+          "hidden": "hidden"
+        },
+        "after": {
+          "animating": "destroyed",
+          "paused": "destroyed",
+          "pending": "destroyed",
+          "delayed": "destroyed",
+          "hidden": "destroyed"
+        },
+        "evaluationsBefore": 4,
+        "evaluationsAfter": 4,
+        "diagnostics": {
+          "animating": 0,
+          "paused": 0,
+          "pending": 0,
+          "delayed": 0,
+          "hidden": 0
+        },
+        "show": "destroyed",
+        "create": "unsupported-environment",
+        "createMissing": "invalid-config",
+        "createInvalidContainer": "unsupported-environment",
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 437,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 7,
+      "name": "synthetic restore with changed size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 483,
+      "details": {
+        "before": "20.571429px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "pending"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "10.285714px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "10.285714px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 7,
+      "name": "synthetic restore with zero size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 557,
+      "details": {
+        "before": "20.571429px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          }
+        ],
+        "settled": "20.571429px",
+        "status": "submitted",
+        "recovered": "submitted",
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 7,
+      "name": "synthetic restore with unchanged size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 486,
+      "details": {
+        "before": "20.571429px",
+        "samples": [
+          {
+            "width": null,
+            "children": 0,
+            "status": "suspended"
+          },
+          {
+            "width": null,
+            "children": 0,
+            "status": "pending"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "20.571429px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 5,
+      "name": "import does no DOM, network, timer or Wasm work and mutates no global",
+      "pass": true,
+      "ms": 1038,
+      "details": {
+        "purity": {
+          "calls": {},
+          "mutations": 0,
+          "globalChanges": [],
+          "resources": [
+            "/pkg/dist/index.js"
+          ]
+        },
+        "controlCalls": {
+          "addEventListener": 4,
+          "isConnected": 101,
+          "matchMedia": 1,
+          "ResizeObserver": 1,
+          "AbortController": 1,
+          "atob": 1,
+          "compile": 1,
+          "Instance": 1,
+          "createElement": 10,
+          "setAttribute": 3,
+          "style": 404,
+          "setProperty": 349,
+          "attachShadow": 1,
+          "getPropertyValue": 349,
+          "appendChild": 10,
+          "parentNode": 100,
+          "requestAnimationFrame": 13,
+          "now": 12,
+          "removeChild": 2,
+          "removeEventListener": 2
+        },
+        "lifecycle": {
+          "states": [
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted"
+          ],
+          "globalChanges": [],
+          "newResources": 0
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 5,
+      "name": "substituting captured globals after enrollment leaves loaders working",
+      "pass": true,
+      "ms": 600,
+      "details": {
+        "states": [
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted",
+          "submitted"
+        ],
+        "ink": [
+          5660,
+          2950,
+          2869,
+          3123,
+          1350,
+          2343
+        ],
+        "resized": "submitted",
+        "hidden": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "calls": {},
+        "substituted": 31,
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "enrollment and presentation inside a same-origin iframe",
+      "pass": true,
+      "ms": 722,
+      "details": {
+        "parent": "submitted",
+        "inner": {
+          "status": "submitted",
+          "top": true,
+          "origin": "http://127.0.0.1:43943"
+        },
+        "ink": 2936,
+        "after": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "enrollment and presentation inside a cross-origin iframe",
+      "pass": true,
+      "ms": 675,
+      "details": {
+        "parent": "submitted",
+        "inner": {
+          "status": "submitted",
+          "top": true,
+          "origin": "http://127.0.0.1:44913"
+        },
+        "ink": 2926,
+        "after": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "containers from the parent or another frame are rejected",
+      "pass": true,
+      "ms": 695,
+      "details": {
+        "frame with parent container": "invalid-container",
+        "frame with sibling frame container": "invalid-container",
+        "parent with frame container": "invalid-container",
+        "unenrolled sibling with parent container": "invalid-container",
+        "crossOriginParentDocument": "SecurityError"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "same-origin frame navigation during pending initialization publishes nothing afterwards",
+      "pass": true,
+      "ms": 1300,
+      "details": {
+        "before": {
+          "status": "pending",
+          "compiles": 1,
+          "evaluations": 0
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 0
+          },
+          "status": "destroyed",
+          "evaluations": 0,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "same-origin frame navigation during submitted publishes nothing afterwards",
+      "pass": true,
+      "ms": 1034,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "compiles": 1,
+          "evaluations": 1
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 1
+          },
+          "status": "destroyed",
+          "evaluations": 1,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "same-origin frame removal during pending initialization publishes nothing afterwards",
+      "pass": true,
+      "ms": 1325,
+      "details": {
+        "before": {
+          "status": "pending",
+          "compiles": 1,
+          "evaluations": 0
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 0
+          },
+          "status": "destroyed",
+          "evaluations": 0,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "same-origin frame removal during submitted publishes nothing afterwards",
+      "pass": true,
+      "ms": 1049,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "compiles": 1,
+          "evaluations": 1
+        },
+        "after": {
+          "atPagehide": {
+            "persisted": false,
+            "status": "destroyed",
+            "evaluations": 1
+          },
+          "status": "destroyed",
+          "evaluations": 1,
+          "show": "destroyed",
+          "create": "unsupported-environment",
+          "createInvalidContainer": "unsupported-environment",
+          "createInvalidConfig": "invalid-config",
+          "realmErrors": []
+        },
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "cross-origin frame navigation during pending initialization leaves the parent unaffected",
+      "pass": true,
+      "ms": 1321,
+      "details": {
+        "before": {
+          "status": "pending",
+          "evaluations": 0
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 0
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "cross-origin frame navigation during submitted leaves the parent unaffected",
+      "pass": true,
+      "ms": 1030,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "evaluations": 1
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 1
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "cross-origin frame removal during pending initialization leaves the parent unaffected",
+      "pass": true,
+      "ms": 1329,
+      "details": {
+        "before": {
+          "status": "pending",
+          "evaluations": 0
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 0
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 6,
+      "name": "cross-origin frame removal during submitted leaves the parent unaffected",
+      "pass": true,
+      "ms": 1047,
+      "details": {
+        "before": {
+          "status": "submitted",
+          "evaluations": 1
+        },
+        "pagehideMessages": [
+          {
+            "pagehide": {
+              "persisted": false,
+              "status": "destroyed",
+              "evaluations": 1
+            }
+          }
+        ],
+        "parent": {
+          "status": "submitted",
+          "advancing": true,
+          "errors": []
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "static pose under strict CSP equals the unrestricted policy and pre-S-1 output",
+      "pass": true,
+      "ms": 1931,
+      "details": {
+        "presets": [
+          "block",
+          "orbit",
+          "helix",
+          "crystal",
+          "wave",
+          "particle"
+        ],
+        "strictInk": [
+          5495,
+          2902,
+          2887,
+          2540,
+          1336,
+          2281
+        ],
+        "identicalToUnrestricted": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "identicalToPreS1": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "negativeControl": {
+          "states": [
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted",
+            "submitted"
+          ],
+          "ink": [
+            5495,
+            0,
+            2887,
+            2540,
+            1336,
+            2281
+          ],
+          "identicalToUnrestricted": [
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "effective mount, root and Orbit disc styles under strict CSP",
+      "pass": true,
+      "ms": 765,
+      "details": {
+        "mount": [
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "relative",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          },
+          {
+            "display": "block",
+            "position": "static",
+            "width": "240px",
+            "height": "160px",
+            "contain": "strict",
+            "overflow": "hidden",
+            "pointer-events": "none"
+          }
+        ],
+        "orbitDisc": {
+          "position": "absolute",
+          "top": "0px",
+          "left": "0px",
+          "border-top-left-radius": "50%",
+          "background-color": "rgb(139, 92, 246)",
+          "background-image": "radial-gradient(circle at 34% 29%, rgb(216, 201, 255) 0%, rgb(161, 128, 255) 29%, rgb(139, 92, 246) 49%, rgb(81, 52, 161) 79%, rgb(55, 33, 109) 100%)",
+          "width": "20.5625px",
+          "height": "20.5625px",
+          "transform": "matrix(1, 0, 0, 1, 128.844208, 95.795868)"
+        },
+        "formerAttributeComparison": "full computed style equal for mount, root, layer and discs"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "pointer transparency: application controls under and around the loader",
+      "pass": true,
+      "ms": 1430,
+      "details": {
+        "underHits": [
+          "under",
+          "under",
+          "under",
+          "under",
+          "under",
+          "under"
+        ],
+        "eventTargets": [
+          {
+            "preset": "block",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "orbit",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "helix",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "crystal",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "wave",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "particle",
+            "targetIsContainer": true
+          }
+        ],
+        "aroundClicks": 1,
+        "negativeControl": [
+          {
+            "preset": "block",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "orbit",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "helix",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "crystal",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "wave",
+            "targetIsContainer": true
+          },
+          {
+            "preset": "particle",
+            "targetIsContainer": true
+          }
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "injected CSSOM failures leave no partial visual",
+      "pass": true,
+      "ms": 4231,
+      "details": [
+        {
+          "preset": "block",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "helix",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "crystal",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "wave",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "particle",
+          "stage": "preparation: mount contain skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "block",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "helix",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "crystal",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "wave",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "particle",
+          "stage": "preparation: second static write throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "initialization",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "publication: first frame transform skipped",
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "preset": "orbit",
+          "stage": "publication: attached frame throws",
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "resize and structural replacement under strict CSP",
+      "pass": true,
+      "ms": 1150,
+      "details": [
+        {
+          "step": "orbit 240x160",
+          "status": "submitted",
+          "ink": 2902,
+          "box": [
+            138,
+            73
+          ]
+        },
+        {
+          "step": "resize 480x320",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "orbit",
+          "ink": 10879,
+          "box": [
+            274,
+            146
+          ]
+        },
+        {
+          "step": "orbit count 12",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "orbit",
+          "ink": 15492,
+          "box": [
+            280,
+            146
+          ]
+        },
+        {
+          "step": "preset helix",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "helix",
+          "ink": 11256,
+          "box": [
+            227,
+            210
+          ]
+        },
+        {
+          "step": "preset block",
+          "status": "submitted",
+          "mount": [
+            "480px",
+            "320px"
+          ],
+          "config": "block",
+          "ink": 21806,
+          "box": [
+            160,
+            166
+          ]
+        },
+        {
+          "step": "resize 200x200",
+          "status": "submitted",
+          "mount": [
+            "200px",
+            "200px"
+          ],
+          "config": "block",
+          "ink": 8552,
+          "box": [
+            100,
+            104
+          ]
+        },
+        {
+          "step": "preset particle",
+          "status": "submitted",
+          "mount": [
+            "200px",
+            "200px"
+          ],
+          "config": "particle",
+          "ink": 3426,
+          "box": [
+            122,
+            112
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "reduced motion is static and motion animates under strict CSP",
+      "pass": true,
+      "ms": 1842,
+      "details": {
+        "presets": [
+          "block",
+          "orbit",
+          "helix",
+          "crystal",
+          "wave",
+          "particle"
+        ],
+        "reducedChanged": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "motionChanged": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "synchronous hide() and destroy() under strict CSP",
+      "pass": true,
+      "ms": 690,
+      "details": {
+        "rows": [
+          {
+            "preset": "block",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "orbit",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "helix",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "crystal",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "wave",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          },
+          {
+            "preset": "particle",
+            "shown": 1,
+            "hidden": [
+              0,
+              "hidden"
+            ],
+            "destroyed": [
+              0,
+              "destroyed"
+            ]
+          }
+        ],
+        "inks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "missing 'wasm-unsafe-eval' fails with initialization",
+      "pass": true,
+      "ms": 347,
+      "details": {
+        "rows": [
+          {
+            "preset": "block",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "orbit",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "helix",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "crystal",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "wave",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          },
+          {
+            "preset": "particle",
+            "status": "failed",
+            "code": "initialization",
+            "children": 0
+          }
+        ],
+        "consoleMessages": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": true,
+      "ms": 1714,
+      "details": [
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "width",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.571429px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "height",
+          "mode": "skip",
+          "frame": "resize",
+          "before": "20.571429px",
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "skip",
+          "frame": "first",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        },
+        {
+          "property": "transform",
+          "mode": "throw",
+          "frame": "attached",
+          "before": null,
+          "stale": null,
+          "hits": 1,
+          "status": "failed",
+          "code": "presentation",
+          "children": 0,
+          "cleanup": 0,
+          "errors": [],
+          "ink": 0
+        }
+      ]
+    }
+  ]
+}

@@ -69,6 +69,7 @@ Each item lists the engines in which it must pass. **BLOCKED** means the conditi
 | Unknown option key, option accessor | Ignored or invoked | `invalid-config` |
 | `config: undefined` | `invalid-config` | `invalid-config` |
 | `container: undefined` | Environment-dependent | `unsupported-environment` on the server; `invalid-container` in a browser |
+| `container` missing, inherited or an accessor | Not in the baseline | `invalid-config` before enrollment (Phase 5B-R1) |
 | Hostile `Proxy` | Traps run | No guarantee; not a test target |
 
 ### Next.js fixture

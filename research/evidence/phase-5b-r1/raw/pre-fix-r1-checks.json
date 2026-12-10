@@ -1,0 +1,496 @@
+{
+  "environment": {
+    "package": {
+      "name": "loadometry",
+      "version": "0.1.0-dev.0",
+      "private": true
+    },
+    "tarball": "49159c250b7031500d9ab7726f4544f800f65293fdaeb1cdd1d7b1acede6a7e1",
+    "browsers": {
+      "chromium": "145.0.7632.6",
+      "firefox": "146.0.1",
+      "webkit": "26.0"
+    }
+  },
+  "passed": 9,
+  "failed": 24,
+  "results": [
+    {
+      "engine": "chromium",
+      "item": 1,
+      "name": "missing required container fails admission before enrollment",
+      "pass": false,
+      "ms": 139,
+      "error": "Error: missing: \"invalid-container\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:89:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async admissionChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:18:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:839:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": false,
+      "ms": 121,
+      "error": "Error: capability failure code: \"accepted\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:171:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async capabilityChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:123:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:843:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 119,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": false,
+      "ms": 99,
+      "error": "Error: capability failure code: \"accepted\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:171:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async capabilityChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:123:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:843:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": false,
+      "ms": 921,
+      "error": "Error: every live handle destroyed by enrollment-wide revocation: {\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"destroyed\",\"delayed\":\"suspended\",\"hidden\":\"hidden\"}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:288:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async revocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:202:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:844:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": false,
+      "ms": 933,
+      "error": "Error: every live handle destroyed by enrollment-wide revocation: {\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"destroyed\",\"delayed\":\"suspended\",\"hidden\":\"hidden\"}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:288:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async revocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:202:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:844:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 284,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 7,
+      "name": "synthetic restore with changed size: no frame uses pre-freeze dimensions",
+      "pass": false,
+      "ms": 343,
+      "error": "Error: first restored frame does not use current dimensions: {\"before\":\"20.5714px\",\"samples\":[{\"width\":\"20.5714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"}],\"settled\":\"10.2857px\",\"status\":\"submitted\",\"recovered\":null,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:449:11\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async restoreSizeChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:374:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:846:27)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 7,
+      "name": "synthetic restore with zero size: no frame uses pre-freeze dimensions",
+      "pass": false,
+      "ms": 400,
+      "error": "Error: a frame was presented at zero size: {\"before\":\"20.5714px\",\"samples\":[{\"width\":\"20.5714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"}],\"settled\":\"20.5714px\",\"status\":\"submitted\",\"recovered\":\"submitted\",\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:445:11\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async restoreSizeChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:374:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:846:27)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "chromium",
+      "item": 7,
+      "name": "synthetic restore with unchanged size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 336,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "20.5714px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "chromium",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": false,
+      "ms": 12991,
+      "error": "Error: publication fault rows: [{\"property\":\"transform\",\"mode\":\"skip\",\"frame\":\"attached\",\"before\":null,\"stale\":\"translate(101.317px, 93.1242px)\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":2972},{\"property\":\"width\",\"mode\":\"skip\",\"frame\":\"resize\",\"before\":\"20.5714px\",\"stale\":\"15.4286px\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":1536},{\"property\":\"height\",\"mode\":\"skip\",\"frame\":\"resize\",\"before\":\"20.5714px\",\"stale\":\"15.4286px\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":1536}]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:561:7\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async publicationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:467:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:859:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 1,
+      "name": "missing required container fails admission before enrollment",
+      "pass": false,
+      "ms": 1746,
+      "error": "Error: missing: \"invalid-container\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:89:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async admissionChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:18:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:839:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": false,
+      "ms": 367,
+      "error": "Error: capability failure code: \"accepted\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:171:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async capabilityChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:123:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:843:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 419,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": false,
+      "ms": 343,
+      "error": "Error: capability failure code: \"accepted\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:171:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async capabilityChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:123:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:843:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": false,
+      "ms": 1200,
+      "error": "Error: every live handle destroyed by enrollment-wide revocation: {\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"destroyed\",\"delayed\":\"suspended\",\"hidden\":\"hidden\"}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:288:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async revocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:202:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:844:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": false,
+      "ms": 1140,
+      "error": "Error: every live handle destroyed by enrollment-wide revocation: {\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"destroyed\",\"delayed\":\"suspended\",\"hidden\":\"hidden\"}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:288:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async revocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:202:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:844:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 518,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 7,
+      "name": "synthetic restore with changed size: no frame uses pre-freeze dimensions",
+      "pass": false,
+      "ms": 576,
+      "error": "Error: first restored frame does not use current dimensions: {\"before\":\"20.5714px\",\"samples\":[{\"width\":\"20.5714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.2857px\",\"children\":1,\"status\":\"submitted\"}],\"settled\":\"10.2857px\",\"status\":\"submitted\",\"recovered\":null,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:449:11\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async restoreSizeChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:374:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:846:27)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 7,
+      "name": "synthetic restore with zero size: no frame uses pre-freeze dimensions",
+      "pass": false,
+      "ms": 602,
+      "error": "Error: a frame was presented at zero size: {\"before\":\"20.5714px\",\"samples\":[{\"width\":\"20.5714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"}],\"settled\":\"20.5714px\",\"status\":\"submitted\",\"recovered\":\"submitted\",\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:445:11\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async restoreSizeChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:374:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:846:27)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "firefox",
+      "item": 7,
+      "name": "synthetic restore with unchanged size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 601,
+      "details": {
+        "before": "20.5714px",
+        "samples": [
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.5714px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "20.5714px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": false,
+      "ms": 14304,
+      "error": "Error: publication fault rows: [{\"property\":\"transform\",\"mode\":\"skip\",\"frame\":\"attached\",\"before\":null,\"stale\":\"translate(101.064px, 93.0759px)\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":2816},{\"property\":\"width\",\"mode\":\"skip\",\"frame\":\"resize\",\"before\":\"20.5714px\",\"stale\":\"15.4286px\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":1616},{\"property\":\"height\",\"mode\":\"skip\",\"frame\":\"resize\",\"before\":\"20.5714px\",\"stale\":\"15.4286px\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":1535}]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:561:7\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async publicationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:467:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:859:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 1,
+      "name": "missing required container fails admission before enrollment",
+      "pass": false,
+      "ms": 2863,
+      "error": "Error: missing: \"invalid-container\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:89:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async admissionChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:18:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:839:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (missing matchMedia) fails enrollment terminally",
+      "pass": false,
+      "ms": 235,
+      "error": "Error: capability failure code: \"accepted\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:171:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async capabilityChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:123:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:843:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (missing MediaQueryList.matches) fails enrollment terminally",
+      "pass": true,
+      "ms": 289,
+      "details": {
+        "first": "unsupported-environment",
+        "second": "unsupported-environment",
+        "globalsChanged": false,
+        "children": 0,
+        "shadows": 0,
+        "compiles": 0,
+        "listeners": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "required media capability (MediaQueryList without EventTarget) fails enrollment terminally",
+      "pass": false,
+      "ms": 276,
+      "error": "Error: capability failure code: \"accepted\"\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:171:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async capabilityChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:123:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:843:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "document identity loss (document element replaced) revokes the enrollment and retires every handle",
+      "pass": false,
+      "ms": 1174,
+      "error": "Error: every live handle destroyed by enrollment-wide revocation: {\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"destroyed\",\"delayed\":\"suspended\",\"hidden\":\"hidden\"}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:288:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async revocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:202:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:844:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "document identity loss (document.open()) revokes the enrollment and retires every handle",
+      "pass": false,
+      "ms": 1161,
+      "error": "Error: every live handle destroyed by enrollment-wide revocation: {\"animating\":\"submitted\",\"paused\":\"submitted\",\"pending\":\"destroyed\",\"delayed\":\"suspended\",\"hidden\":\"hidden\"}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:288:9\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async revocationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:202:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:844:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 2,
+      "name": "removing one container retires only its loader; enrollment stays live",
+      "pass": true,
+      "ms": 490,
+      "details": {
+        "first": "destroyed",
+        "second": "submitted",
+        "evaluating": true,
+        "third": "submitted"
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 7,
+      "name": "synthetic restore with changed size: no frame uses pre-freeze dimensions",
+      "pass": false,
+      "ms": 518,
+      "error": "Error: first restored frame does not use current dimensions: {\"before\":\"20.571429px\",\"samples\":[{\"width\":\"20.571429px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"},{\"width\":\"10.285714px\",\"children\":1,\"status\":\"submitted\"}],\"settled\":\"10.285714px\",\"status\":\"submitted\",\"recovered\":null,\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:449:11\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async restoreSizeChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:374:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:846:27)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 7,
+      "name": "synthetic restore with zero size: no frame uses pre-freeze dimensions",
+      "pass": false,
+      "ms": 657,
+      "error": "Error: a frame was presented at zero size: {\"before\":\"20.571429px\",\"samples\":[{\"width\":\"20.571429px\",\"children\":1,\"status\":\"submitted\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"},{\"width\":null,\"children\":0,\"status\":\"suspended\"}],\"settled\":\"20.571429px\",\"status\":\"submitted\",\"recovered\":\"submitted\",\"errors\":[]}\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:445:11\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async restoreSizeChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:374:5)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:846:27)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    },
+    {
+      "engine": "webkit",
+      "item": 7,
+      "name": "synthetic restore with unchanged size: no frame uses pre-freeze dimensions",
+      "pass": true,
+      "ms": 638,
+      "details": {
+        "before": "20.571429px",
+        "samples": [
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          },
+          {
+            "width": "20.571429px",
+            "children": 1,
+            "status": "submitted"
+          }
+        ],
+        "settled": "20.571429px",
+        "status": "submitted",
+        "recovered": null,
+        "errors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "item": 8,
+      "name": "Orbit attached-frame declaration failures never report a submission",
+      "pass": false,
+      "ms": 13849,
+      "error": "Error: publication fault rows: [{\"property\":\"transform\",\"mode\":\"skip\",\"frame\":\"attached\",\"before\":null,\"stale\":\"translate(87.012643px, 89.670511px)\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":2930},{\"property\":\"width\",\"mode\":\"skip\",\"frame\":\"resize\",\"before\":\"20.571429px\",\"stale\":\"15.428571px\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":1543},{\"property\":\"height\",\"mode\":\"skip\",\"frame\":\"resize\",\"before\":\"20.571429px\",\"stale\":\"15.428571px\",\"hits\":1,\"status\":\"submitted\",\"code\":null,\"children\":1,\"cleanup\":0,\"errors\":[],\"ink\":1544}]\n    at expect (file:///home/user/loadometry/packages/loadometry/test/common.mjs:46:11)\n    at file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:561:7\n    at async file:///home/user/loadometry/packages/loadometry/test/common.mjs:18:23\n    at async publicationChecks (file:///home/user/loadometry/packages/loadometry/test/remediation.mjs:467:3)\n    at async run (file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:859:11)\n    at async file:///home/user/loadometry/packages/loadometry/test/acceptance.mjs:883:1"
+    }
+  ]
+}
