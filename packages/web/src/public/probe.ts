@@ -10,8 +10,11 @@ export interface Probe {
   /** May hold a compilation pending until the test releases it. */
   gate(): Promise<void> | undefined;
   evaluated(): void;
-  /** Logical track time passed to the Wasm reducer, in microseconds. */
-  advanced(elapsed: number): void;
+  /**
+   * Called once per activation; the returned function receives the logical
+   * track time passed to the Wasm reducer, in microseconds.
+   */
+  track(): (elapsed: number) => void;
 }
 
 export const probe: Probe | undefined = undefined;

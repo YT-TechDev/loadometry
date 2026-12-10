@@ -11,7 +11,9 @@ interface ProbeState {
   failConstruction: boolean;
   held: Promise<void> | undefined;
   release: (() => void) | undefined;
-  samples: [number, number][];
+  activations: number;
+  /** [performance.now(), elapsed microseconds, activation number] */
+  samples: [number, number, number][];
 }
 
 const state: ProbeState = {
@@ -20,6 +22,7 @@ const state: ProbeState = {
   failConstruction: false,
   held: undefined,
   release: undefined,
+  activations: 0,
   samples: [],
 };
 
@@ -36,9 +39,12 @@ export const probe: Probe = {
   evaluated() {
     state.evaluations++;
   },
-  advanced(elapsed) {
-    state.samples.push([performance.now(), elapsed]);
-    if (state.samples.length > 256) state.samples.shift();
+  track() {
+    const activation = ++state.activations;
+    return (elapsed) => {
+      state.samples.push([performance.now(), elapsed, activation]);
+      if (state.samples.length > 2048) state.samples.shift();
+    };
   },
 };
 

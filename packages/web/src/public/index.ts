@@ -115,6 +115,7 @@ function captureBackends(view: View): LoaderBackends {
       bind: (instance: WebAssembly.Instance) => (...args: Args) => Result,
     ) =>
     async (resources: Acquisitions, signal: AbortSignal) => {
+      const sample = probe?.track();
       const binding = await resources.acquireAsync(
         "wasm",
         async () => {
@@ -142,7 +143,7 @@ function captureBackends(view: View): LoaderBackends {
           return binding.use((value) => apply(value.evaluate, undefined, args));
         },
         advance: ((raw, elapsed, cycleUs, velocity) => {
-          probe?.advanced(elapsed);
+          sample?.(elapsed);
           return binding.use((value) =>
             value.advance(raw, elapsed, cycleUs, velocity),
           );
