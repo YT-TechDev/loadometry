@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser fixtures — Loadometry</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/fixture.js"></script>
+</head>
+<body data-fixture="lifecycle">
+  <header class="topbar"><div class="wrap top-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Loadometry</a>
+    <nav aria-label="Playground modes"><a href="/">Explore</a><a href="/measure">Measure</a><a href="/fixtures" aria-current="page">Fixtures</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div><h1>Browser fixtures</h1><p>Inspect the same packed loader through document, container and frame lifecycle changes.</p></div></div>
+    <div class="workspace measure-layout">
+      <section class="panel padded" aria-labelledby="fixture-heading">
+        <h2 id="fixture-heading">Document and container</h2>
+        <p>Start the loader, follow the away link, then use the browser Back button. Check <code>pageshow.persisted</code> in the log. Change system reduced motion while away to exercise preference restoration.</p>
+        <div class="row"><label>Preset <select id="fixture-preset"></select></label>
+          <label>Show delay (ms) <input id="fixture-delay" type="number" min="0" max="60000" step="1" value="0"></label></div>
+        <div class="row actions">
+          <button class="primary" id="start-fixture">Start or replace</button><button id="resize-fixture">Toggle non-square</button>
+          <button id="zero-fixture">Toggle zero size</button><button id="remove-fixture">Remove container</button>
+          <button id="destroy-fixture">Destroy</button><button id="repeat-fixture">Repeat × 10</button>
+        </div>
+        <div class="fixture-stage" id="fixture-stage"></div>
+        <div class="row"><a href="/fixtures/away">Navigate away</a><a href="/fixtures/csp">Strict CSP fixture</a></div>
+        <h2>Iframe lifecycle</h2>
+        <p>Mount a same-origin frame, then remove it during delay, initialization or after submission. The frame imports Loadometry in its own document.</p>
+        <div class="row actions"><button id="mount-frame">Mount iframe</button><button id="remove-frame">Remove iframe</button></div>
+        <div id="frame-slot"></div>
+      </section>
+      <section class="panel padded">
+        <div class="panel-heading flush"><h2>Observed events</h2><output id="fixture-state" class="badge">Idle</output></div>
+        <p class="hint">Switch tabs to exercise visibility. The log includes system preference, visibility and public state at each event.</p>
+        <button id="save-fixture">Download fixture log</button>
+        <pre id="fixture-log" class="log" tabindex="0" aria-label="Observed events"></pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

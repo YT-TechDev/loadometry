@@ -1,0 +1,11 @@
+{
+  "baseline": "43c9f518d02ce4f343bc6155cc9824203face6d4",
+  "tree": "8da2eae4e996cc2bd82b4b87a0634b7b4c1459af",
+  "version": "0.1.0-dev.0",
+  "sha256": {
+    "wasm": "74fca170c0291bc7cc01231ec30563be173a159f2a58fbe0bc2503f0f4b4c4b6",
+    "entry": "00f9b890098aabdcc343b1046c1c3cef6702ee714d7815e78b14d8239f2de1ea",
+    "declarations": "18918726e988fe53c09b178141f5e8a9d7b3f80cae30c3dcddb8951d869d5ea7",
+    "tarball": "d8e2640698ab0b4c70c1c7b4ea8cce729229a5096b9bb4fed3418e1c8d1c2d49"
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Measurement — Loadometry</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/measure.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap top-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Loadometry</a>
+    <nav aria-label="Playground modes"><a href="/">Explore</a><a href="/measure" aria-current="page">Measure</a><a href="/fixtures">Fixtures</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div><h1>Measurement</h1><p>Observe public loader submission and browser callback intervals in an isolated workload.</p></div></div>
+    <div class="workspace measure-layout">
+      <section class="panel padded" aria-labelledby="workload-heading">
+        <h2 id="workload-heading">Workload setup</h2>
+        <form id="workload">
+          <fieldset id="parameters"><legend>Run parameters</legend><div class="field-grid">
+            <label>Preset <select id="measure-preset"></select></label>
+            <label>Instances <select id="count"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option></select></label>
+            <label>Slot size (CSS px) <select id="work-size"><option>24</option><option>32</option><option>48</option><option selected>64</option><option>128</option><option>256</option></select></label>
+            <label>Delay (ms) <input id="measure-delay" type="number" min="0" max="60000" required value="0"></label>
+            <label>Warm-up (ms) <input id="warmup" type="number" min="0" max="30000" required value="1000"></label>
+            <label>Measure (ms) <input id="duration" type="number" min="100" max="60000" required value="5000"></label>
+          </div>
+          <details class="disclosure"><summary>Custom motion configuration</summary>
+            <label for="work-config">JSON overrides the preset selector when provided</label>
+            <textarea id="work-config" rows="6" spellcheck="false"></textarea>
+          </details></fieldset>
+          <div class="row actions"><button class="primary" id="start">Start workload</button><button type="button" id="stop" disabled>Stop</button><button type="button" id="save" disabled>Download evidence</button></div>
+        </form>
+        <p class="hint">Instance counts are experimental. Keep this tab visible. Runs stop on page hide.</p>
+        <details class="disclosure"><summary>Artifact and environment</summary><pre id="environment"></pre></details>
+      </section>
+      <section class="panel padded" aria-labelledby="observation-heading">
+        <div class="panel-heading flush"><h2 id="observation-heading">Observations</h2><output id="run-status" class="badge" role="status">Idle</output></div>
+        <p id="summary" class="hint">Start a run to collect samples.</p>
+        <dl id="metrics" class="metrics" hidden></dl>
+        <div class="work-slots" id="work-slots" aria-hidden="true"></div>
+        <p class="hint">Callback intervals measure browser scheduling. They do not establish rendered or displayed frame cadence.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -153,6 +153,12 @@ jobs:
           node packages/loadometry/test/node.mjs
           node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
           node packages/loadometry/test/bfcache.mjs --engines chromium
+      - name: Release candidate Playground smoke
+        working-directory: a/loadometry
+        run: |
+          umask 022
+          node examples/playground/build.mjs
+          node examples/playground/smoke.mjs
       - name: Packed-tarball consumers (scratch projects outside the checkout)
         working-directory: a/loadometry
         env:

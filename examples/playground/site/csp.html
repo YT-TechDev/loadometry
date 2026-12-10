@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strict CSP fixture — Loadometry</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/fixture.js"></script>
+</head>
+<body data-fixture="csp">
+  <header class="topbar"><div class="wrap top-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Loadometry</a>
+    <nav aria-label="Playground modes"><a href="/">Explore</a><a href="/measure">Measure</a><a href="/fixtures">Fixtures</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div><h1>Strict CSP fixture</h1><p>Check all six presets with external scripts and styles and the Wasm compilation permission.</p></div></div>
+    <section class="panel padded">
+      <p><code>script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'none'</code></p>
+      <div class="row"><button class="primary" id="start-fixture">Show all presets</button><button id="destroy-fixture">Destroy all</button>
+        <output class="badge" id="fixture-state">Idle</output></div>
+      <div class="preset-grid csp-grid" id="fixture-stage"></div>
+      <button id="save-fixture">Download fixture log</button>
+      <pre id="fixture-log" class="log" tabindex="0" aria-label="Observed events"></pre>
+    </section>
+  </main>
+</body>
+</html>
