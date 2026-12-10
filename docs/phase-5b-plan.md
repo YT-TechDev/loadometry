@@ -1,6 +1,6 @@
 # Phase 5B implementation and acceptance plan
 
-Status: **Proposed plan**, revised in Phase 5A-R1 and Phase 5A-R2 (acceptance item 4). Not authorized. Phase 5B starts only after the Owner adopts the relevant decisions in [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) and authorizes the work. It implements the [public API specification](specifications/public-api-5a.md) as an unpublished package. Publishing, release tags and registry name reservation stay out of scope. Phase 5B acceptance is implementation acceptance; physical-device, shipping-browser and release qualification belong to Phase 6.
+Status: **Authorized** by the Owner with [PR #17](https://github.com/YT-TechDev/loadometry/pull/17) (merge commit `c68301b5ef429c5b4f397cefb3283bf62af9bae6`), which adopted [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md). Revised in Phase 5A-R1 and Phase 5A-R2 (acceptance item 4). It implements the [public API specification](specifications/public-api-5a.md) as an unpublished package. Publishing, release tags and registry name reservation stay out of scope. Phase 5B acceptance is implementation acceptance; physical-device, shipping-browser and release qualification belong to Phase 6. Results: [Phase 5B evidence](../research/evidence/phase-5b/README.md).
 
 ## Prerequisites
 

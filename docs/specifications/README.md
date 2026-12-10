@@ -8,7 +8,7 @@ Read only the applicable contract. Original accepted specifications remain autho
 - [Motion composition D2](motion-d2.md) covers the private independent tracks, Orbit camera, configuration transitions and supported combinations.
 - [Preset catalog D3](preset-catalog-d3.md) covers the four additional private geometry and rendering contracts and six-preset capabilities.
 - Phase 4D-D4 adds no contract and amends none. Its renderer direction is the Accepted [ADR-0007](../decisions/ADR-0007-renderer-runtime-direction.md) (Option A).
-- [Public API specification (Phase 5A)](public-api-5a.md) is **Proposed**: the public entry, types, errors and environment rules around the private runtime. It amends nothing until the Owner adopts [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md).
+- [Public API specification (Phase 5A)](public-api-5a.md) is **Adopted** with the Accepted [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md): the public entry, types, errors and environment rules around the private runtime, including the P-8 admission and S-1 amendments. Iframe and back/forward cache support are adopted conditionally. Not frozen.
 - [Host and renderer qualification plan](../../research/architecture/host-rendering-qualification-plan.md): accepted requirements and historical execution plan.
 - [Adoption and development gates](../../research/architecture/adoption-and-development-gates.md): adopted sequencing and historical gates.
 

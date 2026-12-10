@@ -1,6 +1,6 @@
 # Public API specification (Phase 5A-R2)
 
-Status: **Proposed**, implementation-ready subject to Owner decisions in [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md). Not frozen, not implemented and not published. Where an Owner decision is open, this document states the recommended behavior and marks it **[decision]**. Private runtime behavior is governed by the [D1](orbit-d1.md), [D2](motion-d2.md) and [D3](preset-catalog-d3.md) contracts and the [API foundation](../api.md); this specification defines the public entry around them. Phase 5A-R1 corrected the React example, admission of explicit `undefined`, creation and enrollment states, the trust boundary and the CSP statement ([correction summary](../../research/evidence/phase-5a-r1/README.md)). Phase 5A-R2 replaced the serialized change key in the React example with reference-based change detection ([correction summary](../../research/evidence/phase-5a-r2/README.md)).
+Status: **Adopted** for Phase 5B implementation with the Accepted [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md) ([PR #17](https://github.com/YT-TechDev/loadometry/pull/17), merge commit `c68301b5ef429c5b4f397cefb3283bf62af9bae6`). Not frozen and not published. Former Owner-decision markers now read **(adopted)**, or **(adopted conditionally)** for iframes and the back/forward cache, which become supported behavior only if their Phase 5B acceptance passes. Private runtime behavior is governed by the [D1](orbit-d1.md), [D2](motion-d2.md) and [D3](preset-catalog-d3.md) contracts and the [API foundation](../api.md); this specification defines the public entry around them. Phase 5A-R1 corrected the React example, admission of explicit `undefined`, creation and enrollment states, the trust boundary and the CSP statement ([correction summary](../../research/evidence/phase-5a-r1/README.md)). Phase 5A-R2 replaced the serialized change key in the React example with reference-based change detection ([correction summary](../../research/evidence/phase-5a-r2/README.md)).
 
 ## Module
 
@@ -177,13 +177,13 @@ export declare function createLoader(options: LoaderOptions): Loader;
 export declare function normalizeConfig(config: unknown): NormalizedMotionConfig;
 ```
 
-`getDiagnostics` and `normalizeConfig` are recommended exports **[decision]**. The declaration file is generated from the public entry and must contain no private type. Defaults, ranges and motion semantics are those of the [API foundation](../api.md#json-format) and the D2/D3 contracts. A Phase 5A-R1 check type-checks this block under both `exactOptionalPropertyTypes` settings ([type check](../../research/experiments/delivery-5a/r1-types/README.md)).
+`getDiagnostics` and `normalizeConfig` are exports **(adopted)**. The declaration file is generated from the public entry and must contain no private type. Defaults, ranges and motion semantics are those of the [API foundation](../api.md#json-format) and the D2/D3 contracts. A Phase 5A-R1 check type-checks this block under both `exactOptionalPropertyTypes` settings ([type check](../../research/experiments/delivery-5a/r1-types/README.md)).
 
 ## Admission
 
 The configuration validator admits plain JSON-compatible own data: objects whose prototype is `Object.prototype` or `null`, an array for `axis`, finite numbers and strings. It rejects accessors, inherited settings, symbol keys, invalid descriptors, cycles, unknown keys and non-JSON values (current behavior; see the [API foundation](../api.md#json-format)). Validation precedes any acquisition or replacement and copies admitted values into owned data.
 
-**Explicit `undefined` (P-8) [decision].** An own property whose value is `undefined` is treated exactly as if it were absent if and only if all of these hold:
+**Explicit `undefined` (P-8) (adopted).** An own property whose value is `undefined` is treated exactly as if it were absent if and only if all of these hold:
 
 1. it is an own data property (not an accessor) with an otherwise admissible descriptor;
 2. its key is recognized by the configuration variant selected by `preset` (and, inside `camera.motion`, by the selected `type`);
@@ -261,12 +261,12 @@ Messages are human-readable and not part of the compatibility contract. Detect e
 - **Server rendering.** Import and `normalizeConfig` work. `createLoader` validates options first, then throws `unsupported-environment`.
 - **Browser support.** Capability-based; see [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md#browser-support). No browser version is claimed as supported before Phase 6 evidence.
 - **Trust (Profile B).** The application realm and every script in it are trusted. The package does not defend against scripts that replace browser built-ins before the first successful enrollment, nor against operations it reads dynamically ([trust boundary](../decisions/ADR-0008-public-api-integration-profile.md#profile-b-trust-boundary)).
-- **Documents.** Containers must belong to the enrolled document. Iframes **[decision]** ([iframe lifecycle](../decisions/ADR-0008-public-api-integration-profile.md#iframe-lifecycle)). Back/forward cache **[decision]** ([BFCache lifecycle](../decisions/ADR-0008-public-api-integration-profile.md#bfcache-lifecycle)).
+- **Documents.** Containers must belong to the enrolled document. Iframes **(adopted conditionally)** ([iframe lifecycle](../decisions/ADR-0008-public-api-integration-profile.md#iframe-lifecycle)). Back/forward cache **(adopted conditionally)** ([BFCache lifecycle](../decisions/ADR-0008-public-api-integration-profile.md#bfcache-lifecycle)).
 - **One package copy.** Multiple copies in one page are unsupported.
 
 ## CSP
 
-Required: `'wasm-unsafe-eval'` in `script-src` (or in `default-src` when no `script-src` is set). Do not use `'unsafe-eval'` for Loadometry; `'wasm-unsafe-eval'` suffices. Not required: `connect-src`, inline scripts or Trusted Types policies. Styles: with the proposed surface amendment S-1, no style exception is needed **[decision]**. The Phase 5A prototype still needed `style-src-attr 'unsafe-inline'`; without it Orbit drew nothing while reporting `submitted` ([ADR-0009 CSP](../decisions/ADR-0009-package-wasm-delivery.md#csp)).
+Required: `'wasm-unsafe-eval'` in `script-src` (or in `default-src` when no `script-src` is set). Do not use `'unsafe-eval'` for Loadometry; `'wasm-unsafe-eval'` suffices. Not required: `connect-src`, inline scripts or Trusted Types policies. Styles: with the surface amendment S-1, no style exception is needed **(adopted)**. The Phase 5A prototype still needed `style-src-attr 'unsafe-inline'`; without it Orbit drew nothing while reporting `submitted` ([ADR-0009 CSP](../decisions/ADR-0009-package-wasm-delivery.md#csp)).
 
 ## Accessibility
 
@@ -392,7 +392,7 @@ export { Spinner } from "./spinner"; // the React component above
 
 ## Differences from the API foundation
 
-The [API foundation](../api.md) sketch differs from this specification as follows; ADR-0008 proposes the amendments.
+The [API foundation](../api.md) sketch differs from this specification as follows; ADR-0008 adopts the amendments.
 
 | Foundation sketch | This specification |
 | --- | --- |
@@ -400,6 +400,6 @@ The [API foundation](../api.md) sketch differs from this specification as follow
 | `ErrorCode` includes `cleanup` | Cleanup is diagnostics only; adds `unsupported-environment` and a synchronous `initialization` for internal construction failures (P-6) |
 | `getConfig(): MotionConfig` | `getConfig(): NormalizedMotionConfig` |
 | `getState().error.code: ErrorCode` | `LoaderFailureCode` |
-| No `getDiagnostics` | Public read-only diagnostics **[decision]** |
+| No `getDiagnostics` | Public read-only diagnostics **(adopted)** |
 | `camera` allowed for every preset | Block has no camera (as the runtime already enforces) |
-| Explicit `undefined` is a non-JSON value and rejected | Omission for recognized optional properties only (P-8) **[decision]** |
+| Explicit `undefined` is a non-JSON value and rejected | Omission for recognized optional properties only (P-8) **(adopted)** |

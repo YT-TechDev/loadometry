@@ -1,6 +1,22 @@
 # ADR-0009 — Package and Wasm delivery
 
-Status: **Proposed**, revised in Phase 5A-R1. Owner approval required. Scope: v0.1.0 package structure, Wasm delivery, module sharing, CSP, browser support and artifact identity. No existing decision is superseded. It assumes the Profile B entry proposed in [ADR-0008](ADR-0008-public-api-integration-profile.md). Measurements: [Phase 5A evidence](../../research/evidence/phase-5a/README.md) (headless software browsers, loopback, one VM).
+Status: **Accepted**. Revised in Phase 5A-R1. Scope: v0.1.0 package structure, Wasm delivery, module sharing, CSP, browser support and artifact identity. No existing decision is superseded. It assumes the Profile B entry of the Accepted [ADR-0008](ADR-0008-public-api-integration-profile.md). Measurements: [Phase 5A evidence](../../research/evidence/phase-5a/README.md) (headless software browsers, loopback, one VM).
+
+## Adoption record
+
+The Owner approved this decision with [PR #17](https://github.com/YT-TechDev/loadometry/pull/17). The verified squash merge commit `c68301b5ef429c5b4f397cefb3283bf62af9bae6` (tree `0006bb8faacf7a3e1d359119c96e25be5337c027`, 2026-12-10 JST) records: "ADR-0009 single ESM package, embedded Wasm, no module sharing; S-1 mandatory. Scoped release Wasm crate/workspace/lockfile/CI changes authorized; Next.js production fixture and independent implementation trust/lifecycle review required." The reviewed tree kept the Proposed status; Phase 5B synchronizes it.
+
+| Item | Status |
+| --- | --- |
+| One ESM-only `loadometry` package, `private: true`, name not reserved | Adopted |
+| Embedded Wasm as the only v0.1.0 delivery | Adopted |
+| No compiled-module sharing in v0.1.0 | Adopted |
+| S-1 strict-CSP surface amendment | Adopted; mandatory in Phase 5B |
+| Capability-based browser support with the `MutationEvent` exclusion | Adopted; shipping-browser support and the Safari scope remain subject to Phase 6 qualification |
+| Release Wasm crate and the workspace, lockfile and CI changes it needs | Authorized for Phase 5B |
+| Next.js App Router production fixture | Mandatory in Phase 5B |
+
+No publication, registry name reservation, release or shipping-browser claim is adopted. Production and release remain NOT QUALIFIED.
 
 ## Decision proposal
 
@@ -91,9 +107,9 @@ WebKit blocked compilation under `default-src 'self'` without dispatching a viol
 
 **Style defect.** The mount styles and Orbit's per-frame disc positions are written as `style` attributes, which a strict `style-src` blocks, while the runtime still reports `submitted`. This contradicts H-08 (submission means a complete current commit) and the rule that weakened CSP must not be a hidden prerequisite. Allowing `'unsafe-inline'` is not the remedy.
 
-### S-1 · Strict-CSP surface amendment (proposed)
+### S-1 · Strict-CSP surface amendment (adopted)
 
-S-1 is a required part of the recommended Phase 5B implementation, subject to Owner adoption. It amends the Block SVG (LM-HOST), Orbit (D1) and catalog (D3) surface contracts only in how styles are written. It is not implemented in Phase 5A or 5A-R1.
+S-1 is a required part of the Phase 5B implementation. It amends the Block SVG (LM-HOST), Orbit (D1) and catalog (D3) surface contracts only in how styles are written. It is not implemented in Phase 5A or 5A-R1.
 
 Requirements:
 
@@ -147,13 +163,13 @@ Phase 5B requires explicit implementation authorization for: adding the release 
 
 ## Owner decisions
 
-1. Adopt the single ESM-only `loadometry` package structure, keeping `private: true` until a release decision. The name is unverified and not reserved.
-2. Adopt embedded Wasm (option B) as the only v0.1.0 delivery.
-3. Confirm the preregistered result: no module sharing in v0.1.0.
-4. Adopt S-1 as a required Phase 5B surface amendment with the renderer tests above.
-5. Adopt capability-based browser support with the `MutationEvent` exclusion, and decide the Safari scope if Phase 6 finds the capability missing.
-6. Authorize the release Wasm crate and the workspace, lockfile and CI changes it needs, in Phase 5B.
-7. Make the bounded Next.js App Router production fixture mandatory in Phase 5B.
+1. **Decided:** the single ESM-only `loadometry` package structure, `private: true` until a release decision. The name is unverified and not reserved.
+2. **Decided:** embedded Wasm (option B) as the only v0.1.0 delivery.
+3. **Decided:** no module sharing in v0.1.0.
+4. **Decided:** S-1 as a required Phase 5B surface amendment with the renderer tests above.
+5. **Decided:** capability-based browser support with the `MutationEvent` exclusion. Open: the Safari scope if Phase 6 finds the capability missing.
+6. **Decided:** the release Wasm crate and the workspace, lockfile and CI changes it needs are authorized in Phase 5B.
+7. **Decided:** the bounded Next.js App Router production fixture is mandatory in Phase 5B.
 
 ## Consequences
 
