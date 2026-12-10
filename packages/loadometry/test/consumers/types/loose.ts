@@ -4,7 +4,4 @@ import type { MotionConfig } from "loadometry";
 
 export const blockCamera: MotionConfig = { preset: "block", camera: undefined };
 export const material: MotionConfig = { preset: "orbit", material: undefined };
-export const foreign: MotionConfig = {
-  preset: "orbit",
-  object: { amplitude: undefined },
-};
+export const foreign: MotionConfig = { preset: "orbit", object: { amplitude: undefined } };

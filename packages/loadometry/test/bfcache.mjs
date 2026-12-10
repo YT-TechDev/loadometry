@@ -263,6 +263,18 @@ async function waitFor(driver, fn, timeout = 15_000) {
 async function ready() {
   return window.__ready === true;
 }
+async function pageState() {
+  return {
+    url: location.href,
+    marker: window.__marker ?? null,
+    lifecycle: (window.__lifecycle ?? []).map(({ type, persisted, at }) => ({
+      type,
+      persisted,
+      at,
+    })),
+    navigation: performance.getEntriesByType("navigation")[0]?.type ?? null,
+  };
+}
 async function restored() {
   return (window.__lifecycle ?? []).some(
     (entry) => entry.type === "pageshow" && entry.persisted,
@@ -596,9 +608,14 @@ async function engineRun(name, origin) {
         { setup: reducedSetup, after: { ...reduced, lifecycle: undefined } },
       );
     } catch (error) {
+      // Where the page ended up: restored, reloaded (no marker) or elsewhere.
+      const observed = await run(driver, pageState).catch((failure) => ({
+        unavailable: String(failure.message),
+      }));
       check("reduced motion re-read after restore", false, {
         blocked: error instanceof Unsupported,
         reason: String(error.message),
+        observed,
       });
     }
 
