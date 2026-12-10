@@ -94,6 +94,10 @@ export function fixture(options = {}) {
       emit(state);
     },
     connected: () => connected,
+    abortable() {
+      const controller = new AbortController();
+      return { signal: controller.signal, abort: () => controller.abort() };
+    },
     surface() {
       const root = {
         attached: false,

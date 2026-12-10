@@ -15,6 +15,7 @@ export function browserPlatform<Args extends unknown[]>(
     timeout: (delay, callback) => realm.wake("timer", callback, delay),
     connected: () => realm.slotIntact(slot),
     surface: createSurface,
+    abortable: realm.abortable,
     watch(notify, acquire) {
       const media = realm.preference();
       let width = 0;

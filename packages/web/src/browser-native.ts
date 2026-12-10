@@ -144,6 +144,19 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
   );
   const createTimer = method(view.setTimeout, "Window.setTimeout");
   const cancelTimer = method(view.clearTimeout, "Window.clearTimeout");
+  // F02: captured at enrollment (Profile B) or in the early script (R3), never
+  // when a module is evaluated, so importing needs no abort capability.
+  const NativeAbortController = view.AbortController;
+  if (typeof NativeAbortController !== "function")
+    throw new CapabilityError("Missing browser constructor: AbortController");
+  const abortController = method(
+    NativeAbortController.prototype.abort,
+    "AbortController.abort",
+  );
+  const readSignal = getter<AbortController, AbortSignal>(
+    NativeAbortController.prototype,
+    "signal",
+  );
   const performance = view.performance;
   const now = method(view.Performance.prototype.now, "Performance.now");
   const NativeResizeObserver = view.ResizeObserver;
@@ -220,6 +233,10 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
     cssom.getPropertyValue,
     "CSSStyleDeclaration.getPropertyValue",
   );
+  const removeProperty = method(
+    cssom.removeProperty,
+    "CSSStyleDeclaration.removeProperty",
+  );
   const styleOf = (target: Element) =>
     namespace(target) === "http://www.w3.org/2000/svg"
       ? svgStyle(target as SVGElement)
@@ -294,7 +311,12 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
       pending = false;
       // A WindowProxy may now forward to a replacement Window. Never send its
       // scheduler an old native ID, even when that ID is numerically reused.
-      if (!originalDocument()) return;
+      // A loss detected here is a detected loss: Profile B revokes the whole
+      // enrollment (ADR-0008 E), so restoring the root cannot revive it.
+      if (!originalDocument()) {
+        if (profile === "realm") revoke();
+        return;
+      }
       if (kind === "frame") cancelFrame(view, id);
       else cancelTimer(view, id);
     };
@@ -408,6 +430,19 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
     /** The serialized inline declaration, read through the captured CSSOM. */
     declared: (target: Element, name: string): string =>
       getPropertyValue(styleOf(target), name),
+    /**
+     * The browser-canonical serialization of one declaration, established on
+     * a private detached reference element. Empty when the reference did not
+     * accept the value, or when its previous declaration could not be cleared,
+     * so a stale reference never stands in for this value.
+     */
+    canonical: (reference: Element, name: string, value: string): string => {
+      const declaration = styleOf(reference);
+      removeProperty(declaration, name);
+      if (getPropertyValue(declaration, name) !== "") return "";
+      setProperty(declaration, name, value, "");
+      return getPropertyValue(declaration, name);
+    },
     element: () => createElement(document, "span") as HTMLSpanElement,
     shadow: (mount: HTMLSpanElement) =>
       attachShadow(mount, {
@@ -418,6 +453,11 @@ function capture(view: Window & typeof globalThis, profile: Profile) {
       createElementNS(document, "http://www.w3.org/2000/svg", name),
     now: () => now(performance),
     wake,
+    abortable: () => {
+      const controller = new NativeAbortController();
+      const signal = readSignal(controller);
+      return freeze({ signal, abort: () => abortController(controller) });
+    },
     visible: () => readVisibility(document) === "visible",
     preference: () => matchMedia?.(view, "(prefers-reduced-motion: reduce)"),
     reduced: (media: MediaQueryList) => matches?.(media) === true,

@@ -108,21 +108,51 @@ const read = uncurry(View.prototype.getFloat64);
 const toBigInt = BigInt;
 const isInteger = Number.isInteger;
 const isSafeInteger = Number.isSafeInteger;
-const exportsGetter = descriptor(
-  WebAssembly.Instance.prototype,
-  "exports",
-)?.get;
-const bufferGetter = descriptor(WebAssembly.Memory.prototype, "buffer")?.get;
-const readExports = exportsGetter && uncurry(exportsGetter);
-const readBuffer = bufferGetter && uncurry(bufferGetter);
-
-function exportsOf(instance: WebAssembly.Instance): WebAssembly.Exports {
-  if (!readExports)
-    throw new NativeError("Missing private Wasm exports getter");
-  return readExports(instance);
+/** Native Wasm accessors of one realm; a missing one fails at binding. */
+export interface WasmReaders {
+  readonly exports:
+    | ((instance: WebAssembly.Instance) => WebAssembly.Exports)
+    | undefined;
+  readonly buffer: ((memory: WebAssembly.Memory) => ArrayBuffer) | undefined;
 }
 
-function reader(memory: WebAssembly.Memory, output: () => number) {
+/**
+ * Captures the accessors of one WebAssembly namespace. Never called at
+ * import: Profile B captures them at enrollment, after its capability checks;
+ * the private R3 bundle captures them in its trusted early script.
+ */
+export function wasmReaders(webAssembly: typeof WebAssembly): WasmReaders {
+  const Instance = webAssembly.Instance;
+  const Memory = webAssembly.Memory;
+  const exportsGetter =
+    typeof Instance === "function"
+      ? descriptor(Instance.prototype, "exports")?.get
+      : undefined;
+  const bufferGetter =
+    typeof Memory === "function"
+      ? descriptor(Memory.prototype, "buffer")?.get
+      : undefined;
+  return freeze({
+    exports: exportsGetter && uncurry(exportsGetter),
+    buffer: bufferGetter && uncurry(bufferGetter),
+  });
+}
+
+function exportsOf(
+  instance: WebAssembly.Instance,
+  readers: WasmReaders,
+): WebAssembly.Exports {
+  if (!readers.exports)
+    throw new NativeError("Missing private Wasm exports getter");
+  return readers.exports(instance);
+}
+
+function reader(
+  memory: WebAssembly.Memory,
+  output: () => number,
+  readers: WasmReaders,
+) {
+  const readBuffer = readers.buffer;
   if (!readBuffer?.(memory))
     throw new NativeError("Missing private Wasm memory");
   return (bytes: number) => new View(readBuffer(memory), output(), bytes);
@@ -138,9 +168,13 @@ function validTime(ticks: number, duration: number): boolean {
   );
 }
 
-export function bindTrack(instance: WebAssembly.Instance): AdvanceTrack {
+export function bindTrack(
+  instance: WebAssembly.Instance,
+  readers: WasmReaders,
+): AdvanceTrack {
   const { track_position: position } = exportsOf(
     instance,
+    readers,
   ) as WebAssembly.Exports & {
     track_position(
       raw: bigint,
@@ -172,21 +206,24 @@ export function bindTrack(instance: WebAssembly.Instance): AdvanceTrack {
 }
 
 /** The accepted evaluator, with private bindings to the early native accesses. */
-export function bindBlock(instance: WebAssembly.Instance): EvaluateBlock {
+export function bindBlock(
+  instance: WebAssembly.Instance,
+  readers: WasmReaders,
+): EvaluateBlock {
   const {
     memory,
     output_ptr: output,
     phase,
     timed,
     block_composed: composed,
-  } = exportsOf(instance) as BlockExports;
+  } = exportsOf(instance, readers) as BlockExports;
   if (
     typeof output !== "function" ||
     typeof phase !== "function" ||
     typeof timed !== "function"
   )
     throw new NativeError("Missing private Block Wasm exports");
-  const viewOutput = reader(memory, output);
+  const viewOutput = reader(memory, output, readers);
 
   return ({ h, g, curve }, sample) => {
     const easing = curveId(curve);
@@ -232,20 +269,23 @@ export function bindBlock(instance: WebAssembly.Instance): EvaluateBlock {
 }
 
 /** Private binding to the Orbit-enabled experiment. Copies every success. */
-export function bindOrbit(instance: WebAssembly.Instance): EvaluateOrbit {
+export function bindOrbit(
+  instance: WebAssembly.Instance,
+  readers: WasmReaders,
+): EvaluateOrbit {
   const {
     memory,
     orbit_output_ptr: output,
     orbit_timed: timed,
     orbit_composed: composed,
-  } = exportsOf(instance) as OrbitExports;
+  } = exportsOf(instance, readers) as OrbitExports;
   if (
     typeof output !== "function" ||
     typeof timed !== "function" ||
     typeof composed !== "function"
   )
     throw new NativeError("Missing private Orbit Wasm exports");
-  const viewOutput = reader(memory, output);
+  const viewOutput = reader(memory, output, readers);
 
   return ({ count, radius, size }, sample, view) => {
     const ticks = sample.kind === "timed" ? sample.ticks : 0;
@@ -332,15 +372,18 @@ function wireGeometry(config: CatalogConfig): WireGeometry {
 }
 
 /** Reads bounded numeric records from the private catalog extension. */
-export function bindCatalog(instance: WebAssembly.Instance): EvaluateCatalog {
+export function bindCatalog(
+  instance: WebAssembly.Instance,
+  readers: WasmReaders,
+): EvaluateCatalog {
   const {
     memory,
     catalog_output_ptr: output,
     catalog_composed: composed,
-  } = exportsOf(instance) as CatalogExports;
+  } = exportsOf(instance, readers) as CatalogExports;
   if (typeof output !== "function" || typeof composed !== "function")
     throw new NativeError("Missing private catalog Wasm exports");
-  const viewOutput = reader(memory, output);
+  const viewOutput = reader(memory, output, readers);
 
   return (config, sample, view) => {
     const wire = wireGeometry(config);

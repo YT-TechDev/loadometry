@@ -80,6 +80,12 @@ export interface Surface {
   release?(): void;
 }
 
+/** One native abort pair. The signal is read once, when the pair is made. */
+export interface Abortable {
+  readonly signal: AbortSignal;
+  abort(): void;
+}
+
 export interface Platform {
   now(): number;
   frame(deliver: () => void): Cancel;
@@ -91,6 +97,8 @@ export interface Platform {
   connected(): boolean;
   /** Acquire a detached surface. */
   surface(): Surface;
+  /** A fresh abort pair from constructors captured at enrollment, not import. */
+  abortable(): Abortable;
 }
 
 export type Diagnostic =
@@ -179,7 +187,7 @@ interface Generation<Frame, Success> {
   requestedAt: number | undefined;
   frame: Token | undefined;
   timer: Token | undefined;
-  controller: AbortController | undefined;
+  controller: Abortable | undefined;
   session: FrameSession<Frame, Success> | undefined;
   surface:
     | { readonly value: Surface; readonly lease: Lease<Surface> }
@@ -195,14 +203,6 @@ const initialSignals: Signals = {
 const createId = Symbol;
 const NativeError = Error;
 const NativeSet = Set;
-const NativeAbort = AbortController;
-const abort = uncurry(NativeAbort.prototype.abort);
-const signal = uncurry(
-  descriptor(NativeAbort.prototype, "signal")?.get ??
-    (() => {
-      throw new NativeError("AbortSignal unavailable");
-    }),
-) as (controller: AbortController) => AbortSignal;
 const commitTimeline = uncurry(Timeline.prototype.commit);
 const maxTimerDelay = 2_147_483_647;
 const maxCleanupEntries = 32;
@@ -687,17 +687,18 @@ export class ActivationHost<
         return;
       }
     }
-    void this.#acquire(g);
+    void this.#acquire(g, platform);
   }
 
-  async #acquire(g: Generation<Frame, Success>): Promise<void> {
-    const controller = new NativeAbort();
-    g.controller = controller;
+  async #acquire(
+    g: Generation<Frame, Success>,
+    origin: Platform,
+  ): Promise<void> {
     try {
-      const value = await this.#adapter.initialize(
-        g.ledger,
-        signal(controller),
-      );
+      // Set before the first await, so a reentrant drive does not restart.
+      const controller = origin.abortable();
+      g.controller = controller;
+      const value = await this.#adapter.initialize(g.ledger, controller.signal);
       if (g !== this.#active) return;
       const session = this.#adapter.session(value);
       const platform = this.#platform;
@@ -866,7 +867,7 @@ export class ActivationHost<
       if (entry.cancel) this.#cleanup(g.report, "unsubscribe", entry.cancel);
     });
     clear(g.listeners);
-    if (controller) this.#cleanup(g.report, "abort", () => abort(controller));
+    if (controller) this.#cleanup(g.report, "abort", () => controller.abort());
     g.ledger.drain();
   }
 

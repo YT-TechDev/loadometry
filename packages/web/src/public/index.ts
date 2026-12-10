@@ -32,6 +32,8 @@ import {
   bindCatalog,
   bindOrbit,
   bindTrack,
+  type WasmReaders,
+  wasmReaders,
 } from "../runtime-wasm.js";
 import type { AdvanceTrack } from "../track.js";
 import type * as Api from "./declarations.js";
@@ -99,7 +101,11 @@ function captureBackends(view: View): LoaderBackends {
   const Instance = webAssembly?.Instance;
   const decode = view.atob;
   const Bytes = view.Uint8Array;
-  const abortedGetter = descriptor(view.AbortSignal.prototype, "aborted")?.get;
+  const NativeSignal = view.AbortSignal;
+  const abortedGetter =
+    typeof NativeSignal === "function"
+      ? descriptor(NativeSignal.prototype, "aborted")?.get
+      : undefined;
   if (
     typeof compile !== "function" ||
     typeof Instance !== "function" ||
@@ -109,10 +115,17 @@ function captureBackends(view: View): LoaderBackends {
   )
     throw new NativeError("Missing WebAssembly, base64 or abort capability");
   const aborted = uncurry(abortedGetter) as (signal: AbortSignal) => boolean;
+  // F02: the Wasm accessors are captured here, at enrollment, never at import.
+  const readers = wasmReaders(webAssembly);
+  if (!readers.exports || !readers.buffer)
+    throw new NativeError("Missing WebAssembly instance or memory accessor");
 
   const initialize =
     <Args extends unknown[], Result>(
-      bind: (instance: WebAssembly.Instance) => (...args: Args) => Result,
+      bind: (
+        instance: WebAssembly.Instance,
+        readers: WasmReaders,
+      ) => (...args: Args) => Result,
     ) =>
     async (resources: Acquisitions, signal: AbortSignal) => {
       const sample = probe?.track();
@@ -131,7 +144,10 @@ function captureBackends(view: View): LoaderBackends {
             throw new NativeError("Wasm initialization is inactive");
           // Instance, linear memory and evaluator state stay per activation.
           const instance = new Instance(module);
-          return { evaluate: bind(instance), advance: bindTrack(instance) };
+          return {
+            evaluate: bind(instance, readers),
+            advance: bindTrack(instance, readers),
+          };
         },
         () => {
           // No native disposal API: retirement drops the managed binding.

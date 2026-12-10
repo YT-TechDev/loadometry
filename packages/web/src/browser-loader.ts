@@ -7,6 +7,8 @@ import {
   bindCatalog,
   bindOrbit,
   bindTrack,
+  type WasmReaders,
+  wasmReaders,
 } from "./runtime-wasm.js";
 import type { AdvanceTrack } from "./track.js";
 
@@ -17,13 +19,18 @@ const compileWasm = WebAssembly.compileStreaming;
 const Instance = WebAssembly.Instance;
 const abortedGetter = descriptor(AbortSignal.prototype, "aborted")?.get;
 const readAborted = abortedGetter && uncurry(abortedGetter);
+// The private R3 bundle keeps its early, import-time capture.
+const readers = wasmReaders(WebAssembly);
 
 /** Linked only into the trusted early entry. The application receives the factory. */
 export function browserLoaderFactory(enrollment: Enrollment, wasmUrl: string) {
   enrolled(enrollment);
   const initialize =
     <Args extends unknown[], Result>(
-      bind: (wasm: WebAssembly.Instance) => (...args: Args) => Result,
+      bind: (
+        wasm: WebAssembly.Instance,
+        readers: WasmReaders,
+      ) => (...args: Args) => Result,
     ) =>
     async (resources: Acquisitions, signal: AbortSignal) => {
       const binding = await resources.acquireAsync(
@@ -39,7 +46,10 @@ export function browserLoaderFactory(enrollment: Enrollment, wasmUrl: string) {
             throw new NativeError("Private Wasm initialization is inactive");
           // Instance and linear memory stay inside the synchronous binding.
           const instance = new Instance(module);
-          return { evaluate: bind(instance), advance: bindTrack(instance) };
+          return {
+            evaluate: bind(instance, readers),
+            advance: bindTrack(instance, readers),
+          };
         },
         () => {
           // No native disposal API: retirement drops the managed binding.
