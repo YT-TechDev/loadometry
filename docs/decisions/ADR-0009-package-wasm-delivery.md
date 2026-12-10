@@ -1,15 +1,16 @@
 # ADR-0009 — Package and Wasm delivery
 
-Status: **Proposed**. Owner approval required. Scope: v0.1.0 package structure, Wasm delivery, module sharing, CSP and artifact identity, proposed in Phase 5A. No existing decision is superseded. It assumes the Profile B entry proposed in [ADR-0008](ADR-0008-public-api-integration-profile.md). Measurements: [Phase 5A evidence](../../research/evidence/phase-5a/README.md) (headless software browsers, loopback, one VM).
+Status: **Proposed**, revised in Phase 5A-R1. Owner approval required. Scope: v0.1.0 package structure, Wasm delivery, module sharing, CSP, browser support and artifact identity. No existing decision is superseded. It assumes the Profile B entry proposed in [ADR-0008](ADR-0008-public-api-integration-profile.md). Measurements: [Phase 5A evidence](../../research/evidence/phase-5a/README.md) (headless software browsers, loopback, one VM).
 
 ## Decision proposal
 
 1. **One package**, working name `loadometry` (registry availability not checked; nothing reserved). ESM only, no runtime dependencies and no install scripts. It remains `private: true` until an Owner release decision.
 2. **Embedded Wasm.** The entry module carries the Wasm bytes as a base64 string, decodes them in the browser and compiles them with `WebAssembly.compile`. The package makes no network request and needs no asset URL, MIME type, CORS header, `connect-src` or base-path configuration.
 3. **No module sharing in v0.1.0.** Each activation decodes, compiles and instantiates its own module, as preregistered criteria require ([Module sharing](#module-sharing)).
-4. **Explicit CSP requirements.** `'wasm-unsafe-eval'` in `script-src` is required for any Wasm use. The current inline-style dependency must be removed or documented by Owner decision ([CSP](#csp)).
-5. **Capability-defined browser floor** checked at enrollment, with `unsupported-environment` instead of partial behavior.
-6. **Reproducible release artifact** from a dedicated, path-independent Wasm build, with recorded hashes for the Wasm and the packed tarball.
+4. **Explicit CSP requirements.** `'wasm-unsafe-eval'` in `script-src` is required for any Wasm use; `'unsafe-eval'` is not recommended. The S-1 surface amendment is a required part of the recommended Phase 5B implementation, so that strict `style-src` needs no exception ([CSP](#csp)).
+5. **Capability-based browser support** checked at enrollment, with `unsupported-environment` instead of partial behavior; no shipping-browser claim before Phase 6 evidence ([browser support](#browser-support)).
+6. **Reproducible release artifacts** from a dedicated, path-independent Wasm build, with separate checks for the Wasm, generated JavaScript, declarations and packed tarball ([artifact identity](#artifact-identity)).
+7. **Bounded Next.js App Router acceptance** of the packed tarball is mandatory in Phase 5B, in addition to the Phase 5A Vanilla, Vite, esbuild and React fixtures.
 
 ## Package structure
 
@@ -44,12 +45,12 @@ The packed tarball contains only these files. It must not contain research, test
 
 | Option | Measured or observed (Phase 5A) | Consumer burden | Assessment |
 | --- | --- | --- | --- |
-| **B · Embedded base64 (proposed)** | Worked unchanged with native ESM, esbuild, Vite build, Vite dev and React. +5.5 KB after gzip or Brotli against A's two files. Decode 0.7–5.5 ms per activation | None beyond `wasm-unsafe-eval` | Proposed |
-| A · Separate file via `new URL("./loadometry.wasm", import.meta.url)` | Worked with native ESM and Vite (asset emitted). **Failed in an esbuild bundle**: no asset emitted, so every loader reported `initialization`. 32-instance cold median +27.8 ms (Chromium) and +40.3 ms (Firefox) against B on loopback | `connect-src`, correct MIME type, CORS and base path; bundler asset support | Rejected as the default |
+| **B · Embedded base64 (proposed)** | Worked unchanged in every tested configuration: native ESM, esbuild, Vite build, Vite dev and React. +5.5 KB after gzip or Brotli against A's two files. Decode 0.7–5.5 ms per activation | None beyond `wasm-unsafe-eval` | Proposed |
+| A · Separate file via `new URL("./loadometry.wasm", import.meta.url)` | Worked with native ESM and Vite (asset emitted). **Failed in the tested esbuild configuration** (esbuild 0.27.2, `--bundle --format=esm`, no asset loader, plugin or copy step): no asset was emitted, so every loader reported `initialization`. This shows that configuration failed, not that external Wasm is incompatible with esbuild or other bundlers; copying the file or an asset plugin was not tested. 32-instance cold median +27.8 ms (Chromium) and +40.3 ms (Firefox) against B on loopback | `connect-src`, correct MIME type, CORS and base path; bundler asset support | Rejected as the default |
 | C · Consumer-provided URL | Not built; same network costs as A | Configuration and asset hosting for every application | Rejected for v0.1.0; would add API surface |
 | D · B by default plus A or C as an option | Not built | Two code paths to test and document | Deferred until a consumer need is demonstrated |
 
-The embedded package is 40.1 KB gzip (35.7 KB Brotli) in total. Version lockstep between JavaScript and Wasm holds by construction. Real network latency, HTTP caching and compression negotiation were not measured.
+The recommendation rests on integration simplicity (no asset handling in any tested consumer), the measured cost (about 5.5 KB compressed) and version consistency. The embedded package is 40.1 KB gzip (35.7 KB Brotli) in total. Version lockstep between JavaScript and Wasm holds by construction. Real network latency, HTTP caching and compression negotiation were not measured.
 
 Decoding uses the native `atob` captured at enrollment. `Uint8Array.fromBase64` was fastest or tied in all three engines, and an uncurried captured `charCodeAt` loop was slower on repeated WebKit calls. A Phase 5B implementation may choose a decoder within the captured-native rule. This does not change the delivery decision.
 
@@ -63,7 +64,7 @@ Question: keep one compiled `WebAssembly.Module` per package instance while each
 | Firefox | 26.0 / 72.0 = 0.361 pass | median 0.1, CI upper 9.1 > 3.0, **inconclusive** | pass | pass |
 | WebKit | 93.7 / 168.1 = 0.557 pass | median 1.4, CI upper 6.4 > 4.0, **inconclusive** | pass | pass |
 
-By the preregistered rule, C1 fails in Chromium, so the recommendation is **do not adopt module sharing for v0.1.0**. The D4 reductions (35–81%) were measured against per-activation fetch and streaming compilation. Embedded compilation costs only 0.6–2.3 ms, which leaves less to share in Chromium. The functional checks found no isolation, stale-completion or retry defect in the shared design.
+The independent Phase 5A-Q review recomputed all 360 raw initialization records (G3, READY WITH NOTES). Thresholds and data are unchanged; the campaign was not rerun. By the preregistered rule, C1 fails in Chromium (0.852 against a maximum of 0.70), and C2 is inconclusive in all three engines, so the recommendation is **do not adopt module sharing for v0.1.0**. The D4 reductions (35–81%) were measured against per-activation fetch and streaming compilation. Embedded compilation costs only 0.6–2.3 ms, which leaves less to share in Chromium. The functional checks found no isolation, stale-completion or retry defect in the shared design.
 
 Revisit only with new prospective criteria, for example if supported instance counts grow, if an external delivery option is added, or if physical-device evidence shows initialization cost. If revisited, the following amendment text is the proposed starting point:
 
@@ -79,45 +80,81 @@ All three engines gave identical outcomes ([CSP evidence](../../research/evidenc
 
 | Directive | Embedded (proposed) | External (option A) |
 | --- | --- | --- |
-| `script-src` without `'wasm-unsafe-eval'` (or `'unsafe-eval'`) | Compile blocked; `initialization` failure | Same |
+| `script-src` without `'wasm-unsafe-eval'` | Compile blocked; `initialization` failure | Same |
 | `connect-src 'none'` | Unaffected | Fetch blocked; `initialization` failure |
 | `require-trusted-types-for 'script'` with `trusted-types 'none'` | Unaffected | Unaffected |
 | `style-src` without `'unsafe-inline'` for attributes | **Silent presentation failure**: state is `submitted`, mounts lose `display` and `pointer-events`, and Orbit draws nothing visible | Same |
 
 WebKit blocked compilation under `default-src 'self'` without dispatching a violation event.
 
-The style result conflicts with "no weakened CSP as a hidden prerequisite" and with H-08 (submission means a complete current commit). The mount styles and Orbit's per-frame disc positions are written as `style` attributes. On the same pages, `element.style.setProperty`, `style.cssText` and a constructed stylesheet in `adoptedStyleSheets` applied under every policy; `setAttribute("style")` and a shadow `<style>` element were blocked.
+**Wasm requirement.** The policy must allow WebAssembly compilation with `'wasm-unsafe-eval'` in `script-src`, or in `default-src` when `script-src` is absent. That is sufficient; Loadometry documentation must not recommend `'unsafe-eval'`, which also permits JavaScript `eval`. Phase 5A did not test `'unsafe-eval'` and makes no claim about it.
 
-**Owner decision S-1.** Recommended: amend the Block SVG, Orbit (D1) and catalog (D3) surface contracts so that the Host writes styles through captured CSSOM operations or a constructed stylesheet adopted by the closed shadow root, keeping the H-13 write-sequence guarantees. Phase 5B would add a strict-CSP regression test in every engine. Alternative: keep the surfaces and document `style-src-attr 'unsafe-inline'` (or `style-src 'unsafe-inline'`) as a v0.1.0 requirement. Either way, the public documentation states the full CSP needed.
+**Style defect.** The mount styles and Orbit's per-frame disc positions are written as `style` attributes, which a strict `style-src` blocks, while the runtime still reports `submitted`. This contradicts H-08 (submission means a complete current commit) and the rule that weakened CSP must not be a hidden prerequisite. Allowing `'unsafe-inline'` is not the remedy.
 
-Minimum policy for v0.1.0 if S-1 is adopted: `script-src 'self' 'wasm-unsafe-eval'` (with the application's own sources). Without S-1, add `style-src-attr 'unsafe-inline'`.
+### S-1 · Strict-CSP surface amendment (proposed)
 
-## Browser floor
+S-1 is a required part of the recommended Phase 5B implementation, subject to Owner adoption. It amends the Block SVG (LM-HOST), Orbit (D1) and catalog (D3) surface contracts only in how styles are written. It is not implemented in Phase 5A or 5A-R1.
 
-The package defines support by capabilities checked at enrollment, not by user-agent strings. A failed check throws `unsupported-environment`; there is no partial or degraded mode.
+Requirements:
 
-- WebAssembly compilation and instantiation, and `'wasm-unsafe-eval'` where a CSP is present.
-- Closed shadow roots, `ResizeObserver`, `matchMedia` for reduced motion, `AbortController`, `requestAnimationFrame` and `performance.now`, as the private bootstrap already checks.
-- **No legacy `MutationEvent`.** This is the binding constraint. It was absent in the tested Chromium 145, Firefox 146 and WebKit 26 builds. Vendor documentation reports removal in Chrome 127 ([Chrome blog](https://developer.chrome.com/blog/mutation-events-deprecation)) and Firefox 140 ([MDN release notes](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/140)). Neither those versions nor any shipping Safari version was tested, and the Safari removal version was not established.
-- A top-level document, unless ADR-0008 P-2 is adopted.
+1. **Mechanism.** Inline declarations are written through `CSSStyleDeclaration.prototype.setProperty` (and `removeProperty` if needed) on the element's `style` object, both obtained from operations captured at enrollment, with the same cascade position as today's `style` attribute. Static declarations inside the closed shadow root may instead use a constructed stylesheet adopted through a captured `adoptedStyleSheets` setter. `setAttribute("style")`, `cssText` and `<style>` elements are not used.
+2. **H-13 commit authority.** Per-frame writes (Orbit disc size and transform) are inside the existing bounded synchronous sequence after the final commit check. The captured operations run no script, custom-element reaction or consumer code. Static styles are applied during detached preparation, before the surface is attached.
+3. **H-08 complete submission.** Values come from checked finite numbers and fixed strings, so every declaration is valid by construction. Phase 5B tests read back effective styles; a write that cannot be established refuses publication before any visible write, as H-13 requires.
+4. **Appearance and fit.** Effective styles equal today's attribute styles under an unrestricted policy: identical renderer output, fit and painter order.
+5. **Withdrawal, ownership and staleness.** Synchronous `hide()`/`destroy()` detachment, exact resource ownership, stale-frame rejection and partial-failure handling (detach before any yield, retire the generation) are unchanged. A constructed stylesheet is a surface-owned resource released with the surface.
+6. **Accessibility.** The mount stays `aria-hidden`, `inert`, unfocusable and `pointer-events: none`; surrounding application controls remain interactive.
 
-Browsers that still expose `MutationEvent` would need a different commit-guard argument; that is out of scope for v0.1.0.
+Required Phase 5B renderer tests for all six presets in Chromium, Firefox and WebKit:
+
+- strict `style-src 'self'` (no `'unsafe-inline'`) with `script-src 'self' 'wasm-unsafe-eval'`;
+- actual rendered ink and expected geometry, compared with the same configuration and pose under an unrestricted policy;
+- effective mount and positioning styles (`display`, size, `contain`, `overflow`, `pointer-events`, Orbit `transform`);
+- pointer transparency: clicks reach application controls under and around the loader;
+- injected failure during preparation and during publication, with no partial visual left;
+- resize and structural replacement (preset and count changes);
+- reduced-motion presentation;
+- synchronous `hide()` and `destroy()`;
+- missing `'wasm-unsafe-eval'` producing the documented `initialization` failure.
+
+The Phase 5A CSSOM and constructed-stylesheet probes showed that those mechanisms apply under strict policies. They are feasibility evidence, not renderer qualification.
+
+## Browser support
+
+Support is defined by capabilities checked at enrollment, not by user-agent strings. A failed check throws `unsupported-environment`; there is no partial or degraded mode.
+
+Required capabilities: WebAssembly compilation and instantiation (and `'wasm-unsafe-eval'` support where a CSP is present); closed shadow roots, `ResizeObserver`, `matchMedia` for reduced motion, `AbortController`, `requestAnimationFrame` and `performance.now`, as the private bootstrap checks; with S-1, the captured CSSOM operations; and **no legacy `MutationEvent`**, the binding constraint.
+
+| Evidence class | What is known |
+| --- | --- |
+| Vendor documentation | Chrome removed mutation events in Chrome 127 ([Chrome blog](https://developer.chrome.com/blog/mutation-events-deprecation)); Firefox 140 removed them ([MDN release notes](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/140)). No Safari removal version was established |
+| Tested engine builds | `MutationEvent` absent and all checks passed in Playwright Chromium 145, Firefox 146 and WebKit 26 (headless, Linux). Playwright WebKit is not Safari |
+| Shipping browsers | No version is claimed as supported |
+| Native Safari and mobile Safari | Not tested. All iOS browsers use WebKit, so iOS support depends on the same capability |
+
+Implications of the `MutationEvent` exclusion: browsers or configurations that still expose it are rejected with `unsupported-environment`. By vendor documentation this includes Chrome before 127, Firefox before 140 (including extended-support releases based on earlier versions) and any configuration that re-enables mutation events. If shipping Safari still exposes `MutationEvent`, every Safari and iOS user would be unsupported. That would be a material scope limitation, needing an Owner decision between: accepting the exclusion for v0.1.0; designing and qualifying a different commit-guard argument for engines with mutation events (a contract change to H-13); or delaying release. Phase 6 physical and native-browser evidence is required before any shipping-browser compatibility claim. Documentation must not advertise browsers that were not shown to satisfy the capability floor.
 
 ## Artifact identity
 
-The private Wasm build is not path-independent: it embeds absolute source paths, and Cargo hashes path-dependency metadata. Builds at the repository path were identical; a build at another path was not, and remapping paths alone did not fix it. Building the binding and the core as members of one Cargo workspace produced identical bytes at two different paths ([identity evidence](../../research/evidence/phase-5a/README.md#artifact-identity)).
+| Artifact | Phase 5A evidence | Mandatory Phase 5B check |
+| --- | --- | --- |
+| Release Wasm | Prototype only: the binding and core built as members of one Cargo workspace gave identical bytes at two paths. The existing build is path-dependent (absolute paths, Cargo metadata hash) | Build twice from clean target directories at two different checkout paths with the locked toolchain and `--locked`; byte-identical; record SHA-256 |
+| Generated JavaScript entry | Not tested for reproducibility | Two clean builds give identical `dist/index.js`; the embedded base64 decodes to the recorded Wasm hash |
+| Declarations | Not tested for reproducibility | Two builds give identical `dist/index.d.ts`, equal to the specification's declaration block |
+| Packed tarball | Hashes recorded for single builds only | Two `npm pack` runs from the two builds give identical tarball bytes and file lists; record SHA-256 |
+| Existing experiment crate and frozen artifacts | Unchanged | Remain unchanged; their CI-pinned hashes keep passing |
 
-Proposed for Phase 5B: a dedicated release Wasm crate built as a workspace member with the locked toolchain, release profile and lockfile. CI builds it twice at different paths and compares hashes, and records the SHA-256 of the Wasm, the generated entry and the packed tarball. The existing experiment crate, its CI-pinned hashes and frozen artifacts stay unchanged. Adding the crate and any workspace or lockfile change needs Phase 5B authorization.
+Phase 5B requires explicit implementation authorization for: adding the release Wasm crate; any `[workspace]` table or member change in a `Cargo.toml`; any `Cargo.lock` or `package-lock.json` change; and any new CI job. Phase 5A-R1 changes none of them.
 
 ## Owner decisions
 
-1. Adopt the single ESM-only `loadometry` package structure, keeping `private: true` until a release decision. The name is unverified.
+1. Adopt the single ESM-only `loadometry` package structure, keeping `private: true` until a release decision. The name is unverified and not reserved.
 2. Adopt embedded Wasm (option B) as the only v0.1.0 delivery.
 3. Confirm the preregistered result: no module sharing in v0.1.0.
-4. S-1: amend the surfaces for strict `style-src` (recommended) or document the inline-style requirement.
-5. Adopt the capability-defined browser floor, including the legacy mutation-event exclusion.
-6. Authorize the dedicated reproducible release Wasm crate in Phase 5B.
+4. Adopt S-1 as a required Phase 5B surface amendment with the renderer tests above.
+5. Adopt capability-based browser support with the `MutationEvent` exclusion, and decide the Safari scope if Phase 6 finds the capability missing.
+6. Authorize the release Wasm crate and the workspace, lockfile and CI changes it needs, in Phase 5B.
+7. Make the bounded Next.js App Router production fixture mandatory in Phase 5B.
 
 ## Consequences
 
-Consumers install one package and import it, with one CSP requirement. The package is about 5.5 KB larger compressed than a split delivery, and every activation compiles its own module. Network, cache and physical-device behavior remain unmeasured. Production and release remain NOT QUALIFIED.
+Consumers install one package and import it, with one CSP requirement (`'wasm-unsafe-eval'`) once S-1 is implemented. The package is about 5.5 KB larger compressed than a split delivery, and every activation compiles its own module. Network, cache, physical-device and shipping-browser behavior remain unmeasured. Production and release remain NOT QUALIFIED.

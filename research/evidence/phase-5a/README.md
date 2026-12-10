@@ -104,6 +104,8 @@ The current surfaces write `style` attributes on the mount and, for Orbit, on ea
 | Vite dev, default and `optimizeDeps.exclude` | pass | pass |
 | React 19 StrictMode dev (create, destroy, create on the same container; hide, show, preset change, unmount, remount) | pass, one child, no errors | pass |
 
+**Phase 5A-R1 note (coverage deficiency).** The React rows above checked child counts and lifecycle logs only. They did not check which preset was presented after a change, so they missed a defect in the Phase 5A React example: a preset change while busy left a new hidden handle, and same-preset changes were not applied. The raw data here is unchanged; the corrected pattern and its regression evidence are in [Phase 5A-R1](../phase-5a-r1/README.md#react-regression).
+
 The expected Vite dev pre-bundling problem with `new URL(..., import.meta.url)` did not occur with Vite 8.4.2. Next.js, webpack, Rollup, Parcel, Vue, Svelte and Angular were NOT VERIFIED.
 
 ## Limitations

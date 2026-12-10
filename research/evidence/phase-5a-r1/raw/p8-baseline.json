@@ -1,0 +1,21 @@
+{
+ "orbit count undefined": "invalid-config",
+ "orbit object undefined": "invalid-config",
+ "version undefined": "invalid-config",
+ "playback.speed undefined": "invalid-config",
+ "camera.motion undefined": "invalid-config",
+ "unknown key undefined": "invalid-config",
+ "foreign geometry undefined": "invalid-config",
+ "block camera undefined": "unsupported-config",
+ "block camera {}": "unsupported-config",
+ "material undefined": "unsupported-config",
+ "material {}": "unsupported-config",
+ "preset undefined": "invalid-config",
+ "preset missing": "invalid-config",
+ "orbit motion axis undefined": "invalid-config",
+ "fixed motion durationMs undefined": "invalid-config",
+ "fixed motion durationMs 1": "invalid-config",
+ "accessor count": "invalid-config",
+ "inherited count": "invalid-config",
+ "symbol key": "invalid-config"
+}
