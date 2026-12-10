@@ -1,0 +1,113 @@
+# API reference
+
+Public API of the installed [Loadometry package](../package.json). [Exact TypeScript declarations](../dist/index.d.ts) are bundled with the ESM entry.
+
+## Module and options
+
+The three named runtime exports have these declarations:
+
+```ts
+function createLoader(options: LoaderOptions): Loader;
+function normalizeConfig(config: unknown): NormalizedMotionConfig;
+class LoaderError extends Error {
+  readonly name: "LoaderError";
+  readonly code: LoaderErrorCode;
+}
+```
+
+`LoaderOptions` is a plain record with the following own data fields.
+
+| Field | Type | Requirement |
+| --- | --- | --- |
+| `container` | `HTMLElement` | Required. Connected to the enrolled document and available for exclusive use by one loader. Give it a nonzero size with CSS |
+| `config` | `MotionConfig` | Required. Full preset configuration |
+| `delayMs` | `number \| undefined` | Optional. Integer milliseconds in [0, 60000], default 0. Minimum wait after requesting activation |
+
+`createLoader` returns a frozen handle in `hidden` state. It validates the options before checking for a document, enrolling the browser realm or checking the container. Unknown option keys and accessors are invalid. Enrollment failure or revocation is terminal for that package instance. Reload the page to recover. An invalid or already-owned container leaves the enrollment available for a later valid call. The delay and initialization time do not advance animation.
+
+## Lifecycle
+
+Every handle method returns synchronously. Initialization and first presentation after `show()` can continue asynchronously.
+
+| Signature | Behavior |
+| --- | --- |
+| `show(): void` | Requests visibility, subject to delay and initialization. Idempotent while wanted. An explicit call after activation failure retries |
+| `hide(): void` | Synchronously withdraws the visual and invalidates pending work. Clears pause and the timeline. The next show starts at configured phases |
+| `pause(): void` / `resume(): void` | Freeze or continue both tracks without a jump. Idempotent. Before presentation, update the pause flag |
+| `reset(): void` | Restores configured initial track phases while shown. Hidden loaders are unaffected |
+| `configure(config: MotionConfig): void` | Replaces the full configuration. Omitted fields use defaults. Validates before changing state, so rejection preserves configuration and visual |
+| `getConfig(): NormalizedMotionConfig` | Detached configuration snapshot, suitable for a JSON round trip |
+| `getState(): LoaderState` | Detached status, pause flag and optional failure |
+| `getDiagnostics(): LoaderDiagnostics` | Detached history of cleanup failures |
+| `destroy(): void` | Terminal and idempotent. Synchronously withdraws the visual and releases the container |
+
+A different preset or a different `count` for Orbit, Helix, Wave or Particle is a structural update. The old visual withdraws synchronously. A wanted loader starts a fresh delay and activation without another `show()`. Other edits retain the track timeline.
+
+Call `destroy()` on teardown. A disconnected container retires its handle. Document identity loss or unloading without entering the back/forward cache revokes the enrollment. After destruction or revocation, the three getters, `hide()` and `destroy()` remain usable. The other methods throw `destroyed`. The application owns the container, layout and accessible meaning. The loader owns its decorative closed-shadow mount and activation resources.
+
+## State and errors
+
+`LoaderState` contains `status: LoaderStatus`, `paused: boolean` and optional `error: { code: LoaderFailureCode; message: string }`.
+
+| Status | Meaning |
+| --- | --- |
+| `hidden` | Visibility is not wanted |
+| `pending` | Waiting for the activation delay or initialization |
+| `submitted` | Presentation committed to the DOM, with physical display unconfirmed |
+| `suspended` | Wanted while the document is hidden, the container has zero size, or activation has yet to produce a frame |
+| `failed` | Activation failed and the visual was withdrawn. An explicit `show()` may retry |
+| `destroyed` | Terminal. Container loss can include an `invalid-container` error |
+
+Read `getState()` to observe activation failures. `LoaderFailureCode` is `invalid-container`, `initialization`, `evaluation`, `presentation` or `clock`.
+
+| `LoaderErrorCode` | Where to look |
+| --- | --- |
+| `invalid-config` | Shape, unknown key, wrong type or numeric domain, including Orbit spacing |
+| `unsupported-config` | Unsupported preset or configuration version, Block camera, material override, unsupported camera path or non-closing repeat |
+| `unsupported-environment` | Creation outside the browser, missing capability, or failed/revoked enrollment |
+| `invalid-container` | Invalid, foreign or already-owned element at creation, or loss reported in state |
+| `initialization` | Unexpected creation failure or activation initialization failure (including Wasm blocked by CSP) |
+| `evaluation`, `presentation`, `clock` | Activation failure reported in state |
+| `destroyed` | Operation that requires a live handle |
+
+Use `LoaderError.code` for programmatic decisions. Error messages can change. Diagnostics contain `cleanup` (up to 32 recent entries) and `droppedCleanupCount`. Each `CleanupDiagnostic` has `activationId`, `code: "cleanup"`, `stage: string | null` and `residualResourceStatus: "unknown"`. Cleanup failures are recorded separately and neither throw nor change state.
+
+## Configuration validation
+
+`MotionConfig` is a discriminated union keyed by required `preset: Preset`. It has optional `version` (integer 1, default 1), `playback: PlaybackSettings`, `object: ObjectSettings<Preset>` (geometry and track fields for the selected preset), and `camera: CameraSettings` for spatial presets. See [preset fields, camera variants and defaults](./presets.md) and the [exact declarations](../dist/index.d.ts). Numbers have inclusive bounds unless stated otherwise.
+
+| Shared field | Domain and default |
+| --- | --- |
+| `playback.speed` | 0.1–5, default 1. Global multiplier for both tracks |
+| `playback.direction` | `forward`, `reverse`. Default `forward` |
+| `durationMs` | Integer 1–4,294,967 ms per traversal before multipliers. Object default 1500, moving camera default 5000 |
+| `rate` | 0.1–5, default 1. Multiplies global speed on this track |
+| `phase` | [0, 1), default 0. Initial cycle position |
+| `loop` | `repeat`, `pingPong`. Defaults and restrictions depend on preset or camera path |
+| `easing` | `linear`, `easeInOutSine`, `easeInOutCubic`. Default `linear`, except Block object defaults to `easeInOutSine` |
+
+The last five fields are `TrackSettings`, used by `object` and each moving `camera.motion`. `normalizeConfig` validates without a document and returns a detached `NormalizedMotionConfig` with explicit applicable defaults and no `undefined`. The snapshot can be passed back to `createLoader` or `configure`.
+
+```ts file=read-config.ts
+import { LoaderError, normalizeConfig } from "loadometry";
+
+export function readConfig(json: string) {
+  try {
+    return normalizeConfig(JSON.parse(json));
+  } catch (error) {
+    if (error instanceof LoaderError) console.warn(error.code, error.message);
+    throw error; // includes JSON syntax errors from JSON.parse
+  }
+}
+```
+
+Start with the selected preset and its allowed keys. Check numeric ranges and cross-field rules, especially Orbit spacing. For failed live updates keep the prior snapshot or submit a new corrected one.
+
+### Schema scope
+
+The [Draft 2020-12 schema](../schema/config.schema.json) checks JSON-compatible input. Use it for editor feedback with mutation and type coercion disabled. Defaults are annotations. `normalizeConfig` fills defaults and is the authority for acceptance and error codes.
+
+- Orbit's sphere size bound depends on radius and count, including a strict binary64 lower-bound half-chord comparison. Standard Draft 2020-12 cannot relate two independently supplied numeric values this way. The schema can accept an Orbit input that normalization rejects with `invalid-config`, including when defaults supply an operand.
+- The schema represents Block's repeat rule, the nonzero camera axis and the closing-angle rule for camera repeat. The camera orbit loop has a conditional runtime default.
+- JSON has no `undefined`, property descriptors or prototypes. The runtime accepts `undefined` as omission only on admitted optional fields, and checks plain records and enumerable own data properties. Unknown keys, prohibited fields, accessors, symbols and cyclic inputs should be rejected by the runtime. Hostile Proxy inputs are outside the trusted-realm model.
+- Browser capabilities, CSP, container ownership and lifecycle are outside the `MotionConfig` schema. See [environment](./integration.md#environment).

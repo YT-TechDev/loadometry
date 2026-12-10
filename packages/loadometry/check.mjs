@@ -1,4 +1,4 @@
-// Checks a packed `loadometry` tarball against the Phase 5B artifact
+// Checks a packed `loadometry` tarball against the private package artifact
 // allowlist (acceptance item 11). Reads the archive only; publishes nothing.
 // Usage: node packages/loadometry/check.mjs <tarball>
 import { execFileSync } from "node:child_process";
@@ -6,10 +6,15 @@ import { fileURLToPath } from "node:url";
 
 export const allowlist = [
   "package/LICENSE",
+  "package/LOADOMETRY-AGENTS.md",
   "package/README.md",
   "package/dist/index.d.ts",
   "package/dist/index.js",
+  "package/docs/api-reference.md",
+  "package/docs/integration.md",
+  "package/docs/presets.md",
   "package/package.json",
+  "package/schema/config.schema.json",
 ];
 
 const denied = [
@@ -58,7 +63,7 @@ const expected = {
     ".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
     "./package.json": "./package.json",
   },
-  files: ["dist"],
+  files: ["dist", "LOADOMETRY-AGENTS.md", "docs", "schema"],
 };
 
 export async function checkTarball(tarball) {

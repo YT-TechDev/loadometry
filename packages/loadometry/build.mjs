@@ -1,5 +1,5 @@
 // Builds the unpublished `loadometry` package (ADR-0009) into target/package/:
-//   loadometry/            staged package (package.json, LICENSE, README.md, dist/)
+//   loadometry/            staged package (runtime, metadata, documentation and schema)
 //   loadometry-<v>.tgz     `npm pack` output; never published
 //   test/index.js          acceptance build with the test probe (not packaged)
 //   manifest.json          SHA-256 and sizes of every artifact
@@ -26,6 +26,13 @@ const option = (name) => {
   return index < 0 ? undefined : args[index + 1];
 };
 const out = `${resolve(option("--out") ?? `${root}target/package`)}/`;
+const consumerFiles = [
+  "LOADOMETRY-AGENTS.md",
+  "docs/api-reference.md",
+  "docs/integration.md",
+  "docs/presets.md",
+  "schema/config.schema.json",
+];
 const wasmProfile = "wasm-release";
 const wasmPath = `${root}target/wasm32-unknown-unknown/${wasmProfile}/loadometry_wasm.wasm`;
 const testProbe = `${web}src/public/probe-test.ts`;
@@ -151,6 +158,10 @@ export async function buildPackage() {
   await writeFile(`${stage}dist/index.d.ts`, declarations);
   for (const file of ["package.json", "README.md", "LICENSE"])
     await copyFile(`${here}${file}`, `${stage}${file}`);
+  await mkdir(`${stage}docs`);
+  await mkdir(`${stage}schema`);
+  for (const file of consumerFiles)
+    await copyFile(`${here}${file}`, `${stage}${file}`);
   await writeFile(`${out}test/index.js`, testEntry);
   await copyFile(`${here}package.json`, `${out}test/package.json`);
 
@@ -165,6 +176,10 @@ export async function buildPackage() {
   const check = await checkTarball(tarball);
   const tarballBytes = await readFile(tarball);
   const pkg = JSON.parse(await readFile(`${here}package.json`, "utf8"));
+
+  const consumerArtifacts = {};
+  for (const file of consumerFiles)
+    consumerArtifacts[file] = sizes(await readFile(`${stage}${file}`));
 
   const manifest = {
     package: { name: pkg.name, version: pkg.version, private: pkg.private },
@@ -181,6 +196,7 @@ export async function buildPackage() {
     packageJson: sizes(await readFile(`${stage}package.json`)),
     readme: sizes(await readFile(`${stage}README.md`)),
     license: sizes(license),
+    consumerArtifacts,
     tarball: {
       file: packed.filename,
       sha256: sha256(tarballBytes),

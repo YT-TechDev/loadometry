@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Loadometry MotionConfig",
+  "description": "JSON-compatible Loadometry configuration version 1. Use normalizeConfig for authoritative validation and defaulting.",
+  "type": "object",
+  "properties": {
+    "version": {"type": "integer", "const": 1, "default": 1},
+    "preset": {"enum": ["block", "orbit", "helix", "crystal", "wave", "particle"]},
+    "playback": {"$ref": "#/$defs/playback"},
+    "object": {"type": "object"},
+    "camera": {"$ref": "#/$defs/camera"}
+  },
+  "additionalProperties": false,
+  "required": ["preset"],
+  "allOf": [
+    {
+      "if": {"required": ["preset"], "properties": {"preset": {"const": "block"}}},
+      "then": {"properties": {"object": {"$ref": "#/$defs/blockObject"}, "camera": false}}
+    },
+    {
+      "if": {"required": ["preset"], "properties": {"preset": {"const": "orbit"}}},
+      "then": {"properties": {"object": {"$ref": "#/$defs/orbitObject"}}}
+    },
+    {
+      "if": {"required": ["preset"], "properties": {"preset": {"const": "helix"}}},
+      "then": {"properties": {"object": {"$ref": "#/$defs/helixObject"}}}
+    },
+    {
+      "if": {"required": ["preset"], "properties": {"preset": {"const": "crystal"}}},
+      "then": {"properties": {"object": {"$ref": "#/$defs/crystalObject"}}}
+    },
+    {
+      "if": {"required": ["preset"], "properties": {"preset": {"const": "wave"}}},
+      "then": {"properties": {"object": {"$ref": "#/$defs/waveObject"}}}
+    },
+    {
+      "if": {"required": ["preset"], "properties": {"preset": {"const": "particle"}}},
+      "then": {"properties": {"object": {"$ref": "#/$defs/particleObject"}}}
+    }
+  ],
+  "$defs": {
+    "multiplier": {"type": "number", "minimum": 0.1, "maximum": 5, "default": 1},
+    "durationMs": {"type": "integer", "minimum": 1, "maximum": 4294967},
+    "phase": {"type": "number", "minimum": 0, "exclusiveMaximum": 1, "default": 0},
+    "loop": {"enum": ["repeat", "pingPong"]},
+    "easing": {"enum": ["linear", "easeInOutSine", "easeInOutCubic"]},
+    "playback": {
+      "type": "object",
+      "properties": {
+        "speed": {"$ref": "#/$defs/multiplier"},
+        "direction": {"enum": ["forward", "reverse"], "default": "forward"}
+      },
+      "additionalProperties": false
+    },
+    "axis": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"type": "number", "minimum": -1, "maximum": 1},
+      "contains": {"not": {"const": 0}}
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "yawDeg": {"type": "number", "minimum": -360, "maximum": 360, "default": 20},
+        "pitchDeg": {"type": "number", "minimum": -360, "maximum": 360, "default": 25},
+        "rollDeg": {"type": "number", "minimum": -360, "maximum": 360, "default": 0},
+        "zoom": {"type": "number", "minimum": 0.25, "maximum": 1, "default": 1},
+        "motion": {
+          "default": {"type": "fixed"},
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {"type": {"const": "fixed"}},
+              "additionalProperties": false,
+              "required": ["type"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "enum": ["left", "right", "up", "down", "diagonalRight", "diagonalLeft"]
+                },
+                "durationMs": {"$ref": "#/$defs/durationMs", "default": 5000},
+                "rate": {"$ref": "#/$defs/multiplier"},
+                "phase": {"$ref": "#/$defs/phase"},
+                "loop": {"$ref": "#/$defs/loop", "default": "repeat"},
+                "easing": {"$ref": "#/$defs/easing", "default": "linear"}
+              },
+              "additionalProperties": false,
+              "required": ["type"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {"const": "swing"},
+                "durationMs": {"$ref": "#/$defs/durationMs", "default": 5000},
+                "rate": {"$ref": "#/$defs/multiplier"},
+                "phase": {"$ref": "#/$defs/phase"},
+                "loop": {"const": "pingPong", "default": "pingPong"},
+                "easing": {"$ref": "#/$defs/easing", "default": "linear"}
+              },
+              "additionalProperties": false,
+              "required": ["type"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {"const": "orbit"},
+                "axis": {"$ref": "#/$defs/axis"},
+                "angleDeg": {"type": "number", "minimum": 0, "maximum": 360, "default": 360},
+                "durationMs": {"$ref": "#/$defs/durationMs", "default": 5000},
+                "rate": {"$ref": "#/$defs/multiplier"},
+                "phase": {"$ref": "#/$defs/phase"},
+                "loop": {"$ref": "#/$defs/loop"},
+                "easing": {"$ref": "#/$defs/easing", "default": "linear"}
+              },
+              "additionalProperties": false,
+              "required": ["type", "axis"],
+              "description": "The loop defaults to repeat at 0 or 360 degrees (including omitted angleDeg), and to pingPong for partial angles.",
+              "if": {
+                "required": ["angleDeg"],
+                "properties": {"angleDeg": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 360}}
+              },
+              "then": {"properties": {"loop": {"const": "pingPong"}}}
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "blockObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs", "default": 1500},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop", "default": "pingPong"},
+        "easing": {"$ref": "#/$defs/easing", "default": "easeInOutSine"},
+        "halfEdge": {"type": "number", "minimum": 0.0009765625, "maximum": 1, "default": 0.5},
+        "gap": {"type": "number", "minimum": 0, "maximum": 4, "default": 0.75}
+      },
+      "additionalProperties": false,
+      "if": {"required": ["loop"], "properties": {"loop": {"const": "repeat"}}},
+      "then": {"required": ["gap"], "properties": {"gap": {"const": 0}}}
+    },
+    "orbitObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs", "default": 1500},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop", "default": "repeat"},
+        "easing": {"$ref": "#/$defs/easing", "default": "linear"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 32, "default": 8},
+        "radius": {"type": "number", "minimum": 0.25, "maximum": 3, "default": 1.5},
+        "size": {"type": "number", "minimum": 0.05, "maximum": 0.5, "default": 0.25}
+      },
+      "additionalProperties": false,
+      "description": "normalizeConfig also checks radius-relative sphere size and disjointness using the effective count, radius and size."
+    },
+    "helixObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs", "default": 1500},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop", "default": "repeat"},
+        "easing": {"$ref": "#/$defs/easing", "default": "linear"},
+        "count": {"type": "integer", "minimum": 2, "maximum": 32, "default": 12},
+        "turns": {"type": "number", "minimum": 1, "maximum": 4, "default": 2},
+        "radius": {"type": "number", "minimum": 0.25, "maximum": 3, "default": 1},
+        "height": {"type": "number", "minimum": 0.25, "maximum": 4, "default": 2}
+      },
+      "additionalProperties": false
+    },
+    "crystalObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs", "default": 1500},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop", "default": "repeat"},
+        "easing": {"$ref": "#/$defs/easing", "default": "linear"},
+        "size": {"type": "number", "minimum": 0.25, "maximum": 2, "default": 1},
+        "pulse": {"type": "number", "minimum": 0, "maximum": 0.5, "default": 0.15}
+      },
+      "additionalProperties": false
+    },
+    "waveObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs", "default": 1500},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop", "default": "repeat"},
+        "easing": {"$ref": "#/$defs/easing", "default": "linear"},
+        "count": {"type": "integer", "minimum": 2, "maximum": 32, "default": 9},
+        "amplitude": {"type": "number", "minimum": 0, "maximum": 2, "default": 0.5},
+        "wavelength": {"type": "number", "minimum": 2, "maximum": 16, "default": 4}
+      },
+      "additionalProperties": false
+    },
+    "particleObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs", "default": 1500},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop", "default": "repeat"},
+        "easing": {"$ref": "#/$defs/easing", "default": "linear"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 64, "default": 32},
+        "radius": {"type": "number", "minimum": 0.25, "maximum": 3, "default": 1.5},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 0}
+      },
+      "additionalProperties": false
+    }
+  }
+}
