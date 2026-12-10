@@ -43,6 +43,7 @@ import { wasm } from "./wasm.js";
 export type * from "./declarations.js";
 
 const NativeError = Error;
+const NativeTypeError = TypeError;
 const apply = Reflect.apply;
 const define = Object.defineProperty;
 const charCode = uncurry(String.prototype.charCodeAt);
@@ -51,6 +52,33 @@ const charCode = uncurry(String.prototype.charCodeAt);
 export class LoaderError extends NativeError {
   declare readonly name: "LoaderError";
   declare readonly code: Api.LoaderErrorCode;
+
+  constructor(code: Api.LoaderErrorCode, message: string) {
+    switch (code) {
+      case "invalid-config":
+      case "unsupported-config":
+      case "invalid-container":
+      case "unsupported-environment":
+      case "initialization":
+      case "evaluation":
+      case "presentation":
+      case "clock":
+      case "destroyed":
+        break;
+      default:
+        throw new NativeTypeError("Invalid LoaderError code");
+    }
+    if (typeof message !== "string")
+      throw new NativeTypeError("LoaderError message must be a string");
+    super(message);
+    define(this, "code", {
+      __proto__: null,
+      value: code,
+      writable: false,
+      enumerable: true,
+      configurable: false,
+    } as PropertyDescriptor);
+  }
 }
 define(LoaderError.prototype, "name", {
   __proto__: null,
@@ -61,15 +89,7 @@ define(LoaderError.prototype, "name", {
 } as PropertyDescriptor);
 
 function fail(code: Api.LoaderErrorCode, message: string): LoaderError {
-  const error = new LoaderError(message);
-  define(error, "code", {
-    __proto__: null,
-    value: code,
-    writable: false,
-    enumerable: true,
-    configurable: false,
-  } as PropertyDescriptor);
-  return error;
+  return new LoaderError(code, message);
 }
 
 /** Translates private admission and handle errors; nothing private escapes. */

@@ -10,6 +10,7 @@ The three named runtime exports have these declarations:
 function createLoader(options: LoaderOptions): Loader;
 function normalizeConfig(config: unknown): NormalizedMotionConfig;
 class LoaderError extends Error {
+  constructor(code: LoaderErrorCode, message: string);
   readonly name: "LoaderError";
   readonly code: LoaderErrorCode;
 }
@@ -70,7 +71,9 @@ Read `getState()` to observe activation failures. `LoaderFailureCode` is `invali
 | `evaluation`, `presentation`, `clock` | Activation failure reported in state |
 | `destroyed` | Operation that requires a live handle |
 
-Use `LoaderError.code` for programmatic decisions. Error messages can change. Diagnostics contain `cleanup` (up to 32 recent entries) and `droppedCleanupCount`. Each `CleanupDiagnostic` has `activationId`, `code: "cleanup"`, `stage: string | null` and `residualResourceStatus: "unknown"`. Cleanup failures are recorded separately and neither throw nor change state.
+Direct construction takes `new LoaderError(code, message)` with a listed `LoaderErrorCode` and a primitive string. It sets `name` to `"LoaderError"`, preserves the supplied `message` and exposes `code` as an enumerable, non-writable, non-configurable own property. A missing or invalid argument throws a native `TypeError` without coercion. The inherited Error-style constructor is no longer supported.
+
+Use `LoaderError.code` for programmatic decisions. Library-generated messages may change. Diagnostics contain `cleanup` (up to 32 recent entries) and `droppedCleanupCount`. Each `CleanupDiagnostic` has `activationId`, `code: "cleanup"`, `stage: string | null` and `residualResourceStatus: "unknown"`. Cleanup failures are recorded separately and neither throw nor change state.
 
 ## Configuration validation
 
@@ -107,7 +110,7 @@ Start with the selected preset and its allowed keys. Check numeric ranges and cr
 
 The [Draft 2020-12 schema](../schema/config.schema.json) checks JSON-compatible input. Use it for editor feedback with mutation and type coercion disabled. Defaults are annotations. `normalizeConfig` fills defaults and is the authority for acceptance and error codes.
 
-- Orbit's sphere size bound depends on radius and count, including a strict binary64 lower-bound half-chord comparison. Standard Draft 2020-12 cannot relate two independently supplied numeric values this way. The schema can accept an Orbit input that normalization rejects with `invalid-config`, including when defaults supply an operand.
+- Orbit requires `size ≤ radius / 2` at every supported count. For `count ≥ 6`, it also requires `size < radius × lowerBound(sin(π / count))`. The cutoff uses a binary64 lower-bound table and rounds the product to nearest-even. Use `normalizeConfig` for the authoritative result near the boundary. Standard Draft 2020-12 cannot relate two independently supplied numeric values this way. The schema can accept an Orbit input that normalization rejects with `invalid-config`, including when defaults supply an operand.
 - The schema represents Block's repeat rule, the nonzero camera axis and the closing-angle rule for camera repeat. The camera orbit loop has a conditional runtime default.
 - JSON has no `undefined`, property descriptors or prototypes. The runtime accepts `undefined` as omission only on admitted optional fields, and checks plain records and enumerable own data properties. Unknown keys, prohibited fields, accessors, symbols and cyclic inputs should be rejected by the runtime. Hostile Proxy inputs are outside the trusted-realm model.
 - Browser capabilities, CSP, container ownership and lifecycle are outside the `MotionConfig` schema. See [environment](./integration.md#environment).

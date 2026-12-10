@@ -45,3 +45,15 @@ export function load(json: string) {
 createLoader({ container: element, config: { preset: "block", camera: {} } });
 // @ts-expect-error Unknown preset.
 createLoader({ container: element, config: { preset: "cube" } });
+
+const error: Error = new LoaderError("invalid-config", "Invalid input");
+void error;
+
+// @ts-expect-error The inherited Error-style constructor is unsupported.
+new LoaderError("test");
+// @ts-expect-error The message argument is required.
+new LoaderError("invalid-config");
+// @ts-expect-error The code must be a LoaderErrorCode.
+new LoaderError("unknown", "test");
+// @ts-expect-error The message argument must be a string.
+new LoaderError("invalid-config", 42);

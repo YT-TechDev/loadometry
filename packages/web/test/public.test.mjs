@@ -33,8 +33,11 @@ test("public · exactly three exports and one error class", () => {
     "createLoader",
     "normalizeConfig",
   ]);
-  const error = new LoaderError("message");
+  const error = new LoaderError("invalid-config", "message");
   assert.equal(error.name, "LoaderError");
+  assert.equal(error.code, "invalid-config");
+  assert.equal(error.message, "message");
+  assert.throws(() => new LoaderError("message"), TypeError);
   assert.equal(Object.keys(LoaderError.prototype).length, 0);
   const thrown = (() => {
     try {
