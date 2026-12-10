@@ -21,6 +21,8 @@ Phase 5A-R1 answers the independent Phase 5A-Q review (disposition REVISE: G0 PA
 
 ## React regression
 
+Superseded: the `JSON.stringify` change key of this pattern skipped validation and could throw during rendering; [Phase 5A-R2](../phase-5a-r2/README.md) replaces it. The record below is preserved unchanged.
+
 Runner: [run-react-r1.mjs](../../experiments/delivery-5a/consumers/run-react-r1.mjs); fixture: [react-r1](../../experiments/delivery-5a/consumers/react-r1/main.js); raw: [raw/react-regression.json](raw/react-regression.json). The packed embedded Phase 5A prototype tarball was installed in a scratch project outside the repository with Vite 8.4.2, React 19.3.1 and React DOM 19.3.1, and run as a production build and in StrictMode development, in Playwright Chromium 145.0.7632.6, Firefox 146.0.1 and WebKit 26.0 (headless, one VM).
 
 | Case | Check | Result (6 runs) |

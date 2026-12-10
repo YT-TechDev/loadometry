@@ -17,6 +17,7 @@ The prototype wraps the unmodified private runtime (`packages/web/src`) in a Pro
 | `decode.mjs` | Descriptive base64 decode comparison |
 | `consumers/` | Packed-tarball consumer fixtures: vanilla, React StrictMode, type resolution modes and a Node import check, driven by `run-consumers.mjs` |
 | `consumers/react-r1/`, `consumers/run-react-r1.mjs` | Phase 5A-R1 corrected React pattern, legacy negative control and the eight-case regression |
+| `consumers/react-r2/`, `consumers/run-react-r2.mjs` | Phase 5A-R2 reference-based React pattern, R1 serialized-key negative control and the twelve-case regression (supersedes the R1 pattern) |
 | `r1-types/` | Phase 5A-R1 declaration check of the specification under both `exactOptionalPropertyTypes` settings |
 | `p8-baseline.mjs` | Phase 5A-R1 record of the current validator outcome for the P-8 boundary cases |
 

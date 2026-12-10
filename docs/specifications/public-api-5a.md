@@ -1,6 +1,6 @@
-# Public API specification (Phase 5A-R1)
+# Public API specification (Phase 5A-R2)
 
-Status: **Proposed**, implementation-ready subject to Owner decisions in [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md). Not frozen, not implemented and not published. Where an Owner decision is open, this document states the recommended behavior and marks it **[decision]**. Private runtime behavior is governed by the [D1](orbit-d1.md), [D2](motion-d2.md) and [D3](preset-catalog-d3.md) contracts and the [API foundation](../api.md); this specification defines the public entry around them. Phase 5A-R1 corrected the React example, admission of explicit `undefined`, creation and enrollment states, the trust boundary and the CSP statement ([correction summary](../../research/evidence/phase-5a-r1/README.md)).
+Status: **Proposed**, implementation-ready subject to Owner decisions in [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md). Not frozen, not implemented and not published. Where an Owner decision is open, this document states the recommended behavior and marks it **[decision]**. Private runtime behavior is governed by the [D1](orbit-d1.md), [D2](motion-d2.md) and [D3](preset-catalog-d3.md) contracts and the [API foundation](../api.md); this specification defines the public entry around them. Phase 5A-R1 corrected the React example, admission of explicit `undefined`, creation and enrollment states, the trust boundary and the CSP statement ([correction summary](../../research/evidence/phase-5a-r1/README.md)). Phase 5A-R2 replaced the serialized change key in the React example with reference-based change detection ([correction summary](../../research/evidence/phase-5a-r2/README.md)).
 
 ## Module
 
@@ -310,7 +310,7 @@ const exported = JSON.stringify(loader.getConfig());
 
 ### React
 
-Create **one handle per mounted container** and destroy it in the effect cleanup. Apply every configuration change, including a preset change, with `configure()`, and keep visibility in a separate effect that the caller controls. Do not recreate the handle when the configuration changes: a new handle starts hidden, and an effect keyed only on `busy` would not show it.
+Create **one handle per mounted container** and destroy it in the effect cleanup. Treat the `config` prop as an **immutable snapshot**: to change the configuration, pass a new object; do not mutate one that was already passed. Detect a change by **reference** and pass the changed object directly to `configure()`, which performs the full admission check, including on unknown keys, explicit `undefined`, accessors and cycles. Do not serialize an unvalidated configuration during rendering (for example with `JSON.stringify` as a change key): serialization can hide an unknown key that holds `undefined`, invoke accessors or `toJSON` before validation, and throw during rendering on a cyclic object instead of reporting `invalid-config`. Apply every configuration change, including a preset change, with `configure()`, and keep visibility in a separate effect that the caller controls. Do not recreate the handle when the configuration changes: a new handle starts hidden, and an effect keyed only on `busy` would not show it.
 
 ```tsx
 import { createLoader, type Loader, type LoaderError, type MotionConfig } from "loadometry";
@@ -318,15 +318,14 @@ import { useEffect, useRef } from "react";
 
 export function Spinner(props: {
   busy: boolean;
-  config: MotionConfig;
+  config: MotionConfig; // immutable snapshot; pass a new object to change it
   onError?: (error: LoaderError) => void;
 }) {
   const { busy, config, onError } = props;
   const container = useRef<HTMLDivElement>(null);
   const loader = useRef<Loader | null>(null);
-  const applied = useRef("");
+  const applied = useRef<MotionConfig | null>(null); // last snapshot handed to the loader
   const latest = useRef(props);
-  const key = JSON.stringify(config);
 
   useEffect(() => {
     latest.current = props; // committed props for the effects below
@@ -334,15 +333,15 @@ export function Spinner(props: {
 
   useEffect(() => {
     const { config, busy, onError } = latest.current;
+    applied.current = config;
     let handle: Loader;
     try {
       handle = createLoader({ container: container.current!, config });
     } catch (error) {
-      onError?.(error as LoaderError);
+      onError?.(error as LoaderError); // no handle; recover by remounting
       return;
     }
     loader.current = handle;
-    applied.current = JSON.stringify(config);
     if (busy) handle.show();
     return () => {
       loader.current = null;
@@ -352,14 +351,14 @@ export function Spinner(props: {
 
   useEffect(() => {
     const handle = loader.current;
-    if (!handle || applied.current === key) return;
+    if (!handle || applied.current === config) return;
+    applied.current = config; // a rejected snapshot is not retried
     try {
       handle.configure(config); // structural changes stay visible-wanted
-      applied.current = key;
     } catch (error) {
-      onError?.(error as LoaderError); // previous configuration is kept
+      onError?.(error as LoaderError); // the previous valid configuration is kept
     }
-  }, [key]);
+  }, [config]);
 
   useEffect(() => {
     if (busy) loader.current?.show();
@@ -370,7 +369,11 @@ export function Spinner(props: {
 }
 ```
 
-StrictMode's setup, cleanup and setup on the same container works because `destroy()` releases the container synchronously. Phase 5A-R1 verified this pattern with React 19.3.1 and Vite 8.4.2 in Chromium, Firefox and WebKit, in a production build and in StrictMode development ([React regression](../../research/evidence/phase-5a-r1/README.md#react-regression)).
+- **Snapshots.** A parent that builds the configuration inline on every render causes a `configure()` call per render. Keep the object stable (a constant, state, or `useMemo`) and replace it only when it changes. `configure()` with a value that normalizes to the current configuration is cheap, but it is still a call. Mutating an object that was already passed is not detected and is not supported.
+- **Rejected updates.** `configure()` validates before it changes anything. On `LoaderError`, `onError` is called and the loader keeps the previous valid configuration, status and visibility. The rejected snapshot is recorded as applied, so re-rendering with the same object does not retry it; passing any new valid object recovers.
+- **Initial creation failure.** If `createLoader` throws in the mount effect, no handle exists for that mount: later `config` or `busy` changes do not create one, and nothing is rendered in the container. Recover by remounting the component with a valid configuration, for example by changing its React `key`, or validate first with `normalizeConfig()` and render the component only when that succeeds. Remounting does not recover from an environment failure: Failed and Revoked enrollment are terminal, and every later `createLoader` call throws `unsupported-environment` ([creation outcomes](#createloaderoptions)).
+
+StrictMode's setup, cleanup and setup on the same container works because `destroy()` releases the container synchronously. Phase 5A-R2 verified this pattern with React 19.3.1 and Vite 8.4.2 in Chromium, Firefox and WebKit, in a production build and in StrictMode development, including a same-JSON invalid update, a cyclic update, recovery after rejection and remount after creation failure ([React regression](../../research/evidence/phase-5a-r2/README.md#react-regression)). The Phase 5A-R1 `JSON.stringify` key pattern is superseded.
 
 ### Next.js (App Router)
 
