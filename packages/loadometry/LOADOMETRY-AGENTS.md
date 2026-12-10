@@ -1,0 +1,61 @@
+# Loadometry for coding agents
+
+`loadometry` **0.1.0-dev.0** is a private, unpublished ESM package for decorative 3D loading motion on the Web. Install the supplied local tarball. It contains a single entry with embedded Wasm and zero runtime dependencies. This guide applies to this installed version. Read only the sections needed for your current task.
+
+## Quick start
+
+Put a sized element and a separate status region in the client page.
+
+```html
+<div id="loader" style="width:48px;height:48px"></div>
+<p id="status" role="status"></p>
+```
+
+```ts file=quick-start.ts
+import { createLoader } from "loadometry";
+
+const loader = createLoader({
+  container: document.querySelector<HTMLElement>("#loader")!,
+  config: { preset: "orbit" },
+});
+const status = document.querySelector<HTMLElement>("#status")!;
+
+export async function withLoader(work: () => Promise<void>) {
+  status.textContent = "Loading…";
+  loader.show();
+  try {
+    await work();
+    status.textContent = "Ready";
+  } catch (error) {
+    status.textContent = "Failed";
+    throw error;
+  } finally {
+    loader.hide();
+  }
+}
+
+export function dispose() {
+  loader.destroy();
+}
+```
+
+Call `withLoader` for a single operation at a time and `dispose` when removing the view. The app owns work, cancellation, progress, focus and accessible status. Use a stylesheet class to size the element under strict CSP.
+
+## API and boundaries
+
+The exact runtime exports are `createLoader`, `normalizeConfig` and `LoaderError`. Preset strings are `block`, `orbit`, `helix`, `crystal`, `wave` and `particle`.
+
+Create one hidden handle per connected `HTMLElement`. `show()` requests activation. `hide()` withdraws synchronously and `destroy()` also releases ownership. `configure(config)` replaces the full configuration and keeps the old one on rejection. Handle methods are synchronous.
+
+Import and `normalizeConfig` work on the server. Call `createLoader` after the browser container mounts. Use one copy per trusted application realm and a container from its document. An engine exposing legacy `MutationEvent` is rejected. CSP requires `'wasm-unsafe-eval'` in `script-src`. Reduced motion automatically uses a static pose.
+
+Avoid generating progress APIs, events, callbacks, preload, CommonJS imports, renderer selection, external Wasm URLs, color or material overrides, or a camera for Block. Keep the loader optional so an unsupported environment leaves application work usable.
+
+For JSON input, use the schema for editor feedback and always call `normalizeConfig` for authoritative validation. An admitted optional field may be omitted to use its default. Inspect `LoaderError.code` for rejection and `getState()` for an activation failure.
+
+## Find the next section
+
+- Customize geometry or camera using [presets](./docs/presets.md).
+- Find React cleanup, Next.js client boundaries or CSP in [integration](./docs/integration.md).
+- Diagnose rejected input in [configuration validation](./docs/api-reference.md#configuration-validation), with the [JSON schema](./schema/config.schema.json) for editor tooling.
+- Look up signatures and status in the [API reference](./docs/api-reference.md) and exact [TypeScript declarations](./dist/index.d.ts).
