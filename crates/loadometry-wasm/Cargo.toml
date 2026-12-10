@@ -1,0 +1,25 @@
+[package]
+name = "loadometry-wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+description = "Release Wasm evaluator embedded in the loadometry package (private ABI)."
+
+# The release binding compiles the reviewed private binding source with its
+# spatial-preset (orbit-d1) exports and without the conformance exports. As a
+# workspace member its output does not depend on the checkout path.
+[lib]
+crate-type = ["cdylib"]
+path = "../../packages/web/experiments/wasm/src/lib.rs"
+
+[dependencies]
+loadometry-core = { path = "../.." }
+
+[features]
+default = ["orbit-d1"]
+orbit-d1 = []
+
+[lints.rust]
+# The shared binding source also has conformance exports, never built here.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("conformance"))'] }

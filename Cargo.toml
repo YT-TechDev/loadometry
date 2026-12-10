@@ -11,3 +11,19 @@ conformance = []
 [[example]]
 name = "math_candidate"
 required-features = ["conformance"]
+
+# The release Wasm crate is the only workspace member besides the core. The
+# private experiment crate keeps its own lockfile and frozen build identity.
+[workspace]
+members = ["crates/loadometry-wasm"]
+exclude = ["packages/web/experiments/wasm"]
+
+# Release Wasm profile of the embedded package artifact. A separate profile
+# leaves the existing release and test profiles unchanged.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
