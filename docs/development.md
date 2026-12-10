@@ -15,6 +15,7 @@ This guide supports [AGENTS.md](../AGENTS.md). It is an operational index, not a
 | `crates/loadometry-wasm/` | Release Wasm crate (workspace member) built from the evaluator bindings in `packages/web/experiments/wasm/src/` |
 | `packages/loadometry/` | Private package metadata, build, allowlist and identity checks, and packed-tarball acceptance |
 | `docs/` | Current product, API, architecture, decisions, specifications and workflow indices |
+| `docs/reference/`, `docs/guides/` | User-facing API reference, preset guide, integration guides (Vanilla TypeScript, React, Next.js) and environment guide. Keep them aligned with the [public API specification](specifications/public-api-5a.md); fenced examples tagged `file=` are complete, copyable files (Phase 5C checked them by hand against the packed package; there is no automated check yet) |
 | `research/architecture/` | Immutable original architecture subtree, including accepted source contracts and historical evidence |
 | `research/experiments/` | New standalone research prototypes (when added) |
 | `.github/workflows/rust-core.yml` | Authoritative PR and main CI commands |
