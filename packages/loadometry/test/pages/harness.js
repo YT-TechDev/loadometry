@@ -4,6 +4,8 @@
 //   spy     records window and document listener installation and removal
 //   inspect records closed shadow roots for effective-style inspection
 //   fault   lets a test suppress or fail CSSOM declaration writes
+// Optional ?remove=Name,... deletes those window globals before the import,
+// to model an environment without them.
 // Instrumentation other than purity stays installed, so the package captures
 // it at enrollment. That is test observation, not a supported configuration.
 const params = new URL(import.meta.url).searchParams;
@@ -265,6 +267,18 @@ window.__harness = harness;
 
 async function load() {
   const restore = [];
+  const removed = (params.get("remove") ?? "").split(",").filter(Boolean);
+  const saved = {};
+  for (const name of removed) {
+    saved[name] = native.getOwnPropertyDescriptor(window, name);
+    delete window[name];
+  }
+  harness.removed = removed.filter((name) => !(name in window));
+  // Puts the removed globals back, so a test can show a failure is terminal.
+  harness.restoreRemoved = () => {
+    for (const name of removed)
+      if (saved[name]) native.defineProperty(window, name, saved[name]);
+  };
   if (modes.has("purity")) {
     const counts = {};
     // Playwright polls the page while the module loads; only calls made with
@@ -363,7 +377,9 @@ async function load() {
   }
   if (modes.has("fault")) {
     // Fails `remaining` writes of `property` after letting `after` through;
-    // an optional `match(value)` restricts the writes that count.
+    // an optional `match(value, element)` restricts the writes that count.
+    // The style getters are wrapped to attribute each declaration to its
+    // element; the package captures the wrappers at enrollment.
     const fault = {
       property: "",
       mode: "skip",
@@ -371,6 +387,19 @@ async function load() {
       remaining: 0,
       hits: 0,
     };
+    const owners = new WeakMap();
+    for (const prototype of [HTMLElement.prototype, SVGElement.prototype]) {
+      const style = native.getOwnPropertyDescriptor(prototype, "style");
+      if (!style?.get) continue;
+      native.defineProperty(prototype, "style", {
+        ...style,
+        get: function style_() {
+          const declaration = native.apply(style.get, this, []);
+          owners.set(declaration, this);
+          return declaration;
+        },
+      });
+    }
     const original = CSSStyleDeclaration.prototype.setProperty;
     native.defineProperty(CSSStyleDeclaration.prototype, "setProperty", {
       ...native.getOwnPropertyDescriptor(
@@ -381,7 +410,7 @@ async function load() {
         if (
           fault.remaining > 0 &&
           name === fault.property &&
-          (fault.match === undefined || fault.match(value)) &&
+          (fault.match === undefined || fault.match(value, owners.get(this))) &&
           fault.after-- <= 0
         ) {
           fault.remaining--;

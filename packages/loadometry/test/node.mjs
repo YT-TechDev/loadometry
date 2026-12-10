@@ -1,6 +1,7 @@
 // Node acceptance for items 1, 3 and 5 against the extracted packed tarball:
 // exports and error model, server precedence (A > B), the P-8 matrix through
-// normalizeConfig and options admission, and import purity in a fresh process.
+// normalizeConfig and options admission, import purity in a fresh process and
+// (Phase 5B-R2) import without optional host capabilities.
 // Usage: node packages/loadometry/test/node.mjs [--out <json>]
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -127,6 +128,65 @@ await check(
     return { ...result, absentTokens: tokens };
   },
 );
+
+// F02: importing must not need optional host capabilities. Each set is
+// deleted in a fresh process before the import.
+for (const removed of [
+  ["AbortController"],
+  ["WebAssembly"],
+  ["AbortController", "AbortSignal", "WebAssembly", "atob"],
+])
+  await check(
+    5,
+    `import without ${removed.join(", ")} succeeds and keeps the admission order`,
+    () => {
+      const script = `
+    const removed = ${JSON.stringify(removed)};
+    for (const name of removed) delete globalThis[name];
+    const out = { missing: removed.filter((name) => !(name in globalThis)) };
+    const code = (call) => {
+      try { call(); return "accepted"; }
+      catch (error) { return error?.name === "LoaderError" ? error.code : "other:" + error?.name + ":" + error?.message; }
+    };
+    try {
+      const L = await import(${JSON.stringify(entry)});
+      out.exports = Object.keys(L).sort();
+      out.normalize = code(() => L.normalizeConfig({ preset: "orbit" }));
+      out.invalidConfig = code(() => L.createLoader({ container: {}, config: { preset: "orbit", object: { size: -1 } } }));
+      out.unsupportedPreset = code(() => L.createLoader({ container: {}, config: { preset: "none" } }));
+      out.missingContainer = code(() => L.createLoader({ config: { preset: "orbit" } }));
+      out.valid = code(() => L.createLoader({ container: {}, config: { preset: "orbit" } }));
+    } catch (error) {
+      out.importError = String(error);
+    }
+    console.log(JSON.stringify(out));
+  `;
+      const output = execFileSync(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        { encoding: "utf8" },
+      );
+      const result = JSON.parse(output.trim().split("\n").at(-1));
+      expect(
+        result.missing.length === removed.length,
+        "globals were not removed",
+        result,
+      );
+      expect(result.importError === undefined, "import failed", result);
+      expect(
+        JSON.stringify(result.exports) ===
+          JSON.stringify(["LoaderError", "createLoader", "normalizeConfig"]) &&
+          result.normalize === "accepted" &&
+          result.invalidConfig === "invalid-config" &&
+          result.unsupportedPreset === "unsupported-config" &&
+          result.missingContainer === "invalid-config" &&
+          result.valid === "unsupported-environment",
+        "admission order without the capability",
+        result,
+      );
+      return result;
+    },
+  );
 
 const L = await import(entry);
 

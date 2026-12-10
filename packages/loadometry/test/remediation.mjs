@@ -526,7 +526,8 @@ export async function publicationChecks(check, browser, origin) {
               Object.assign(h.fault, {
                 property: testCase.property,
                 mode: testCase.mode,
-                match: (value) => value !== before,
+                match: (value, element) =>
+                  element?.parentNode != null && value !== before,
                 after: 0,
                 remaining: 1,
                 hits: 0,
@@ -537,6 +538,8 @@ export async function publicationChecks(check, browser, origin) {
               Object.assign(h.fault, {
                 property: testCase.property,
                 mode: testCase.mode,
+                // Discs only: a detached canonical reference has no parent.
+                match: (_value, element) => element?.parentNode != null,
                 after: testCase.frame === "first" ? 0 : 24,
                 remaining: 1,
                 hits: 0,

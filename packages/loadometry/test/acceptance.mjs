@@ -1,12 +1,15 @@
 // Phase 5B packed-package browser acceptance (docs/phase-5b-plan.md items
 // 1, 2, 3, 5, 6 and 8, with the Phase 5B-R1 regressions under items 1, 2, 7
-// and 8; item 7 here is only the synthetic restore check, the real BFCache
-// runs are bfcache.mjs). Loads the extracted packed tarball; the acceptance
-// build with the test probe is used only where the plan requires a test build.
+// and 8 and the Phase 5B-R2 regressions under items 2 and 8; item 7 here is
+// only the synthetic restore check, the real BFCache runs are bfcache.mjs).
+// Loads the extracted packed tarball; the acceptance build with the test
+// probe is used only where the plan requires a test build.
 // Usage: node packages/loadometry/test/acceptance.mjs
 //   [--engines chromium,firefox,webkit] [--items 1,2,3,5,6,7,8]
 //   [--baseline <pre-S-1 bundle>] [--out <results.json>] [--r1-only]
-// --r1-only runs only the Phase 5B-R1 regression groups of remediation.mjs.
+//   [--r2-only]
+// --r1-only runs only the Phase 5B-R1 regression groups of remediation.mjs;
+// --r2-only runs only the Phase 5B-R2 groups of remediation-r2.mjs.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { expect, open, presets, recorder, screenshotInk } from "./common.mjs";
@@ -19,6 +22,11 @@ import {
   restoreSizeChecks,
   revocationChecks,
 } from "./remediation.mjs";
+import {
+  canonicalChecks,
+  importChecks,
+  wakeRevocationChecks,
+} from "./remediation-r2.mjs";
 import { startServer } from "./server.mjs";
 import { strictCspItems } from "./strict-csp.mjs";
 
@@ -34,7 +42,8 @@ const items = new Set(
 );
 const baseline = option("--baseline", undefined);
 const outFile = option("--out", undefined);
-const r1Only = args.includes("--r1-only");
+const r2Only = args.includes("--r2-only");
+const r1Only = args.includes("--r1-only") || r2Only;
 
 async function apiItems(check, context, origin) {
   await check(
@@ -836,14 +845,19 @@ async function run() {
         });
         if (items.has(1)) {
           if (!r1Only) await apiItems(check, context, origin);
-          await admissionChecks(check, context, origin);
+          if (!r2Only) await admissionChecks(check, context, origin);
         }
         if (items.has(2)) {
           if (!r1Only) await enrollmentItems(check, context, origin);
-          await capabilityChecks(check, context, origin);
-          await revocationChecks(check, context, origin);
+          if (!r2Only) {
+            await capabilityChecks(check, context, origin);
+            await revocationChecks(check, context, origin);
+          }
+          await importChecks(check, context, origin);
+          await wakeRevocationChecks(check, context, origin);
         }
-        if (items.has(7)) await restoreSizeChecks(check, context, origin);
+        if (!r2Only && items.has(7))
+          await restoreSizeChecks(check, context, origin);
         if (!r1Only && items.has(3) && name === "chromium")
           await p8Items(check, context, origin);
         if (!r1Only && items.has(5)) await trustItems(check, context, origin);
@@ -855,7 +869,8 @@ async function run() {
             await strictCspItems(check, browser, origin, {
               baseline: Boolean(baseline),
             });
-          await publicationChecks(check, browser, origin);
+          if (!r2Only) await publicationChecks(check, browser, origin);
+          await canonicalChecks(check, browser, origin);
         }
       } finally {
         await browser.close();
