@@ -196,8 +196,18 @@ function readRecord(
   return data;
 }
 
+/**
+ * P-8: an own data property that holds `undefined` counts as omitted. Callers
+ * use this only for keys that `readRecord` has already admitted for the
+ * selected variant and that the variant makes optional. Excluded or required
+ * keys keep their `owns` checks, so `undefined` cannot bypass them.
+ */
+function present(data: Data, key: string): boolean {
+  return owns(data, key) && data[key] !== undefined;
+}
+
 function member(data: Data, key: string, keys: readonly string[]): Data {
-  return owns(data, key) ? readRecord(data[key], key, keys) : create(null);
+  return present(data, key) ? readRecord(data[key], key, keys) : create(null);
 }
 
 function numberField(
@@ -208,7 +218,7 @@ function numberField(
   max: number,
   integer = false,
 ): number {
-  if (!owns(data, key)) return fallback;
+  if (!present(data, key)) return fallback;
   const value = data[key];
   if (
     typeof value !== "number" ||
@@ -228,7 +238,7 @@ function choice<T extends string>(
   fallback: T,
   choices: readonly T[],
 ): T {
-  if (!owns(data, key)) return fallback;
+  if (!present(data, key)) return fallback;
   const value = data[key];
   if (typeof value !== "string" || !includes(choices, value)) {
     invalid(`${key} is not a recognized value`);
@@ -399,6 +409,8 @@ function readAxis(value: unknown): Axis {
     const property = owns(properties, key) ? properties[key] : undefined;
     if (!property?.enumerable || !owns(property, "value"))
       invalid("axis components must be enumerable own data properties");
+    // Components are required; P-8 omission does not apply to them.
+    if (property.value === undefined) invalid("axis components are required");
     fields[key] = property.value;
   }
   const x = numberField(fields, "0", 0, -1, 1);
@@ -412,7 +424,7 @@ const cameraPaths = ["fixed", "orbit", ...orbitDirections] as const;
 const cameraMotionKeys = ["type", "axis", "angleDeg", ...trackKeys] as const;
 
 function normalizeCameraMotion(camera: Data): NormalizedCameraMotion {
-  if (!owns(camera, "motion")) return freeze({ type: "fixed" });
+  if (!present(camera, "motion")) return freeze({ type: "fixed" });
   const data = readRecord(camera.motion, "motion", cameraMotionKeys);
   if (typeof data.type !== "string")
     invalid("A camera motion type is required");
@@ -479,7 +491,7 @@ export function normalizeConfig(input: unknown): NormalizedConfig {
     "camera",
     "material",
   ]);
-  if (owns(data, "version")) {
+  if (present(data, "version")) {
     if (!isInteger(data.version)) invalid("version must be an integer");
     if (data.version !== 1)
       unsupported("Only configuration version 1 is supported");
@@ -502,6 +514,29 @@ export function normalizeConfig(input: unknown): NormalizedConfig {
         ...normalizeSpatialPreset(preset, data),
         camera: normalizeCamera(data),
       });
+}
+
+export interface AdmittedOptions {
+  /** Validated later, against the enrolled document. */
+  readonly container: unknown;
+  readonly config: NormalizedConfig;
+  readonly delayMs: number;
+}
+
+/**
+ * Admits loader options with the configuration rules: a plain record of own
+ * data properties `container` (required, checked later as a container),
+ * `config` (required) and `delayMs` (optional, P-8 omission). Unknown keys and
+ * accessors are rejected before any property value is used.
+ */
+export function admitOptions(input: unknown): AdmittedOptions {
+  const data = readRecord(input, "options", ["container", "config", "delayMs"]);
+  const config = normalizeConfig(data.config);
+  return freeze({
+    container: data.container,
+    config,
+    delayMs: numberField(data, "delayMs", 0, 0, 60_000, true),
+  });
 }
 
 export function snapshotConfig<C extends NormalizedConfig>(config: C): C {

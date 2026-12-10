@@ -16,6 +16,7 @@ export class MonotonicClock {
 export class Timeline {
   #established = false;
   #paused = false;
+  #frozen = false;
   #origin: number | undefined;
   #held = 0;
 
@@ -44,7 +45,7 @@ export class Timeline {
   commit(now: number): void {
     if (this.#established) return;
     this.#established = true;
-    if (!this.#paused) this.#origin = now;
+    if (!this.#paused && !this.#frozen) this.#origin = now;
   }
 
   setPaused(paused: boolean, now: () => number): void {
@@ -54,10 +55,30 @@ export class Timeline {
       if (paused) {
         this.#held = this.tick(reading);
         this.#origin = undefined;
-      } else {
+      } else if (!this.#frozen) {
         this.#origin = reading;
       }
     }
     this.#paused = paused;
+  }
+
+  /**
+   * BF-1: a persisted pagehide holds the elapsed time of a running, established
+   * timeline. Held ticks of a paused timeline are unchanged.
+   */
+  freeze(now: number): void {
+    if (this.#frozen) return;
+    if (this.#origin !== undefined) {
+      this.#held = this.tick(now);
+      this.#origin = undefined;
+    }
+    this.#frozen = true;
+  }
+
+  /** BF-1: the restore sample re-anchors, so the frozen interval adds no time. */
+  thaw(now: number): void {
+    if (!this.#frozen) return;
+    this.#frozen = false;
+    if (this.#established && !this.#paused) this.#origin = now;
   }
 }

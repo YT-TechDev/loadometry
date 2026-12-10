@@ -24,6 +24,22 @@ export class CapabilityError extends NativeError {
   readonly stage = "capability";
 }
 
+/**
+ * "r3": the private early-bootstrap profile (top-level only; every pagehide
+ * revokes). "realm": Profile B (ADR-0008), enrolled at first use; nested
+ * browsing contexts are allowed (P-2) and a persisted pagehide freezes instead
+ * of revoking (P-4, BF-1).
+ */
+export type Profile = "r3" | "realm";
+
+/** Page-lifecycle hooks of one tracked loader (Profile B only). */
+export interface PageHooks {
+  freeze(): void;
+  thaw(): void;
+}
+
+type Declarations = readonly (readonly [string, string])[];
+
 // Resolve browser descriptor placement once, from the early script. The name
 // and placement select a property. Authority comes from the execution order.
 function getter<T, R>(start: object, name: string): (receiver: T) => R {
@@ -50,9 +66,10 @@ function method<T, Args extends unknown[], Result>(
   return uncurry(value);
 }
 
-function capture(view: Window & typeof globalThis) {
+function capture(view: Window & typeof globalThis, profile: Profile) {
   const document = view.document;
-  if (view.top !== view || legacyMutation in view)
+  // Legacy mutation events would run script inside the commit sequence (H-13).
+  if ((profile === "r3" && view.top !== view) || legacyMutation in view)
     throw new CapabilityError("A supported top-level browser is required");
 
   const readWindowDocument = getter<Window, Document>(view, "document");
@@ -164,10 +181,41 @@ function capture(view: Window & typeof globalThis) {
     view.DOMRectReadOnly.prototype,
     "height",
   );
+  // S-1: inline declarations go through the captured CSSOM, never through a
+  // style attribute, so a strict style-src cannot silently drop them.
+  const htmlStyle = getter<HTMLElement, CSSStyleDeclaration>(
+    view.HTMLElement.prototype,
+    "style",
+  );
+  const svgStyle = getter<SVGElement, CSSStyleDeclaration>(
+    view.SVGElement.prototype,
+    "style",
+  );
+  const cssom = view.CSSStyleDeclaration.prototype;
+  const setProperty = method(
+    cssom.setProperty,
+    "CSSStyleDeclaration.setProperty",
+  );
+  const getPropertyValue = method(
+    cssom.getPropertyValue,
+    "CSSStyleDeclaration.getPropertyValue",
+  );
+  const styleOf = (target: Element) =>
+    namespace(target) === "http://www.w3.org/2000/svg"
+      ? svgStyle(target as SVGElement)
+      : htmlStyle(target as HTMLElement);
+  const persisted =
+    profile === "realm"
+      ? getter<PageTransitionEvent, boolean>(
+          view.PageTransitionEvent.prototype,
+          "persisted",
+        )
+      : undefined;
 
   const epoch = freeze({});
   let liveEpoch: object | undefined = epoch;
-  const instances = new Set<Cancel>();
+  const instances = new Set<Tracked>();
+  const restoreListeners = new Set<Cancel>();
   const originalDocument = () => {
     try {
       return (
@@ -227,12 +275,71 @@ function capture(view: Window & typeof globalThis) {
     if (liveEpoch === undefined) return;
     liveEpoch = undefined;
     // Each exact host owns its native wakes, drawable surface and releases.
-    forEach(instances, (destroy: Cancel) => {
-      destroy();
+    forEach(instances, (tracked: Tracked) => {
+      tracked.destroy();
     });
   };
-  addListener(view, "pagehide", revoke, true);
-  // pagehide also revokes BFCache pages. A fresh HTML load is required to enroll.
+  const isPersisted = (event: Event) => {
+    try {
+      return persisted?.(event as PageTransitionEvent) === true;
+    } catch {
+      return false;
+    }
+  };
+  const each = (call: (tracked: Tracked) => void) => {
+    forEach(instances, (tracked: Tracked) => {
+      try {
+        call(tracked);
+      } catch {
+        // One loader's page-lifecycle failure must not skip its peers.
+      }
+    });
+  };
+  const hidePage = (event: Event) => {
+    if (liveEpoch === undefined) return;
+    // R3: every pagehide revokes; a BFCache restore needs a fresh load.
+    // Profile B (P-4): a persisted pagehide keeps resources and freezes time.
+    if (profile === "realm" && isPersisted(event)) {
+      each((tracked) => tracked.hooks?.freeze());
+      return;
+    }
+    revoke();
+  };
+  const showPage = (event: Event) => {
+    if (profile !== "realm" || !isPersisted(event)) return;
+    if (!current()) {
+      revoke();
+      return;
+    }
+    // Re-read visibility and reduced motion, then restore logical time (BF-1).
+    forEach(restoreListeners, (listener: Cancel) => {
+      try {
+        listener();
+      } catch {
+        // A failed re-read leaves the next observation to correct it.
+      }
+    });
+    each((tracked) => tracked.hooks?.thaw());
+  };
+
+  // Listeners are installed last, after every capability was captured, and
+  // removed again if a later installation fails (P-1).
+  addListener(view, "pagehide", hidePage, true);
+  if (profile === "realm") {
+    try {
+      addListener(view, "pageshow", showPage, true);
+    } catch (cause) {
+      liveEpoch = undefined;
+      try {
+        removeListener(view, "pagehide", hidePage, true);
+      } catch {
+        // The inert listener checks liveEpoch and does nothing.
+      }
+      throw new CapabilityError("Could not observe the page lifecycle", {
+        cause,
+      });
+    }
+  }
 
   return freeze({
     current,
@@ -251,6 +358,20 @@ function capture(view: Window & typeof globalThis) {
     append,
     remove: detach,
     attr,
+    style: (target: Element, declarations: Declarations) => {
+      const declaration = styleOf(target);
+      for (let index = 0; index < declarations.length; index++) {
+        const entry = declarations[index];
+        setProperty(declaration, entry[0], entry[1], "");
+      }
+    },
+    /** Read back declarations; an empty value means the write was not established. */
+    styled: (target: Element, names: readonly string[]) => {
+      const declaration = styleOf(target);
+      for (let index = 0; index < names.length; index++)
+        if (getPropertyValue(declaration, names[index]) === "") return false;
+      return true;
+    },
     element: () => createElement(document, "span") as HTMLSpanElement,
     shadow: (mount: HTMLSpanElement) =>
       attachShadow(mount, {
@@ -294,11 +415,19 @@ function capture(view: Window & typeof globalThis) {
       }
       return () => disconnect(observer);
     },
-    track: (destroy: Cancel) => {
+    track: (destroy: Cancel, hooks?: PageHooks) => {
       if (!current()) throw new CapabilityError("Enrollment is inactive");
-      add(instances, destroy);
+      const tracked: Tracked = { destroy, hooks };
+      add(instances, tracked);
       return () => {
-        remove(instances, destroy);
+        remove(instances, tracked);
+      };
+    },
+    /** Called on a persisted pageshow, before the tracked loaders thaw. */
+    listenRestore: (listener: Cancel) => {
+      add(restoreListeners, listener);
+      return () => {
+        remove(restoreListeners, listener);
       };
     },
     whenParsed: (start: Cancel) => {
@@ -314,16 +443,33 @@ function capture(view: Window & typeof globalThis) {
   });
 }
 
+interface Tracked {
+  readonly destroy: Cancel;
+  readonly hooks: PageHooks | undefined;
+}
+
 type Realm = ReturnType<typeof capture>;
 let bootstrapped = false;
 
 /** Linked only into the controlled inline script. No served module exposes it. */
 export function bootstrap(view: Window & typeof globalThis): Enrollment {
+  return attempt(view, "r3");
+}
+
+/**
+ * Profile B (ADR-0008 P-1): enrolls the realm in which the package was
+ * evaluated, at its first valid use. One attempt per module instance.
+ */
+export function enrollRealm(view: Window & typeof globalThis): Enrollment {
+  return attempt(view, "realm");
+}
+
+function attempt(view: Window & typeof globalThis, profile: Profile) {
   if (bootstrapped) throw new CapabilityError("Enrollment already attempted");
   bootstrapped = true;
   let realm: Realm;
   try {
-    realm = capture(view);
+    realm = capture(view, profile);
   } catch (cause) {
     if (cause instanceof CapabilityError) throw cause;
     throw new CapabilityError("Could not capture the initial browser realm", {
@@ -333,6 +479,17 @@ export function bootstrap(view: Window & typeof globalThis): Enrollment {
   const identity = freeze({}) as Enrollment;
   insert(entries, identity, realm);
   return identity;
+}
+
+/**
+ * Profile B creation step 4. An enrollment whose document identity no longer
+ * holds is revoked here, which destroys every live handle (ADR-0008 E).
+ */
+export function enrollmentLive(identity: Enrollment): boolean {
+  const realm = lookup(entries, identity) as Realm | undefined;
+  if (realm?.current()) return true;
+  realm?.revoke();
+  return false;
 }
 
 export function enrolled(identity: Enrollment): Realm {

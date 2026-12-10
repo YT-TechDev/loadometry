@@ -37,6 +37,8 @@ export function browserPlatform<Args extends unknown[]>(
       );
       acquire(() => realm.listenDocument(emit));
       if (media) acquire(() => realm.listenPreference(media, emit));
+      // A persisted pageshow re-reads visibility and reduced motion (P-4).
+      acquire(() => realm.listenRestore(emit));
       emit();
     },
   };
