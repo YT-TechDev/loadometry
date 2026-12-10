@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loadometry Playground</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/explore.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap top-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Loadometry</a>
+    <nav aria-label="Playground modes"><a href="/" aria-current="page">Explore</a><a href="/measure">Measure</a><a href="/fixtures">Fixtures</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Geometry in <em>Motion.</em></h1><p>Explore six geometric loaders, tune their motion, and see how they fit at actual size.</p></div>
+      <label class="theme">Interface <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    </div>
+
+    <details class="gallery panel" id="gallery" open>
+      <summary>Preset gallery</summary>
+      <div id="presets" class="preset-grid" role="group" aria-label="Choose a preset"></div>
+      <p id="gallery-error" role="status"></p>
+    </details>
+
+    <div class="workspace">
+      <section class="panel preview" aria-labelledby="preview-heading">
+        <div class="panel-heading"><div><h2 id="preview-heading">Block</h2><p id="dimensions"></p></div><output class="badge" id="state" aria-live="off">Starting</output></div>
+        <div class="canvas" id="canvas" data-background="neutral">
+          <div class="canvas-inner"><div class="slot" id="main-slot" aria-label="Actual-size preview container"></div></div>
+        </div>
+        <div class="preview-tools">
+          <div class="row">
+            <label>Size <select id="size">
+              <option>24 × 24</option><option>32 × 32</option><option>48 × 48</option><option>64 × 64</option>
+              <option>128 × 128</option><option selected>256 × 256</option><option>240 × 120</option><option>120 × 240</option><option>Custom</option>
+            </select></label>
+            <label>Background <select id="background"><option value="neutral">Neutral</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+            <span id="motion" class="hint"></span>
+          </div>
+          <div class="row" id="custom-size" hidden>
+            <label>Width (CSS px) <input type="number" id="width" min="1" max="2048" step="1" value="256"></label>
+            <label>Height (CSS px) <input type="number" id="height" min="1" max="2048" step="1" value="256"></label>
+          </div>
+          <div class="row actions" id="lifecycle" aria-label="Loader lifecycle">
+            <button data-action="show" class="primary">Show</button><button data-action="hide">Hide</button>
+            <button data-action="pause">Pause</button><button data-action="resume">Resume</button>
+            <button data-action="reset">Reset motion</button><button data-action="destroy">Destroy</button>
+            <button data-action="recreate">Recreate &amp; show</button>
+          </div>
+          <details class="disclosure"><summary>Public state and cleanup diagnostics</summary><pre id="diagnostics"></pre></details>
+        </div>
+      </section>
+
+      <section class="panel config" aria-labelledby="config-title">
+        <div class="panel-heading"><div><h2 id="config-title">Configuration</h2><p>Edit the full configuration and apply it to the preview.</p></div></div>
+        <form id="editor" novalidate>
+          <div id="fields"></div>
+          <div class="row config-actions"><button class="primary" id="configure">Configure</button><button type="button" id="defaults">Reset to defaults</button></div>
+          <p class="feedback" id="feedback" role="status"></p>
+        </form>
+        <details class="disclosure"><summary>Creation options</summary>
+          <label>Show delay (ms) <input type="number" id="delay" min="0" max="60000" step="1" value="0"></label>
+          <p class="hint" id="active-delay"></p>
+        </details>
+        <details class="disclosure" id="json-panel"><summary>Import / export JSON</summary>
+          <label for="json">Motion configuration</label>
+          <textarea id="json" rows="9" spellcheck="false" placeholder="Paste a configuration or export the applied settings."></textarea>
+          <div class="row"><button id="import">Import &amp; configure</button><button id="export">Export to editor</button><button id="download">Download JSON</button></div>
+          <p class="feedback" id="json-feedback" role="status"></p>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
