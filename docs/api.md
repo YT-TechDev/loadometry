@@ -1,13 +1,13 @@
 # API and configuration foundation
 
-**Proposed** for v0.1.0. The private D3 candidate implements the initial catalog of six presets. The public entry, integration profile and Wasm delivery are proposed in [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md), [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) and the [public API specification](specifications/public-api-5a.md); none is adopted. [D3 integration boundary](#d3-integration-boundary)
+Working summary for v0.1.0. The private D3 candidate implements the initial catalog of six presets. The Owner adopted the public entry, integration profile and Wasm delivery in [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md), [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) and the [public API specification](specifications/public-api-5a.md) ([PR #17](https://github.com/YT-TechDev/loadometry/pull/17)); iframe support and BFCache handling are conditional on their Phase 5B evidence. The specification is normative; this page does not override it. Phase 5B implements the unpublished `loadometry` package ([evidence](../research/evidence/phase-5b/README.md)). The API is not frozen and nothing is published. [D3 integration boundary](#d3-integration-boundary)
 
 ## Developer experience
 
 Use a preset with defaults or reuse a JSON-compatible configuration exported from the playground. Keep the DOM, callbacks, renderer selection and runtime state outside serialized motion data. [Private motion playground](development.md#private-motion-playground)
 
 ```ts
-// Proposed public entry (ADR-0008); not adopted or published.
+// Public entry (ADR-0008); unpublished package, API not frozen.
 import { createLoader } from "loadometry";
 
 const loader = createLoader({
@@ -26,7 +26,7 @@ loader.destroy();
 
 The application owns progress, result, cancellation and accessible status. The loader is decorative. It never delays application completion.
 
-## Proposed TypeScript contract
+## TypeScript contract sketch
 
 ```ts
 type Preset = "block" | "orbit" | "helix" | "crystal" | "wave" | "particle";
@@ -118,7 +118,7 @@ interface LoaderOptions {
 declare function createLoader(options: LoaderOptions): Loader;
 ```
 
-These sketches describe the proposed public API. The private types and validator enforce the capability matrix and exclude other presets' geometry fields. [D3 integration boundary](#d3-integration-boundary)
+These sketches predate the adopted specification, whose declarations are normative. The private types and validator enforce the capability matrix and exclude other presets' geometry fields. [D3 integration boundary](#d3-integration-boundary)
 
 The Phase 5A [public API specification](specifications/public-api-5a.md) refines this sketch: no `material` in v0.1.0, no `cleanup` error code, a new `unsupported-environment` code, `LoaderFailureCode` for failed activations, a normalized `getConfig()` result, Block without `camera`, and public `getDiagnostics()` and `normalizeConfig()`. [Differences](specifications/public-api-5a.md#differences-from-the-api-foundation)
 
