@@ -8,6 +8,7 @@
 //             automation config, driven by Marionette
 //   webkit    Playwright's WPE MiniBrowser, driven by WPEWebDriver
 // Usage: node packages/loadometry/test/bfcache.mjs [--engines ...] [--out <json>]
+//   [--size-only]  runs only the Phase 5B-R1 restore size cycle
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -24,6 +25,7 @@ const option = (name, fallback) => {
 };
 const engines = option("--engines", "chromium,firefox,webkit").split(",");
 const outFile = option("--out", undefined);
+const sizeOnly = args.includes("--size-only");
 // Playwright's browser directory: the configured path or its Linux default.
 const browsers =
   process.env.PLAYWRIGHT_BROWSERS_PATH || `${homedir()}/.cache/ms-playwright`;
@@ -456,6 +458,136 @@ async function afterNonPersisted() {
   };
 }
 
+// Phase 5B-R1: three Orbit loaders whose containers change size, become
+// empty or keep their size in the restoring task. The page's capture listener
+// is registered before enrollment, so it runs before the package's own
+// pageshow listener and before any size observation of the restored page.
+// Every presentation change is recorded after the package's write sequence.
+async function setupSize() {
+  const h = window.__harness;
+  window.__marker = Math.random();
+  const log = [];
+  window.__lifecycle = log;
+  const slots = {
+    changed: h.slot({ width: 240, height: 160 }),
+    zero: h.slot({ width: 240, height: 160, left: 250 }),
+    same: h.slot({ width: 240, height: 160, left: 500 }),
+  };
+  addEventListener(
+    "pageshow",
+    (event) => {
+      log.push({
+        type: "pageshow",
+        persisted: event.persisted,
+        at: performance.now(),
+      });
+      if (!event.persisted) return;
+      slots.changed.style.width = "120px";
+      slots.changed.style.height = "80px";
+      slots.zero.style.width = "0px";
+    },
+    true,
+  );
+  addEventListener(
+    "pagehide",
+    (event) =>
+      log.push({
+        type: "pagehide",
+        persisted: event.persisted,
+        at: performance.now(),
+      }),
+    true,
+  );
+  const loaders = {};
+  for (const [name, slot] of Object.entries(slots)) {
+    loaders[name] = window.L.createLoader({
+      container: slot,
+      config: { preset: "orbit" },
+    });
+    loaders[name].show();
+  }
+  for (const loader of Object.values(loaders))
+    await h.until(loader, ["submitted", "failed"]);
+  await h.frames(3);
+  const records = {};
+  const before = {};
+  const discs = {};
+  for (const [name, slot] of Object.entries(slots)) {
+    const [mount, root] = h.shadows.find(
+      ([element]) => element.parentNode === slot,
+    );
+    const disc = () => root.firstChild?.firstChild ?? null;
+    discs[name] = () => ({
+      attached: mount.parentNode === slot && root.firstChild !== null,
+      width: disc()?.style.width ?? null,
+    });
+    const list = [];
+    records[name] = list;
+    before[name] = disc()?.style.width ?? null;
+    const sample = () =>
+      list.push({
+        at: performance.now(),
+        attached: mount.parentNode === slot && root.firstChild !== null,
+        width: disc()?.style.width ?? null,
+        status: loaders[name].getState().status,
+      });
+    new MutationObserver(sample).observe(slot, { childList: true });
+    new MutationObserver(sample).observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+  }
+  window.__loaders = loaders;
+  window.__records = records;
+  window.__discs = discs;
+  return {
+    marker: window.__marker,
+    before,
+    states: Object.fromEntries(
+      Object.entries(loaders).map(([name, loader]) => [
+        name,
+        loader.getState().status,
+      ]),
+    ),
+  };
+}
+
+async function afterSize() {
+  const h = window.__harness;
+  await h.sleep(600);
+  const pageshow = window.__lifecycle.find(
+    (entry) => entry.type === "pageshow",
+  );
+  const pagehide = window.__lifecycle.find(
+    (entry) => entry.type === "pagehide",
+  );
+  const result = {};
+  for (const [name, list] of Object.entries(window.__records)) {
+    const after = pageshow
+      ? list.filter((entry) => entry.at >= pageshow.at)
+      : [];
+    const last = list
+      .filter((entry) => !pageshow || entry.at < pagehide.at)
+      .at(-1);
+    result[name] = {
+      lastBeforeFreeze: last ?? null,
+      firstAfterRestore: after.slice(0, 4),
+      firstAttached: after.find((entry) => entry.attached) ?? null,
+      attachedAfterRestore: after.filter((entry) => entry.attached).length,
+      status: window.__loaders[name].getState().status,
+      settled: window.__discs[name](),
+    };
+  }
+  return {
+    marker: window.__marker,
+    lifecycle: window.__lifecycle,
+    result,
+    errors: h.errors,
+  };
+}
+
 function bf1(result) {
   const pagehide = result.lifecycle.find((entry) => entry.type === "pagehide");
   const pageshow = result.lifecycle.find((entry) => entry.type === "pageshow");
@@ -519,148 +651,201 @@ async function engineRun(name, origin) {
     checks,
   };
   try {
-    // Cycle 1: persisted restore with animating, paused and pending loaders.
-    await driver.goto(page({}));
+    if (!sizeOnly) {
+      // Cycle 1: persisted restore with animating, paused and pending loaders.
+      await driver.goto(page({}));
+      await waitFor(driver, ready);
+      const setup = await run(driver, setupRestore);
+      await driver.goto(`${origin}/blank`);
+      await delay(2000);
+      await driver.back();
+      const wasRestored = await waitFor(driver, restored, 10_000).catch(
+        () => false,
+      );
+      const result = await run(driver, afterRestore);
+      report.raw = { setup, result };
+      const pagehide = result.lifecycle.find(
+        (entry) => entry.type === "pagehide",
+      );
+      const pageshow = result.lifecycle.find(
+        (entry) => entry.type === "pageshow",
+      );
+      check(
+        "actual restoration: pageshow.persisted and surviving marker",
+        wasRestored &&
+          result.marker === setup.marker &&
+          pageshow?.persisted === true,
+        {
+          marker: result.marker === setup.marker,
+          pagehide: pagehide && { persisted: pagehide.persisted },
+          pageshow: pageshow && { persisted: pageshow.persisted },
+        },
+      );
+      check(
+        "no revocation at persisted pagehide or after restore",
+        pagehide?.persisted === true &&
+          pagehide.states.animating.status === "submitted" &&
+          result.states.animating.status === "submitted",
+        { atPagehide: pagehide?.states, afterRestore: result.states },
+      );
+      const continuity = bf1(result);
+      check(
+        "BF-1: the frozen interval contributes no logical time",
+        continuity.frozenMs >= 1500 &&
+          continuity.logicalGapMs >= 0 &&
+          Math.abs(continuity.excessMs) <= 100,
+        continuity,
+      );
+      check(
+        "pending initialization completes after restore",
+        result.states.pending.status === "pending" &&
+          result.completed.status === "submitted",
+        {
+          beforeRelease: result.states.pending,
+          completed: result.completed,
+          compilesAtSetup: setup.compiles,
+        },
+      );
+      const held = pauseHeld(result);
+      check(
+        "explicit pause preserved across restore",
+        result.states.paused.paused === true &&
+          held.heldElapsed.length === 1 &&
+          held.heldElapsed[0] >= held.lastBeforePause &&
+          Math.abs(held.resumeExcessMs) <= 50 &&
+          result.resumed.paused === false,
+        { afterRestore: result.states.paused, held, resumed: result.resumed },
+      );
+      check("no page errors", result.errors.length === 0, result.errors);
+
+      // Cycle 2: reduced motion changed while frozen is re-read at pageshow.
+      try {
+        await driver.goto(page({ cycle: "reduced" }));
+        await waitFor(driver, ready);
+        const reducedSetup = await run(driver, setupReduced);
+        await driver.goto(`${origin}/blank`);
+        await driver.reducedMotion(true);
+        await delay(1000);
+        await driver.back();
+        await waitFor(driver, restored, 10_000);
+        const reduced = await run(driver, afterReduced);
+        await driver.reducedMotion(false);
+        check(
+          "reduced motion re-read after restore",
+          reducedSetup.reduced === false &&
+            reducedSetup.samplesBeforeLeaving > 10 &&
+            reduced.marker === reducedSetup.marker &&
+            reduced.reduced === true &&
+            reduced.status.status === "submitted" &&
+            reduced.samplesInWindow === 0,
+          { setup: reducedSetup, after: { ...reduced, lifecycle: undefined } },
+        );
+      } catch (error) {
+        // Where the page ended up: restored, reloaded (no marker) or elsewhere.
+        const observed = await run(driver, pageState).catch((failure) => ({
+          unavailable: String(failure.message),
+        }));
+        check("reduced motion re-read after restore", false, {
+          blocked: error instanceof Unsupported,
+          reason: String(error.message),
+          observed,
+        });
+      }
+
+      // Cycle 3: reload is never cached; its pagehide is not persisted and
+      // must revoke. The listener records after the package's own listener.
+      await driver.goto(page({ cycle: "reload" }));
+      await waitFor(driver, ready);
+      const before = await run(driver, setupNonPersisted);
+      await run(driver, reload);
+      await delay(500);
+      await waitFor(driver, ready);
+      const nonPersisted = await run(driver, afterNonPersisted);
+      check(
+        "non-persisted pagehide revokes",
+        before.status === "submitted" &&
+          nonPersisted.record?.persisted === false &&
+          nonPersisted.record?.status === "destroyed" &&
+          nonPersisted.marker !== before.marker,
+        { trigger: "reload", before, after: nonPersisted },
+      );
+
+      // Informative: whether the engine caches a Cache-Control: no-store page.
+      // Either way the package must revoke exactly when pagehide is not persisted.
+      await driver.goto(page({ cache: "no-store" }));
+      await waitFor(driver, ready);
+      const noStoreBefore = await run(driver, setupNonPersisted);
+      await driver.goto(`${origin}/blank`);
+      await delay(500);
+      await driver.back();
+      await delay(500);
+      await waitFor(driver, ready);
+      const noStore = await run(driver, afterNonPersisted);
+      const consistent =
+        noStore.record &&
+        (noStore.record.persisted
+          ? noStore.record.status === "submitted"
+          : noStore.record.status === "destroyed");
+      check(
+        "no-store navigation: revocation follows pagehide.persisted",
+        consistent,
+        {
+          cachedNoStorePage: noStore.record?.persisted ?? null,
+          before: noStoreBefore,
+          after: noStore,
+        },
+      );
+    }
+
+    // Phase 5B-R1 cycle: restore-time size revalidation (BF-1 re-read).
+    await driver.goto(page({ cycle: "size", mode: "inspect" }));
     await waitFor(driver, ready);
-    const setup = await run(driver, setupRestore);
+    const sizeSetup = await run(driver, setupSize);
     await driver.goto(`${origin}/blank`);
     await delay(2000);
     await driver.back();
-    const wasRestored = await waitFor(driver, restored, 10_000).catch(
+    const sizeRestored = await waitFor(driver, restored, 10_000).catch(
       () => false,
     );
-    const result = await run(driver, afterRestore);
-    report.raw = { setup, result };
-    const pagehide = result.lifecycle.find(
-      (entry) => entry.type === "pagehide",
+    const sized = await run(driver, afterSize);
+    report.size = { setup: sizeSetup, after: sized };
+    const sizeShow = sized.lifecycle.find((entry) => entry.type === "pageshow");
+    check(
+      "R1 size cycle: actual restoration",
+      sizeRestored &&
+        sized.marker === sizeSetup.marker &&
+        sizeShow?.persisted === true,
+      { marker: sized.marker === sizeSetup.marker, pageshow: sizeShow ?? null },
     );
-    const pageshow = result.lifecycle.find(
-      (entry) => entry.type === "pageshow",
+    const { changed, zero, same } = sized.result;
+    check(
+      "R1 size cycle: changed size, first restored presentation uses current dimensions",
+      changed.firstAttached !== null &&
+        changed.settled.attached &&
+        changed.firstAttached.width === changed.settled.width &&
+        changed.settled.width !== sizeSetup.before.changed &&
+        changed.status === "submitted",
+      { before: sizeSetup.before.changed, ...changed },
     );
     check(
-      "actual restoration: pageshow.persisted and surviving marker",
-      wasRestored &&
-        result.marker === setup.marker &&
-        pageshow?.persisted === true,
-      {
-        marker: result.marker === setup.marker,
-        pagehide: pagehide && { persisted: pagehide.persisted },
-        pageshow: pageshow && { persisted: pageshow.persisted },
-      },
+      "R1 size cycle: zero size, no presentation after restore",
+      zero.attachedAfterRestore === 0 &&
+        !zero.settled.attached &&
+        zero.status === "suspended",
+      { before: sizeSetup.before.zero, ...zero },
     );
     check(
-      "no revocation at persisted pagehide or after restore",
-      pagehide?.persisted === true &&
-        pagehide.states.animating.status === "submitted" &&
-        result.states.animating.status === "submitted",
-      { atPagehide: pagehide?.states, afterRestore: result.states },
-    );
-    const continuity = bf1(result);
-    check(
-      "BF-1: the frozen interval contributes no logical time",
-      continuity.frozenMs >= 1500 &&
-        continuity.logicalGapMs >= 0 &&
-        Math.abs(continuity.excessMs) <= 100,
-      continuity,
+      "R1 size cycle: unchanged size, restored presentation keeps its size",
+      same.firstAttached !== null &&
+        same.firstAttached.width === sizeSetup.before.same &&
+        same.settled.width === sizeSetup.before.same &&
+        same.status === "submitted",
+      { before: sizeSetup.before.same, ...same },
     );
     check(
-      "pending initialization completes after restore",
-      result.states.pending.status === "pending" &&
-        result.completed.status === "submitted",
-      {
-        beforeRelease: result.states.pending,
-        completed: result.completed,
-        compilesAtSetup: setup.compiles,
-      },
-    );
-    const held = pauseHeld(result);
-    check(
-      "explicit pause preserved across restore",
-      result.states.paused.paused === true &&
-        held.heldElapsed.length === 1 &&
-        held.heldElapsed[0] >= held.lastBeforePause &&
-        Math.abs(held.resumeExcessMs) <= 50 &&
-        result.resumed.paused === false,
-      { afterRestore: result.states.paused, held, resumed: result.resumed },
-    );
-    check("no page errors", result.errors.length === 0, result.errors);
-
-    // Cycle 2: reduced motion changed while frozen is re-read at pageshow.
-    try {
-      await driver.goto(page({ cycle: "reduced" }));
-      await waitFor(driver, ready);
-      const reducedSetup = await run(driver, setupReduced);
-      await driver.goto(`${origin}/blank`);
-      await driver.reducedMotion(true);
-      await delay(1000);
-      await driver.back();
-      await waitFor(driver, restored, 10_000);
-      const reduced = await run(driver, afterReduced);
-      await driver.reducedMotion(false);
-      check(
-        "reduced motion re-read after restore",
-        reducedSetup.reduced === false &&
-          reducedSetup.samplesBeforeLeaving > 10 &&
-          reduced.marker === reducedSetup.marker &&
-          reduced.reduced === true &&
-          reduced.status.status === "submitted" &&
-          reduced.samplesInWindow === 0,
-        { setup: reducedSetup, after: { ...reduced, lifecycle: undefined } },
-      );
-    } catch (error) {
-      // Where the page ended up: restored, reloaded (no marker) or elsewhere.
-      const observed = await run(driver, pageState).catch((failure) => ({
-        unavailable: String(failure.message),
-      }));
-      check("reduced motion re-read after restore", false, {
-        blocked: error instanceof Unsupported,
-        reason: String(error.message),
-        observed,
-      });
-    }
-
-    // Cycle 3: reload is never cached; its pagehide is not persisted and
-    // must revoke. The listener records after the package's own listener.
-    await driver.goto(page({ cycle: "reload" }));
-    await waitFor(driver, ready);
-    const before = await run(driver, setupNonPersisted);
-    await run(driver, reload);
-    await delay(500);
-    await waitFor(driver, ready);
-    const nonPersisted = await run(driver, afterNonPersisted);
-    check(
-      "non-persisted pagehide revokes",
-      before.status === "submitted" &&
-        nonPersisted.record?.persisted === false &&
-        nonPersisted.record?.status === "destroyed" &&
-        nonPersisted.marker !== before.marker,
-      { trigger: "reload", before, after: nonPersisted },
-    );
-
-    // Informative: whether the engine caches a Cache-Control: no-store page.
-    // Either way the package must revoke exactly when pagehide is not persisted.
-    await driver.goto(page({ cache: "no-store" }));
-    await waitFor(driver, ready);
-    const noStoreBefore = await run(driver, setupNonPersisted);
-    await driver.goto(`${origin}/blank`);
-    await delay(500);
-    await driver.back();
-    await delay(500);
-    await waitFor(driver, ready);
-    const noStore = await run(driver, afterNonPersisted);
-    const consistent =
-      noStore.record &&
-      (noStore.record.persisted
-        ? noStore.record.status === "submitted"
-        : noStore.record.status === "destroyed");
-    check(
-      "no-store navigation: revocation follows pagehide.persisted",
-      consistent,
-      {
-        cachedNoStorePage: noStore.record?.persisted ?? null,
-        before: noStoreBefore,
-        after: noStore,
-      },
+      "R1 size cycle: no page errors",
+      sized.errors.length === 0,
+      sized.errors,
     );
   } catch (error) {
     check("driver run", false, String(error?.stack ?? error));

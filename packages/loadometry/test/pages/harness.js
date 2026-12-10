@@ -362,7 +362,8 @@ async function load() {
     harness.shadows = shadows;
   }
   if (modes.has("fault")) {
-    // Fails `remaining` writes of `property` after letting `after` through.
+    // Fails `remaining` writes of `property` after letting `after` through;
+    // an optional `match(value)` restricts the writes that count.
     const fault = {
       property: "",
       mode: "skip",
@@ -380,6 +381,7 @@ async function load() {
         if (
           fault.remaining > 0 &&
           name === fault.property &&
+          (fault.match === undefined || fault.match(value)) &&
           fault.after-- <= 0
         ) {
           fault.remaining--;

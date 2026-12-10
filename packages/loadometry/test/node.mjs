@@ -187,6 +187,25 @@ await check(
         }),
       ),
       "options null (A)": code(() => L.createLoader(null)),
+      // Phase 5B-R1: a missing own container is an options-shape failure.
+      "container missing (A > B)": code(() =>
+        L.createLoader({ config: { preset: "orbit" } }),
+      ),
+      "container inherited (A > B)": code(() =>
+        L.createLoader(
+          Object.assign(Object.create({ container: {} }), {
+            config: { preset: "orbit" },
+          }),
+        ),
+      ),
+      "container accessor (A > B)": code(() =>
+        L.createLoader(
+          Object.defineProperty({ config: { preset: "orbit" } }, "container", {
+            enumerable: true,
+            get: () => ({}),
+          }),
+        ),
+      ),
     };
     const expected = {
       "valid config, container undefined": "unsupported-environment",
@@ -195,6 +214,9 @@ await check(
       "invalid config (A > B)": "invalid-config",
       "unsupported config (A > B)": "unsupported-config",
       "options null (A)": "invalid-config",
+      "container missing (A > B)": "invalid-config",
+      "container inherited (A > B)": "invalid-config",
+      "container accessor (A > B)": "invalid-config",
     };
     for (const [row, value] of Object.entries(expected))
       expect(rows[row] === value, row, rows[row]);

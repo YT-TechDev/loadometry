@@ -1,14 +1,24 @@
 // Phase 5B packed-package browser acceptance (docs/phase-5b-plan.md items
-// 1, 2, 3, 5, 6 and 8). Loads the extracted packed tarball; the acceptance
+// 1, 2, 3, 5, 6 and 8, with the Phase 5B-R1 regressions under items 1, 2, 7
+// and 8; item 7 here is only the synthetic restore check, the real BFCache
+// runs are bfcache.mjs). Loads the extracted packed tarball; the acceptance
 // build with the test probe is used only where the plan requires a test build.
 // Usage: node packages/loadometry/test/acceptance.mjs
-//   [--engines chromium,firefox,webkit] [--items 1,2,3,5,6,8]
-//   [--baseline <pre-S-1 bundle>] [--out <results.json>]
+//   [--engines chromium,firefox,webkit] [--items 1,2,3,5,6,7,8]
+//   [--baseline <pre-S-1 bundle>] [--out <results.json>] [--r1-only]
+// --r1-only runs only the Phase 5B-R1 regression groups of remediation.mjs.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { expect, open, presets, recorder, screenshotInk } from "./common.mjs";
 import { iframeItems } from "./iframe.mjs";
 import { extracted, requireWeb } from "./package.mjs";
+import {
+  admissionChecks,
+  capabilityChecks,
+  publicationChecks,
+  restoreSizeChecks,
+  revocationChecks,
+} from "./remediation.mjs";
 import { startServer } from "./server.mjs";
 import { strictCspItems } from "./strict-csp.mjs";
 
@@ -19,9 +29,12 @@ const option = (name, fallback) => {
   return index < 0 ? fallback : args[index + 1];
 };
 const engines = option("--engines", "chromium,firefox,webkit").split(",");
-const items = new Set(option("--items", "1,2,3,5,6,8").split(",").map(Number));
+const items = new Set(
+  option("--items", "1,2,3,5,6,7,8").split(",").map(Number),
+);
 const baseline = option("--baseline", undefined);
 const outFile = option("--out", undefined);
+const r1Only = args.includes("--r1-only");
 
 async function apiItems(check, context, origin) {
   await check(
@@ -821,18 +834,29 @@ async function run() {
         const context = await browser.newContext({
           viewport: { width: 1000, height: 700 },
         });
-        if (items.has(1)) await apiItems(check, context, origin);
-        if (items.has(2)) await enrollmentItems(check, context, origin);
-        if (items.has(3) && name === "chromium")
+        if (items.has(1)) {
+          if (!r1Only) await apiItems(check, context, origin);
+          await admissionChecks(check, context, origin);
+        }
+        if (items.has(2)) {
+          if (!r1Only) await enrollmentItems(check, context, origin);
+          await capabilityChecks(check, context, origin);
+          await revocationChecks(check, context, origin);
+        }
+        if (items.has(7)) await restoreSizeChecks(check, context, origin);
+        if (!r1Only && items.has(3) && name === "chromium")
           await p8Items(check, context, origin);
-        if (items.has(5)) await trustItems(check, context, origin);
-        if (items.has(6))
+        if (!r1Only && items.has(5)) await trustItems(check, context, origin);
+        if (!r1Only && items.has(6))
           await iframeItems(check, context, origin, crossOrigin);
         await context.close();
-        if (items.has(8))
-          await strictCspItems(check, browser, origin, {
-            baseline: Boolean(baseline),
-          });
+        if (items.has(8)) {
+          if (!r1Only)
+            await strictCspItems(check, browser, origin, {
+              baseline: Boolean(baseline),
+            });
+          await publicationChecks(check, browser, origin);
+        }
       } finally {
         await browser.close();
       }
