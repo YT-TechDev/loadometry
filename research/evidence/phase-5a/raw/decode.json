@@ -1,0 +1,71 @@
+{
+  "chromium": {
+    "version": "145.0.7632.6",
+    "atob + captured charCodeAt": {
+      "bytes": 36589,
+      "firstMs": 0.9,
+      "laterMedianMs": 0.3
+    },
+    "atob + direct charCodeAt": {
+      "bytes": 36589,
+      "firstMs": 0.9,
+      "laterMedianMs": 0.1
+    },
+    "lookup table": {
+      "bytes": 36589,
+      "firstMs": 1.2,
+      "laterMedianMs": 0.1
+    },
+    "Uint8Array.fromBase64": {
+      "bytes": 36589,
+      "firstMs": 0.4,
+      "laterMedianMs": 0
+    }
+  },
+  "firefox": {
+    "version": "146.0.1",
+    "atob + captured charCodeAt": {
+      "bytes": 36589,
+      "firstMs": 2,
+      "laterMedianMs": 0
+    },
+    "atob + direct charCodeAt": {
+      "bytes": 36589,
+      "firstMs": 2,
+      "laterMedianMs": 0
+    },
+    "lookup table": {
+      "bytes": 36589,
+      "firstMs": 2,
+      "laterMedianMs": 0
+    },
+    "Uint8Array.fromBase64": {
+      "bytes": 36589,
+      "firstMs": 2,
+      "laterMedianMs": 0
+    }
+  },
+  "webkit": {
+    "version": "26.0",
+    "atob + captured charCodeAt": {
+      "bytes": 36589,
+      "firstMs": 4,
+      "laterMedianMs": 2
+    },
+    "atob + direct charCodeAt": {
+      "bytes": 36589,
+      "firstMs": 3,
+      "laterMedianMs": 0
+    },
+    "lookup table": {
+      "bytes": 36589,
+      "firstMs": 2,
+      "laterMedianMs": 0
+    },
+    "Uint8Array.fromBase64": {
+      "bytes": 36589,
+      "firstMs": 0,
+      "laterMedianMs": 0
+    }
+  }
+}

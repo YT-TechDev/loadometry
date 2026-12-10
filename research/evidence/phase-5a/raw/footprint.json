@@ -1,0 +1,62 @@
+{
+  "wasm": {
+    "sha256": "74eec1b7c44426943227b6d49734cde1de5659bc93d5245190b12a40a9489ef1",
+    "raw": 36589,
+    "gzip": 16380,
+    "brotli": 14219
+  },
+  "base64Literal": {
+    "raw": 48790,
+    "gzip": 21620,
+    "brotli": 19635
+  },
+  "packages": {
+    "embedded": {
+      "raw": 96992,
+      "gzip": 40106,
+      "brotli": 35671
+    },
+    "embedded-unminified": {
+      "raw": 148292,
+      "gzip": 46421,
+      "brotli": 40630
+    },
+    "external": {
+      "raw": 48211,
+      "gzip": 18192,
+      "brotli": 15958
+    },
+    "external-unminified": {
+      "raw": 99523,
+      "gzip": 24396,
+      "brotli": 20855
+    }
+  },
+  "tarballs": {
+    "embedded": {
+      "size": 43044,
+      "unpackedSize": 104572,
+      "files": [
+        "LICENSE 1061",
+        "README.md 66",
+        "dist/index.d.ts 5989",
+        "dist/index.js 96992",
+        "package.json 464"
+      ],
+      "sha256": "7c79f8284d193af9572901af7bb03fb8109de96a926ad53d97866c2fe8de47c4"
+    },
+    "external": {
+      "size": 37420,
+      "unpackedSize": 92380,
+      "files": [
+        "LICENSE 1061",
+        "README.md 66",
+        "dist/index.d.ts 5989",
+        "dist/index.js 48211",
+        "dist/loadometry.wasm 36589",
+        "package.json 464"
+      ],
+      "sha256": "fb5712136c0ea8b4c2ba0a1f6797ec05fea6b226391156fd94156fe52c1057f0"
+    }
+  }
+}

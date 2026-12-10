@@ -49,9 +49,9 @@ Preserve the existing Block evaluator and fixed-view SVG path without weakening 
 
 | Area | Direction |
 | --- | --- |
-| Public configuration and API | Decide supported public types, catalog, and compatibility contract |
-| Renderer | [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) (Proposed) proposes retaining SVG/CSS for v0.1.0 based on D4 software measurements; Canvas 2D for catalog presets is a deferred contingency |
-| Delivery | Decide Wasm loading, CSP, package entry and the supported public integration profile. D4 measured per-activation compilation and a factory-scoped module candidate for this decision |
+| Public configuration and API | **Proposed:** [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md) and the [public API specification](specifications/public-api-5a.md): an ordinary ESM entry under a trusted-application-realm profile (B) with first-use enrollment and no R3 claim before it; three exports and one typed error. R3 remains the private fixture path |
+| Renderer | **Accepted:** [ADR-0007](decisions/ADR-0007-renderer-runtime-direction.md) Option A retains SVG/CSS for all six presets in v0.1.0. Canvas 2D for catalog presets is a deferred research candidate; shared WebGL2 is not adopted |
+| Delivery | **Proposed:** [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md): one ESM-only package with embedded Wasm, per-activation compilation (module sharing failed its preregistered criterion in Chromium), `'wasm-unsafe-eval'` as the CSP requirement, capability-based browser support (no shipping-browser claim before Phase 6) and a path-independent release Wasm build. The current inline-style dependency fails silently under strict `style-src`; the proposed S-1 surface amendment is part of the recommended Phase 5B implementation |
 
 Shared WebGL2 is not adopted. The archived [Phase 4D-C1 shared-renderer experiment](../research/experiments/shared-renderer/README.md) reports a one-context experiment with promising small workloads but degraded frame intervals at larger counts. Its evidence is software-browser-only and does not establish performance on physical GPUs, nor a general renderer ranking. Do not turn this into a prerequisite for another open-ended renderer benchmark.
 

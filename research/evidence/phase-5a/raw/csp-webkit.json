@@ -1,0 +1,1196 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "runs": {
+    "embedded none": {
+      "variant": "embedded",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "embedded default-self": {
+      "variant": "embedded",
+      "violations": [
+        "style-src-attr inline",
+        "style-src-elem inline"
+      ],
+      "presets": {
+        "block": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "orbit": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "helix": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "crystal": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "wave": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "particle": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": false,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": false
+      },
+      "identicalToNoPolicy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pageErrors": []
+    },
+    "embedded wasm-strict-style": {
+      "variant": "embedded",
+      "violations": [
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-elem inline"
+      ],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 0,
+          "height": 0
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        }
+      },
+      "runtimeViolations": [
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline"
+      ],
+      "styleMechanisms": {
+        "setAttribute(style)": false,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": false
+      },
+      "identicalToNoPolicy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "embedded wasm-style-attr": {
+      "variant": "embedded",
+      "violations": [
+        "style-src-elem inline"
+      ],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": false
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "embedded wasm-style-inline": {
+      "variant": "embedded",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "embedded no-connect": {
+      "variant": "embedded",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "embedded trusted-types": {
+      "variant": "embedded",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "external none": {
+      "variant": "external",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "external default-self": {
+      "variant": "external",
+      "violations": [
+        "style-src-attr inline",
+        "style-src-elem inline"
+      ],
+      "presets": {
+        "block": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "orbit": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "helix": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "crystal": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "wave": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "particle": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": false,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": false
+      },
+      "identicalToNoPolicy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pageErrors": []
+    },
+    "external wasm-strict-style": {
+      "variant": "external",
+      "violations": [
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-elem inline"
+      ],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 0,
+          "height": 0
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "inline",
+          "pointerEvents": "auto",
+          "width": 96,
+          "height": 20
+        }
+      },
+      "runtimeViolations": [
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline",
+        "style-src-attr inline"
+      ],
+      "styleMechanisms": {
+        "setAttribute(style)": false,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": false
+      },
+      "identicalToNoPolicy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "external wasm-style-attr": {
+      "variant": "external",
+      "violations": [
+        "style-src-elem inline"
+      ],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": false
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "external wasm-style-inline": {
+      "variant": "external",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    },
+    "external no-connect": {
+      "variant": "external",
+      "violations": [
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm"
+      ],
+      "presets": {
+        "block": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "orbit": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "helix": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "crystal": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "wave": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        },
+        "particle": {
+          "status": "failed",
+          "error": "initialization",
+          "mounted": false,
+          "display": null,
+          "pointerEvents": null,
+          "width": null,
+          "height": null
+        }
+      },
+      "runtimeViolations": [
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm",
+        "connect-src http://127.0.0.1:34773/pkg/external/dist/loadometry.wasm"
+      ],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pageErrors": []
+    },
+    "external trusted-types": {
+      "variant": "external",
+      "violations": [],
+      "presets": {
+        "block": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "orbit": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "helix": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "crystal": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "wave": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        },
+        "particle": {
+          "status": "submitted",
+          "error": null,
+          "mounted": true,
+          "display": "block",
+          "pointerEvents": "none",
+          "width": 96,
+          "height": 96
+        }
+      },
+      "runtimeViolations": [],
+      "styleMechanisms": {
+        "setAttribute(style)": true,
+        "style.cssText": true,
+        "style.setProperty": true,
+        "adoptedStyleSheets (constructed)": true,
+        "shadow <style> element": true
+      },
+      "identicalToNoPolicy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "pageErrors": []
+    }
+  }
+}

@@ -1,0 +1,714 @@
+{
+  "tools": {
+    "vite": "8.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "package": "embedded prototype tarball",
+  "engines": {
+    "chromium": {
+      "version": "145.0.7632.6",
+      "vite build (production)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 6,
+            "handles": 1,
+            "log": [
+              "create #1 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 31,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 10,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 15
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 28
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 26
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 1,
+            "sameContainerAsPrevious": false,
+            "ms": 14
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 submitted",
+          "create #2 crystal",
+          "destroy #2 suspended",
+          "create #3 crystal",
+          "destroy #3 pending",
+          "create #4 particle"
+        ],
+        "playwrightPageErrors": []
+      },
+      "vite dev (StrictMode)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 26,
+            "handles": 2,
+            "log": [
+              "create #1 orbit",
+              "destroy #1 suspended",
+              "create #2 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 26,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 2,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 15
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 37
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 26
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 2,
+            "sameContainerAsPrevious": true,
+            "ms": 14
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 suspended",
+          "create #2 orbit",
+          "destroy #2 submitted",
+          "create #3 crystal",
+          "destroy #3 suspended",
+          "create #4 crystal",
+          "destroy #4 suspended",
+          "create #5 crystal",
+          "destroy #5 suspended",
+          "create #6 crystal",
+          "destroy #6 pending",
+          "create #7 particle",
+          "destroy #7 suspended",
+          "create #8 particle"
+        ],
+        "playwrightPageErrors": []
+      }
+    },
+    "firefox": {
+      "version": "146.0.1",
+      "vite build (production)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 4,
+            "handles": 1,
+            "log": [
+              "create #1 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 25,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 14,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 27
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 40
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 37
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 1,
+            "sameContainerAsPrevious": false,
+            "ms": 15
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 submitted",
+          "create #2 crystal",
+          "destroy #2 suspended",
+          "create #3 crystal",
+          "destroy #3 pending",
+          "create #4 particle"
+        ],
+        "playwrightPageErrors": []
+      },
+      "vite dev (StrictMode)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 14,
+            "handles": 2,
+            "log": [
+              "create #1 orbit",
+              "destroy #1 suspended",
+              "create #2 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 27,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 2,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 14
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 25
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 27
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 2,
+            "sameContainerAsPrevious": true,
+            "ms": 35
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 suspended",
+          "create #2 orbit",
+          "destroy #2 submitted",
+          "create #3 crystal",
+          "destroy #3 suspended",
+          "create #4 crystal",
+          "destroy #4 suspended",
+          "create #5 crystal",
+          "destroy #5 suspended",
+          "create #6 crystal",
+          "destroy #6 pending",
+          "create #7 particle",
+          "destroy #7 suspended",
+          "create #8 particle"
+        ],
+        "playwrightPageErrors": []
+      }
+    },
+    "webkit": {
+      "version": "26.0",
+      "vite build (production)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 37,
+            "handles": 1,
+            "log": [
+              "create #1 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 29,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 2,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 41
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 28
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 42
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 1,
+            "sameContainerAsPrevious": false,
+            "ms": 39
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 submitted",
+          "create #2 crystal",
+          "destroy #2 suspended",
+          "create #3 crystal",
+          "destroy #3 pending",
+          "create #4 particle"
+        ],
+        "playwrightPageErrors": []
+      },
+      "vite dev (StrictMode)": {
+        "cases": {
+          "1 initial busy": {
+            "pass": true,
+            "ms": 27,
+            "handles": 2,
+            "log": [
+              "create #1 orbit",
+              "destroy #1 suspended",
+              "create #2 orbit"
+            ]
+          },
+          "2 preset change while busy": {
+            "pass": true,
+            "ms": 17,
+            "statusRightAfterChange": "suspended",
+            "childrenRightAfterChange": 0,
+            "sameHandle": true,
+            "final": {
+              "status": "submitted",
+              "preset": "wave",
+              "mount": "wave"
+            }
+          },
+          "3 same-preset change while busy": {
+            "pass": true,
+            "ms": 2,
+            "final": {
+              "status": "submitted",
+              "speed": 2,
+              "amplitude": 1.2
+            }
+          },
+          "4 change while hidden": {
+            "pass": true,
+            "hiddenRightAfterHide": {
+              "status": "hidden",
+              "children": 0
+            },
+            "whileHiddenAfterConfigure": {
+              "status": "hidden",
+              "children": 0,
+              "preset": "helix"
+            },
+            "showMs": 22
+          },
+          "5 busy transitions": {
+            "pass": true,
+            "withdrawals": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "finalMs": 29
+          },
+          "8 invalid configuration": {
+            "pass": true,
+            "reported": [
+              "LoaderError:invalid-config",
+              "LoaderError:unsupported-config"
+            ],
+            "retained": "helix",
+            "status": "submitted",
+            "recoveredMs": 26
+          },
+          "6 unmount during initialization": {
+            "pass": true,
+            "beforeInitialization": {
+              "statusAtUnmount": "suspended",
+              "afterUnmount": "destroyed"
+            },
+            "duringInitialization": {
+              "seen": [
+                "suspended",
+                "pending"
+              ],
+              "statusAtUnmount": "pending",
+              "afterUnmount": "destroyed"
+            },
+            "attempts": 1,
+            "childrenAfter": 0,
+            "cleanupDiagnostics": 0
+          },
+          "7 remount and container reuse": {
+            "pass": true,
+            "newHandles": 2,
+            "sameContainerAsPrevious": true,
+            "ms": 41
+          }
+        },
+        "pageErrors": [],
+        "log": [
+          "create #1 orbit",
+          "destroy #1 suspended",
+          "create #2 orbit",
+          "destroy #2 submitted",
+          "create #3 crystal",
+          "destroy #3 suspended",
+          "create #4 crystal",
+          "destroy #4 suspended",
+          "create #5 crystal",
+          "destroy #5 suspended",
+          "create #6 crystal",
+          "destroy #6 pending",
+          "create #7 particle",
+          "destroy #7 suspended",
+          "create #8 particle"
+        ],
+        "playwrightPageErrors": []
+      }
+    }
+  },
+  "legacyControl": {
+    "chromium": {
+      "presetChangeWhileBusy": {
+        "status": "hidden",
+        "preset": "wave",
+        "children": 0
+      },
+      "handlesCreatedByPresetChange": 1,
+      "geometryApplied": false,
+      "defectReproduced": true,
+      "log": [
+        "create #1 orbit",
+        "destroy #1 suspended",
+        "create #2 orbit",
+        "destroy #2 submitted",
+        "create #3 wave"
+      ]
+    },
+    "firefox": {
+      "presetChangeWhileBusy": {
+        "status": "hidden",
+        "preset": "wave",
+        "children": 0
+      },
+      "handlesCreatedByPresetChange": 1,
+      "geometryApplied": false,
+      "defectReproduced": true,
+      "log": [
+        "create #1 orbit",
+        "destroy #1 suspended",
+        "create #2 orbit",
+        "destroy #2 submitted",
+        "create #3 wave"
+      ]
+    },
+    "webkit": {
+      "presetChangeWhileBusy": {
+        "status": "hidden",
+        "preset": "wave",
+        "children": 0
+      },
+      "handlesCreatedByPresetChange": 1,
+      "geometryApplied": false,
+      "defectReproduced": true,
+      "log": [
+        "create #1 orbit",
+        "destroy #1 suspended",
+        "create #2 orbit",
+        "destroy #2 submitted",
+        "create #3 wave"
+      ]
+    }
+  }
+}

@@ -1,8 +1,22 @@
 # ADR-0007 — v0.1.0 renderer and runtime direction
 
-Status: Proposed. Owner approval required. Scope: Phase 4D-D4 / v0.1.0. No existing decision is superseded.
+Status: **Accepted** (Option A). Scope: v0.1.0 renderer direction, proposed in Phase 4D-D4. No existing decision is superseded.
 
-## Decision proposal
+## Adoption record
+
+The Owner approved Option A and the integration of [PR #16](https://github.com/YT-TechDev/loadometry/pull/16). The merge commit `d94b65c73fc9ccc9663215aa7b6bed607f09ddfa` (tree `4a557b17b6b3844ba47ea2e9b4572c8d83b4a1ed`, 2026-12-10 JST) records: "Owner-approved Option A: retain SVG/CSS for all six presets in v0.1.0." The reviewed tree kept the Proposed status, and its merge message deferred the status change to the next authorized increment. Phase 5A synchronizes that status only. The decision text below is the reviewed D4-R1 text, with the heading and the Owner-decision list updated to record the adoption.
+
+| Item | Status |
+| --- | --- |
+| Renderer for all six presets in v0.1.0 | SVG/CSS, as integrated (adopted) |
+| Rust Core, private Wasm computation, TypeScript Host | Retained (adopted) |
+| Per-slot Canvas 2D for the catalog presets | Deferred research candidate (not a v0.1.0 fallback) |
+| Shared WebGL2 | Not adopted |
+| Factory-scoped compiled-module sharing | Undecided; not adopted by this ADR |
+
+This adoption covers only the renderer direction. It does not adopt a public API, package entry, integration profile, Wasm delivery, module sharing, performance budget or supported instance count. D4 evidence and its qualification limitations are unchanged.
+
+## Decision
 
 **Option A: retain the existing SVG/CSS presentation for all six presets in v0.1.0.** Keep Block's fixed-view SVG, Orbit's opaque discs, the ordered marks for Helix, Wave and Particle, and Crystal's convex facets. Retain the Rust Core, private Wasm boundary, TypeScript Host and R3 bootstrap unchanged. D4 adopts no production code change.
 
@@ -39,11 +53,11 @@ Unverified hypothesis: Canvas savings may differ on hardware-accelerated physica
 
 Rust Core keeps motion semantics, geometry, tracks, projection and visibility decisions. The private Wasm binding keeps its bounded outputs and per-activation evaluator ownership. The Host keeps clock, scheduling, validation, generations, revisions, ledger and diagnostics. String staging, freshness checks, synchronous withdrawal and the R3 trust assumptions are unchanged. D2Q-N01 and D3Q-N01 remain open as recorded: no epsilon contact and no domain restriction. The dark-background contrast observations, the Wasm artifact's binary reproducibility, physical-device performance and supported instance counts are also unresolved.
 
-## Owner decisions requested
+## Owner decisions
 
-1. Adopt Option A for v0.1.0, or select another option.
-2. Whether Phase 6 physical-device qualification should also measure the catalog-only Canvas 2D research surface as a contingency.
-3. Whether the Phase 5 Wasm delivery decision should consider the factory-scoped compiled-module amendment.
-4. Whether v0.1.0 documentation should state a recommended moving-instance count once physical-device evidence exists. D4 does not establish a supported limit.
+1. **Decided:** Option A is adopted for v0.1.0.
+2. Open: whether Phase 6 physical-device qualification should also measure the catalog-only Canvas 2D research surface as a contingency.
+3. Open: adoption of the factory-scoped compiled-module amendment. The Phase 5A task authorized its evaluation for the Wasm delivery decision; evaluation is not adoption.
+4. Open: whether v0.1.0 documentation should state a recommended moving-instance count once physical-device evidence exists. D4 does not establish a supported limit.
 
 Production and release remain NOT QUALIFIED.

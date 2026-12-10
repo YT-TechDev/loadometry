@@ -1,13 +1,15 @@
 # API and configuration foundation
 
-**Proposed** for v0.1.0. The private D3 candidate implements the initial catalog of six presets. Public exports and delivery remain open. [D3 integration boundary](#d3-integration-boundary)
+**Proposed** for v0.1.0. The private D3 candidate implements the initial catalog of six presets. The public entry, integration profile and Wasm delivery are proposed in [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md), [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) and the [public API specification](specifications/public-api-5a.md); none is adopted. [D3 integration boundary](#d3-integration-boundary)
 
 ## Developer experience
 
 Use a preset with defaults or reuse a JSON-compatible configuration exported from the playground. Keep the DOM, callbacks, renderer selection and runtime state outside serialized motion data. [Private motion playground](development.md#private-motion-playground)
 
 ```ts
-// Illustrative API; the public module entry and bootstrap are not yet adopted.
+// Proposed public entry (ADR-0008); not adopted or published.
+import { createLoader } from "loadometry";
+
 const loader = createLoader({
   container: element,
   config: { preset: "orbit" },
@@ -117,6 +119,8 @@ declare function createLoader(options: LoaderOptions): Loader;
 ```
 
 These sketches describe the proposed public API. The private types and validator enforce the capability matrix and exclude other presets' geometry fields. [D3 integration boundary](#d3-integration-boundary)
+
+The Phase 5A [public API specification](specifications/public-api-5a.md) refines this sketch: no `material` in v0.1.0, no `cleanup` error code, a new `unsupported-environment` code, `LoaderFailureCode` for failed activations, a normalized `getConfig()` result, Block without `camera`, and public `getDiagnostics()` and `normalizeConfig()`. [Differences](specifications/public-api-5a.md#differences-from-the-api-foundation)
 
 ## JSON format
 
