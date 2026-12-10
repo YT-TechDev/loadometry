@@ -169,6 +169,7 @@ export interface Loader {
 }
 
 export declare class LoaderError extends Error {
+  constructor(code: LoaderErrorCode, message: string);
   readonly name: "LoaderError";
   readonly code: LoaderErrorCode;
 }
@@ -243,6 +244,8 @@ All methods are synchronous and return `undefined` except the getters. No method
 After `destroy()`, or after the package instance is revoked (which destroys every live handle), `getConfig`, `getState`, `getDiagnostics`, `hide` and `destroy` remain usable; `show`, `pause`, `resume`, `reset` and `configure` throw `destroyed`. The detailed transitions, delay and reduced-motion rules are the [lifecycle table](../api.md#lifecycle-and-updates) and the D2 contract.
 
 ## Errors
+
+Phase 5E makes the constructor explicit as an Owner-approved pre-release correction. Direct construction takes `new LoaderError(code, message)` with a listed `LoaderErrorCode` and a primitive string. It sets `name` to `"LoaderError"`, preserves the supplied `message` and exposes `code` as an enumerable, non-writable, non-configurable own property. A missing or invalid argument throws a native `TypeError` without coercion. The inherited Error-style constructor is no longer supported.
 
 | Code | Thrown synchronously by | Reported by `getState().error` |
 | --- | --- | --- |

@@ -38,7 +38,7 @@ Simplest use: `{ preset: "helix" }`. Every field you omit takes its default.
 | | `gap` | 0.75 | 0 – 4 |
 | `orbit` | `count` | 8 | integer 1 – 32 |
 | | `radius` | 1.5 | 0.25 – 3 |
-| | `size` | 0.25 | 0.05 – 0.5, and both `size ≤ radius / 2` and `size < radius × sin(π / count)` so the spheres stay disjoint |
+| | `size` | 0.25 | 0.05 – 0.5, subject to the spacing rules below |
 | `helix` | `count` | 12 | integer 2 – 32 |
 | | `turns` | 2 | 1 – 4 |
 | | `radius` | 1 | 0.25 – 3 |
@@ -51,6 +51,8 @@ Simplest use: `{ preset: "helix" }`. Every field you omit takes its default.
 | `particle` | `count` | 32 | integer 1 – 64 |
 | | `radius` | 1.5 | 0.25 – 3 |
 | | `seed` | 0 | integer 0 – 4294967295 |
+
+Orbit requires `size ≤ radius / 2` at every supported count. For `count ≥ 6`, it also requires `size < radius × lowerBound(sin(π / count))`. The cutoff uses a binary64 lower-bound table and rounds the product to nearest-even. Use `normalizeConfig` for the authoritative result near the boundary.
 
 Fields of another preset are rejected with `invalid-config`. A `camera` on Block, any `material`, and `repeat` on a path that does not close (`swing`, a partial `orbit`) are rejected with `unsupported-config`. Block uses `repeat` only when `gap` is `0`.
 

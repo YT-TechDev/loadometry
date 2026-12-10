@@ -157,7 +157,7 @@
         "size": {"type": "number", "minimum": 0.05, "maximum": 0.5, "default": 0.25}
       },
       "additionalProperties": false,
-      "description": "normalizeConfig also checks radius-relative sphere size and disjointness using the effective count, radius and size."
+      "description": "Using effective values, normalizeConfig requires size <= radius / 2 at every count. For count >= 6 it also requires size < radius times the binary64 lower bound of sin(pi / count), with the product rounded to nearest-even. normalizeConfig is authoritative near the boundary."
     },
     "helixObject": {
       "type": "object",

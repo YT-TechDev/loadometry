@@ -4,6 +4,8 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
+Phase 5E (pre-release contract corrections) starts from main `3e9e6ba53d56df88eeff59d40e2dc23964e312e0`, tree `0aebda92a9affec478e0ed9825daded0d85d4cde`, which integrated [PR #20](https://github.com/YT-TechDev/loadometry/pull/20) (Phase 5D). [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48596761880) succeeded.
+
 Phase 5D (AI-friendly distribution) starts from main `401cd594537ba77a59308cf5f47dd740cb20796d`, tree `c52d096f1754940966c9f27348534c10f2560215`, which integrated [PR #19](https://github.com/YT-TechDev/loadometry/pull/19) (Phase 5C). [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48587607482) succeeded.
 
 Phase 5C (developer experience and documentation) starts from main `757657f740b8a4902df565b1a36b019da01fb954`, tree `512ed6a65d7bee043bc26d302188bae0f5b24c40`, which integrated [PR #18](https://github.com/YT-TechDev/loadometry/pull/18) (Phase 5B). Its main CI succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48576755068) Phase 5B had started from main `c68301b5ef429c5b4f397cefb3283bf62af9bae6`, tree `0006bb8faacf7a3e1d359119c96e25be5337c027`, which integrated [PR #17](https://github.com/YT-TechDev/loadometry/pull/17); its main CI also succeeded. [Main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48487172533)
@@ -28,6 +30,8 @@ Phase 5C (developer experience and documentation) starts from main `757657f740b8
 
 - **Phase 5D** adds the [consumer agent entry point](../packages/loadometry/LOADOMETRY-AGENTS.md), offline reference and integration guides, and a Draft 2020-12 configuration schema to the private npm artifact. The runtime and public API are outside the phase scope. Website AI discovery files are deferred. The [qualification backlog](#qualification-backlog) remains open, including the blocked WebKit BFCache reduced-motion re-read deferred to Phase 6 and the undetermined Firefox restoration timeout. Production and release remain NOT QUALIFIED.
 
+- **Phase 5E** makes the [public LoaderError constructor](specifications/public-api-5a.md#errors) explicit and documents the implemented [Orbit spacing rule](guides/presets.md#shared-and-preset-specific-capabilities). The constructor correction changes the ESM and declarations, so Phase 5B runtime artifact identity does not apply to this build. The Phase 5D package allowlist and all Phase 6 qualification obligations still apply. Production and release remain NOT QUALIFIED.
+
 ## Proposed implementation order
 
 | Increment | Outcome and completion condition |
@@ -38,7 +42,7 @@ Phase 5C (developer experience and documentation) starts from main `757657f740b8
 | D2 · Motion composition | Independent playback and camera tracks, continuous rate changes, validated live editing and an interactive browser example |
 | D3 · Preset catalog | Remaining presets, meaningful customization, small-size previews and graceful unsupported-configuration behavior |
 | D4 · Renderer and runtime refinement | Select and improve the production path based on actual integrated workload and product needs |
-| 5 · Developer experience | 5A: public API, integration profile and delivery design (Adopted). 5B: unpublished package, packed-tarball acceptance and package-content checks per the [plan](phase-5b-plan.md) (integrated as [PR #18](https://github.com/YT-TechDev/loadometry/pull/18); Phase 5B-Q-R2-C READY WITH NOTES, item 14 PASS WITH NOTES). 5C: developer documentation and integration guides. 5D: offline package documentation and JSON configuration schema. Public-candidate Playground is deferred to Phase 6 |
+| 5 · Developer experience | 5A: public API, integration profile and delivery design (Adopted). 5B: unpublished package, packed-tarball acceptance and package-content checks per the [plan](phase-5b-plan.md) (integrated as [PR #18](https://github.com/YT-TechDev/loadometry/pull/18); Phase 5B-Q-R2-C READY WITH NOTES, item 14 PASS WITH NOTES). 5C: developer documentation and integration guides. 5D: offline package documentation and JSON configuration schema. 5E: explicit public error constructor and Orbit documentation correction. Public-candidate Playground is deferred to Phase 6 |
 | 6 · Release qualification | Resolve applicable remaining obligations, including the persistent public-candidate Playground, native and mobile Safari, the WebKit BFCache reduced-motion re-read, physical-device and real-network measurements, supported instance counts and actual-size visual and accessibility qualification; validate delivered artifacts and supported environments; obtain Owner approval for publication |
 
 This proposed sequencing emphasizes usable implementations over speculative optimization. Each increment must obey applicable accepted contracts and approved amendments. Renderer-specific correctness and lifecycle checks occur when that renderer is introduced, not solely at release. Do not imply that an unadopted API or renderer is a completed feature.

@@ -51,7 +51,9 @@ Import and `normalizeConfig` work on the server. Call `createLoader` after the b
 
 Avoid generating progress APIs, events, callbacks, preload, CommonJS imports, renderer selection, external Wasm URLs, color or material overrides, or a camera for Block. Keep the loader optional so an unsupported environment leaves application work usable.
 
-For JSON input, use the schema for editor feedback and always call `normalizeConfig` for authoritative validation. An admitted optional field may be omitted to use its default. Inspect `LoaderError.code` for rejection and `getState()` for an activation failure.
+For JSON input, use the schema for editor feedback and always call `normalizeConfig` for authoritative validation. An admitted optional field may be omitted to use its default. Orbit always requires `size ≤ radius / 2`; the additional strict binary64 lower-bound half-chord comparison applies from `count ≥ 6`. See the [Orbit spacing rule](./docs/presets.md#geometry). Inspect `LoaderError.code` for rejection and `getState()` for an activation failure.
+
+When constructing a `LoaderError` directly, pass a listed `LoaderErrorCode` followed by a primitive string message. Missing or invalid arguments throw native `TypeError` without coercion. The inherited Error-style constructor is no longer supported.
 
 ## Find the next section
 

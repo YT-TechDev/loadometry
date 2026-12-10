@@ -26,7 +26,7 @@ import { createLoader, normalizeConfig, LoaderError } from "loadometry";
 | --- | --- | --- |
 | `createLoader(options)` | function | Creates a hidden loader that owns one container |
 | `normalizeConfig(config)` | function | Validates a configuration and returns its normalized form. Works without a document |
-| `LoaderError` | class | The only error type the package throws |
+| `LoaderError` | class | Typed error for loader and configuration failures |
 
 There is no default export. The package also exports TypeScript types (`MotionConfig`, `NormalizedMotionConfig`, `Loader`, `LoaderOptions`, `LoaderState`, `LoaderStatus`, `LoaderErrorCode`, `LoaderFailureCode`, `LoaderDiagnostics`, `CleanupDiagnostic` and the configuration building blocks listed in the [specification](../specifications/public-api-5a.md#declarations)).
 
@@ -169,6 +169,8 @@ The validator accepts plain JSON-compatible own data. It rejects, with `invalid-
 
 TypeScript cannot express every runtime rule. Out-of-range numbers, Orbit disjointness, a zero axis and unknown keys on non-literal objects type-check and are rejected at runtime, so always handle `LoaderError`. See the [static and runtime differences](../specifications/public-api-5a.md#admission).
 
+Orbit requires `size ≤ radius / 2` at every supported count. For `count ≥ 6`, it also requires `size < radius × lowerBound(sin(π / count))`. The cutoff uses a binary64 lower-bound table and rounds the product to nearest-even. Use `normalizeConfig` for the authoritative result near the boundary.
+
 ### Normalized configuration
 
 `getConfig()` and `normalizeConfig()` return the same shape: `version: 1`, every applicable default made explicit, no `undefined` values, and no `camera` for Block. Passing a normalized snapshot back to `configure()` or `createLoader()` is valid.
@@ -195,7 +197,9 @@ try {
 
 ## Errors
 
-`LoaderError` extends `Error`, has `name === "LoaderError"` and a stable `code`. Messages are not part of the contract.
+`LoaderError` extends `Error`. Direct construction takes `new LoaderError(code, message)` with a listed `LoaderErrorCode` and a primitive string. It sets `name` to `"LoaderError"`, preserves the supplied `message` and exposes `code` as an enumerable, non-writable, non-configurable own property. A missing or invalid argument throws a native `TypeError` without coercion. The inherited Error-style constructor is no longer supported.
+
+Library-generated messages may change.
 
 | Code | Thrown by | Meaning |
 | --- | --- | --- |

@@ -184,7 +184,7 @@ Block uses the H-05 analytic view, H-06 fit and the mint palette. Its normalized
 | Preset | Private defaults and ranges |
 | --- | --- |
 | Block | halfEdge 0.5 [1/1024,1]; gap 0.75 [0,4] (accepted internal domain) |
-| Orbit | count 8 [1,32], radius 1.5 [0.25,3], size 0.25 [0.05,0.5]. Size must satisfy both size <= radius/2 and the D1 disjointness bound |
+| Orbit | count 8 [1,32], radius 1.5 [0.25,3], size 0.25 [0.05,0.5]. Size must satisfy `size ≤ radius / 2` at every count and the strict binary64 D1 disjointness comparison at `count ≥ 6` |
 | Helix | count 12 [2,32]; turns 2 [1,4]; radius 1 [0.25,3]; height 2 [0.25,4] |
 | Crystal | size 1 [0.25,2]; pulse 0.15 [0,0.5] |
 | Wave | count 9 [2,32]; amplitude 0.5 [0,2]; wavelength 4 [2,16] |
@@ -245,7 +245,7 @@ The integrated D1 baseline implemented the following subset. See the [Orbit cont
 
 | D1 capability | Block adapter | Orbit adapter |
 | --- | --- | --- |
-| Preset geometry | Existing exact h/g contract | Equal-radius solid spheres on a ring in XZ; center i = (R cos(theta+2pi i/N), 0, R sin(theta+2pi i/N)), theta = 2pi p. For N>=2 require size < R sin(pi/N) to keep distinct spheres disjoint; reject non-admitted combinations. |
+| Preset geometry | Existing exact h/g contract | Equal-radius solid spheres on a ring in XZ; center i = (R cos(theta+2pi i/N), 0, R sin(theta+2pi i/N)), theta = 2pi p. Require `size ≤ radius / 2` at every count. For `count ≥ 6`, also apply the strict binary64 lower-bound half-chord comparison from the D1 contract. |
 | Playback | Default speed/rate 1, forward, phase 0, pingPong, Linear/Sine, integer µs D | Default speed/rate 1, forward, phase 0, repeat, Linear, integer µs D; phase from exact remainder t mod D before division. |
 | View | Existing H-05/06 fixed analytic view; no explicit camera/material fields | Fixed orthographic spatial default orientation and stable envelope from radius+size; no animated camera or explicit orientation change yet. |
 | Appearance | Existing mint palette | Fixed default violet RGB, opaque solid spheres with simple orientation-consistent shading; no configurable opacity or lighting yet. |

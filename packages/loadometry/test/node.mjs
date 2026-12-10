@@ -3,6 +3,7 @@
 // normalizeConfig and options admission, import purity in a fresh process and
 // (Phase 5B-R2) import without optional host capabilities.
 // Usage: node packages/loadometry/test/node.mjs [--out <json>]
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -221,6 +222,92 @@ await check(1, "exactly three exports and the LoaderError model", () => {
     descriptor,
   );
   return { exports, name: error.name, code: error.code };
+});
+
+await check(1, "direct LoaderError construction for every public code", () => {
+  const codes = [
+    "invalid-config",
+    "unsupported-config",
+    "invalid-container",
+    "unsupported-environment",
+    "initialization",
+    "evaluation",
+    "presentation",
+    "clock",
+    "destroyed",
+  ];
+  assert.deepEqual(Object.getOwnPropertyDescriptor(L.LoaderError.prototype, "name"), {
+    value: "LoaderError",
+    writable: true,
+    enumerable: false,
+    configurable: true,
+  });
+  for (const code of codes) {
+    const message = `Details for ${code}`;
+    const error = new L.LoaderError(code, message);
+    assert.ok(error instanceof L.LoaderError && error instanceof Error);
+    assert.equal(error.name, "LoaderError");
+    assert.equal(error.message, message);
+    assert.deepEqual(Object.getOwnPropertyDescriptor(error, "message"),
+      Object.getOwnPropertyDescriptor(new Error(message), "message"));
+    assert.deepEqual(Object.getOwnPropertyDescriptor(error, "code"), {
+      value: code,
+      writable: false,
+      enumerable: true,
+      configurable: false,
+    });
+  }
+  assert.equal(new L.LoaderError("invalid-config", "").message, "");
+  return { codes };
+});
+
+await check(1, "LoaderError rejects invalid arguments without coercion", () => {
+  const mustNotCoerce = {
+    [Symbol.toPrimitive]() {
+      assert.fail("constructor coerced an input");
+    },
+  };
+  const inputs = [
+    [],
+    ["test"],
+    ["invalid-config"],
+    [undefined, "test"],
+    ["unknown", "test"],
+    ["__proto__", "test"],
+    [mustNotCoerce, "test"],
+    [Symbol("invalid-config"), "test"],
+    ["invalid-config", undefined],
+    ["invalid-config", null],
+    ["invalid-config", 42],
+    ["invalid-config", mustNotCoerce],
+  ];
+  for (const args of inputs) {
+    assert.throws(
+      () => new L.LoaderError(...args),
+      (error) => Object.getPrototypeOf(error) === TypeError.prototype,
+    );
+  }
+  return { cases: inputs.length };
+});
+
+await check(3, "Orbit spacing below, at and above count six", () => {
+  const cases = [
+    { count: 1, radius: 1, size: 0.5, accepted: true },
+    { count: 5, radius: 1, size: 0.5, accepted: true },
+    { count: 5, radius: 0.5, size: 0.25000000000000006, accepted: false },
+    { count: 6, radius: 1, size: 0.49999999999999994, accepted: true },
+    { count: 6, radius: 1, size: 0.5, accepted: false },
+    { count: 7, radius: 1, size: 0.43388373911755806, accepted: true },
+    { count: 7, radius: 1, size: 0.4338837391175581, accepted: false },
+    { count: 7, radius: 1, size: 0.45, accepted: false },
+  ];
+  for (const { accepted, ...object } of cases) {
+    const normalize = () => L.normalizeConfig({ preset: "orbit", object });
+    if (accepted) assert.equal(normalize().object.size, object.size);
+    else assert.throws(normalize, (error) =>
+      error instanceof L.LoaderError && error.code === "invalid-config");
+  }
+  return { cases: cases.length };
 });
 
 await check(

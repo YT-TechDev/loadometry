@@ -154,6 +154,7 @@ export interface Loader {
 }
 
 export declare class LoaderError extends Error {
+  constructor(code: LoaderErrorCode, message: string);
   readonly name: "LoaderError";
   readonly code: LoaderErrorCode;
 }

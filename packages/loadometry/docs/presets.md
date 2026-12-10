@@ -19,7 +19,7 @@ All fields below go under `object`. Bounds are inclusive except for the strict O
 | `wave` | Amber row with a traveling wave | `count` 9 → integer 2–32, `amplitude` 0.5 → 0–2, `wavelength` 4 → 2–16 element intervals |
 | `particle` | Chartreuse cloud of drifting grains | `count` 32 → integer 1–64, `radius` 1.5 → 0.25–3, `seed` 0 → integer 0–4,294,967,295 |
 
-Block uses a fixed analytic view. It accepts `loop: "repeat"` only with `gap: 0`. Orbit needs `size ≤ radius / 2` at any count. From six spheres onward it also needs `size < radius × lowerBound(sin(π / count))`, using the runtime's conservative binary64 table. Use `normalizeConfig` to check geometry near contact. Fields from another preset are rejected.
+Block uses a fixed analytic view. It accepts `loop: "repeat"` only with `gap: 0`. Orbit requires `size ≤ radius / 2` at every supported count. For `count ≥ 6`, it also requires `size < radius × lowerBound(sin(π / count))`. The cutoff uses a binary64 lower-bound table and rounds the product to nearest-even. Use `normalizeConfig` for the authoritative result near the boundary. Fields from another preset are rejected.
 
 ## Camera
 
