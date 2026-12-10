@@ -111,3 +111,54 @@ jobs:
       - name: Private declarative runtime browser example
         working-directory: packages/web
         run: npm run test:browser:runtime
+  package:
+    # Private package build and packed-tarball acceptance (Phase 5B). Builds
+    # twice from different checkout paths, compares the artifacts, and tests
+    # only the packed tarball. Nothing is published, tagged or uploaded.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: a/loadometry
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: b/nested/second-checkout
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.22.3
+      - name: Two clean package builds with the allowlist check
+        run: |
+          for checkout in a/loadometry b/nested/second-checkout; do
+            test ! -e "$checkout/target"
+            (cd "$checkout/packages/web" && npm ci --ignore-scripts)
+            (cd "$checkout" && rustup target add wasm32-unknown-unknown && node packages/loadometry/build.mjs)
+          done
+      - name: Artifact identity across checkout paths
+        run: node a/loadometry/packages/loadometry/identity.mjs a/loadometry b/nested/second-checkout
+      - name: Release Wasm crate lint
+        working-directory: a/loadometry
+        run: cargo clippy --locked -p loadometry-wasm --target wasm32-unknown-unknown --profile wasm-release -- -D warnings
+      - name: Install locked Chromium, WebKit and Firefox
+        working-directory: a/loadometry/packages/web
+        run: npm exec -- playwright install --with-deps chromium webkit firefox
+      - name: Packed-package acceptance in Node and three engines
+        working-directory: a/loadometry
+        run: |
+          node packages/loadometry/test/node.mjs
+          node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
+          node packages/loadometry/test/bfcache.mjs --engines chromium
+      - name: Packed-tarball consumers (scratch projects outside the checkout)
+        working-directory: a/loadometry
+        env:
+          LOADOMETRY_5B_SCRATCH: ${{ runner.temp }}/loadometry-consumers
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          node packages/loadometry/test/consumers/packed.mjs
+          node packages/loadometry/test/consumers/react.mjs --engines chromium
+          node packages/loadometry/test/consumers/next.mjs

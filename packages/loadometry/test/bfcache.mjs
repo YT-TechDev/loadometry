@@ -12,6 +12,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import net from "node:net";
+import { homedir } from "node:os";
 import { dirname } from "node:path";
 import { extracted, out, requireWeb } from "./package.mjs";
 import { startServer } from "./server.mjs";
@@ -23,7 +24,9 @@ const option = (name, fallback) => {
 };
 const engines = option("--engines", "chromium,firefox,webkit").split(",");
 const outFile = option("--out", undefined);
-const browsers = process.env.PLAYWRIGHT_BROWSERS_PATH ?? "/opt/pw-browsers";
+// Playwright's browser directory: the configured path or its Linux default.
+const browsers =
+  process.env.PLAYWRIGHT_BROWSERS_PATH || `${homedir()}/.cache/ms-playwright`;
 const work = `${out}bfcache/`;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
