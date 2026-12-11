@@ -37,6 +37,12 @@ export function compareTrials(trials: readonly ValidEvidence[]) {
   for (const [index, { record, completeness }] of trials.entries()) {
     const trial = `Trial ${index + 1}`;
     if (completeness !== "complete") issues.push(`${trial} is partial or has cleanup diagnostics.`);
+    const { callbackClock } = record.raw;
+    if (!callbackClock) {
+      issues.push(`${trial} is missing raw.callbackClock for callback-window corroboration.`);
+    } else if (callbackClock.timelineEndMs === null) {
+      issues.push(`${trial} cannot be compared because the document timeline boundary (raw.callbackClock.timelineEndMs) is unavailable.`);
+    }
     if (!equalJson(record.artifact, first.artifact)) issues.push(`${trial} has a different artifact identity.`);
     if (!equalJson(record.parameters, first.parameters)) issues.push(`${trial} has different workload parameters.`);
     const snapshots = [record.environment.start, ...record.raw.events.map((event) => event.environment),

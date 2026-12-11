@@ -227,9 +227,42 @@ test("malformed records fail schema or semantic validation", () => {
   }
 });
 
+function corroboratedFixture(timeOrigin) {
+  const record = fixture(published, timeOrigin);
+  record.raw.callbackClock = { observedAtMs: [50, 67, 84, 101, 118, 135, 153], timelineEndMs: 151 };
+  return record;
+}
+
+test("comparison requires corroborated callback windows while legacy evidence remains readable", () => {
+  const reference = checked(corroboratedFixture());
+  const legacy = fixture(published, 1797000001000);
+  const anomalous = fixture(published, 1797000002000);
+  anomalous.raw.callbackTimestampsMs = anomalous.raw.callbackTimestampsMs.map((stamp) => stamp + 10000);
+  const unavailable = corroboratedFixture(1797000003000);
+  unavailable.raw.callbackClock.timelineEndMs = null;
+
+  for (const [record, warningCount, reason] of [
+    [legacy, 0, /Trial 2.*missing raw\.callbackClock/],
+    [anomalous, 1, /Trial 2.*missing raw\.callbackClock/],
+    [unavailable, 0, /Trial 2.*document timeline.*unavailable/],
+  ]) {
+    const original = JSON.stringify(record);
+    const valid = checked(record);
+    assert.equal(valid.completeness, "complete");
+    assert.equal(valid.warnings.length, warningCount);
+    assert.deepEqual(recomputeStatistics(record).callbackIntervalsMs, stat(6, 17));
+    const comparison = compareTrials([reference, valid]);
+    assert.equal(comparison.compatible, false);
+    assert.match(comparison.issues.join(" "), reason);
+    assert.equal(JSON.stringify(record), original);
+  }
+  assert.equal(compareTrials([reference, checked(corroboratedFixture(1797000004000))]).compatible, true);
+});
+
 test("comparison weights trials equally and rejects incompatible or duplicate observations", () => {
-  const a = checked(fixture());
-  const b = fixture(published, 1797000001000);
+  const a = checked(corroboratedFixture());
+  const b = corroboratedFixture(1797000001000);
+  b.raw.callbackClock.observedAtMs = [50, 153];
   b.raw.callbackTimestampsMs = [49, 151];
   b.raw.intervalsMs = [102];
   b.derived.callbackIntervalsMs = stat(1, 102);
@@ -262,24 +295,31 @@ test("comparison weights trials equally and rejects incompatible or duplicate ob
 test("the local command validates and compares JSON files without writing to them", async () => {
   const directory = await mkdtemp(join(tmpdir(), "loadometry-measurement-"));
   try {
-    const [first, second, malformed] = ["first.json", "second.json", "malformed.json"].map((name) => join(directory, name));
-    const input = JSON.stringify(fixture());
-    await writeFile(first, input);
-    await writeFile(second, JSON.stringify(fixture(published, 1797000001000)));
+    const [first, second, legacy, malformed] = ["first.json", "second.json", "legacy.json", "malformed.json"].map((name) => join(directory, name));
+    const input = JSON.stringify(fixture(published, 1797000002000));
+    await writeFile(legacy, input);
+    await writeFile(first, JSON.stringify(corroboratedFixture()));
+    await writeFile(second, JSON.stringify(corroboratedFixture(1797000001000)));
     await writeFile(malformed, '{"recordVersion":2}');
     const script = fileURLToPath(new URL("./analyze.mjs", import.meta.url));
     const denyFetch = "--import=data:text/javascript,globalThis.fetch=()=>{throw Error('Unexpected network access')}";
     const run = (...args) => spawnSync(process.execPath, [denyFetch, script, ...args], { encoding: "utf8" });
-    const valid = run("validate", first);
+    const valid = run("validate", legacy);
     assert.equal(valid.status, 0, valid.stderr);
     assert.equal(JSON.parse(valid.stdout).trials[0].statistics.callbackIntervalsMs.sampleCount, 6);
     const compare = run("compare", first, second);
     assert.equal(compare.status, 0, compare.stderr);
     assert.equal(JSON.parse(compare.stdout).comparison.trialCount, 2);
+    const ineligible = run("compare", first, legacy);
+    assert.equal(ineligible.status, 1, ineligible.stderr);
+    const report = JSON.parse(ineligible.stdout);
+    assert.equal(report.trials[1].valid, true);
+    assert.equal(report.comparison.compatible, false);
+    assert.match(report.comparison.issues.join(" "), /Trial 2.*missing raw\.callbackClock/);
     const invalid = run("compare", first, malformed);
     assert.equal(invalid.status, 1);
     assert.equal(JSON.parse(invalid.stdout).comparison.compatible, false);
-    assert.equal(await readFile(first, "utf8"), input);
+    assert.equal(await readFile(legacy, "utf8"), input);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
