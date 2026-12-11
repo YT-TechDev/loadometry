@@ -1,6 +1,6 @@
 # Environment, CSP and limitations
 
-What the unpublished `loadometry` package needs from its environment, and what it does and does not claim. Production and release remain NOT QUALIFIED. The Phase 5B results come from headless software tests on one Linux VM. Phase 6B-4 adds scoped Owner observations on iPhone and Windows. Shipping-browser support remains unqualified. [Phase 5B](../../research/evidence/phase-5b-r2/README.md) · [Phase 6B evidence](../phase-6b-evidence.md)
+The proposed v0.1.0 support scope is based on the private development package, packed consumer tests and scoped Owner observations. Production and release remain **NOT QUALIFIED**. See the [Phase 6C qualification report](../phase-6c-qualification.md) and [Phase 6B evidence](../phase-6b-evidence.md).
 
 ## Requirements at a glance
 
@@ -10,27 +10,27 @@ What the unpublished `loadometry` package needs from its environment, and what i
 | Runtime dependencies | None. The WebAssembly module is embedded in the entry |
 | Server | `import` and `normalizeConfig` work. `createLoader` needs a browser document |
 | Browser | Capability-based; see [Browser requirements](#browser-requirements) |
-| CSP | `'wasm-unsafe-eval'` in `script-src`; nothing else is required |
+| CSP | Allow the application module and `'wasm-unsafe-eval'` in the effective script policy |
 | Container | A connected `HTMLElement` of the document that imported the package |
 | Reduced motion | Followed automatically; static pose |
 
 ## Browser requirements
 
-Support is decided by capabilities checked on the first valid `createLoader()` call, not by user-agent strings. A missing capability throws `unsupported-environment`; there is no degraded mode.
+The first valid `createLoader()` call admits the realm based on capabilities. Missing enrollment capabilities raise `unsupported-environment`. A CSP that supports the browser APIs but blocks Wasm compilation produces `initialization` when the loader activates.
 
-Required: WebAssembly compilation and instantiation (and `'wasm-unsafe-eval'` where a CSP is present), closed shadow roots, `ResizeObserver`, `matchMedia`, `AbortController`, `requestAnimationFrame`, `performance.now`, the CSSOM operations used for styling, and **no legacy `MutationEvent`**. The last one is the binding constraint: an engine that still exposes mutation events is rejected.
+Required: WebAssembly compilation and instantiation (and `'wasm-unsafe-eval'` where a CSP is present), closed shadow roots, `ResizeObserver`, `matchMedia`, `AbortController`, `requestAnimationFrame`, `performance.now`, the CSSOM operations used for styling, and **no legacy `MutationEvent`**. The runtime rejects engines or configurations that expose legacy mutation events.
 
 What has been observed:
 
 | Engine | Result |
 | --- | --- |
-| Playwright Chromium 145, Firefox 146, WebKit 26 (headless, Linux) | All capability checks passed and the package acceptance suite ran |
-| Shipping browser versions | **No version is claimed as supported** |
-| Native iPhone Safari | Three scoped Orbit BFCache scenarios and preliminary Block and Particle callback observations recorded in Phase 6B |
-| macOS and iPadOS Safari, other iOS browsers | **NOT VERIFIED** |
+| Playwright Chromium 145.0.7632.6, Firefox 146.0.1 and WebKit 26.0 (headless, Linux) | Packed acceptance covers the capability floor for these builds |
+| Shipping browser versions | Coverage is limited to the observations below. No minimum version or version range is established |
+| Native iPhone Safari | Three scoped Orbit BFCache scenarios passed functionally. Phase 6B also recorded preliminary Block and Particle callbacks |
+| Native macOS and iPadOS Safari, app-internal and other iOS browsers | **NOT VERIFIED** for support |
 | Physical presentation, real-network delivery | **NOT VERIFIED** |
 
-Playwright WebKit is not Safari. Vendor notes: Chrome removed mutation events in Chrome 127 and Firefox in Firefox 140; no Safari removal version was established ([ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md#browser-support)). Review shipping-browser claims against the capability floor and the scoped evidence in Phase 6C.
+Treat Playwright WebKit and native Safari as separate test environments. The vendor mutation-event removal milestones apply to that single capability. See the [browser contract](../decisions/ADR-0009-package-wasm-delivery.md#browser-support).
 
 ## Server rendering
 
@@ -46,12 +46,14 @@ Playwright WebKit is not Safari. Vendor notes: Chrome removed mutation events in
 | `'unsafe-eval'` | Not needed. Do not add it for Loadometry |
 | `connect-src` | Not needed; the Wasm is embedded and no request is made |
 | Inline scripts | Not needed |
-| `style-src` / `style-src-attr` | No `'unsafe-inline'` is needed. Styling is written through the CSSOM. All six presets were rendered under a strict policy in the three headless engines |
+| `style-src` / `style-src-attr` | No `'unsafe-inline'` is needed. Styling is written through the CSSOM. All six presets rendered under the controlled strict-policy tests |
 | Trusted Types (`require-trusted-types-for 'script'`) | Unaffected |
 
 ```http
-Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'
+Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
 ```
+
+Serve the application JavaScript and stylesheet externally under this example policy. Phase 6C proposes excluding ChatGPT Sites-specific Strict CSP compatibility from the v0.1.0 scope, pending Owner approval. The Owner reported blocked inline script injected by the hosting platform. The [qualification report](../phase-6c-qualification.md#strict-csp) records the controlled-host result and the remaining Sites blocker.
 
 ## Reduced motion
 
@@ -59,7 +61,7 @@ The loader follows `prefers-reduced-motion` automatically. With reduced motion, 
 
 ## Accessibility
 
-The loader is decorative: its mount is `aria-hidden`, inert, unfocusable and pointer-transparent, inside a closed shadow root, and it never announces anything. Provide a text status such as `role="status"`, set `aria-busy` where appropriate and manage focus yourself. Actual assistive-technology and forced-color behavior have not been qualified.
+The loader is decorative: its mount is `aria-hidden`, inert, unfocusable and pointer-transparent, inside a closed shadow root, and it never announces anything. Provide a text status such as `role="status"`, set `aria-busy` where appropriate and manage focus yourself. Software tests exercised the accessible tree, input and forced-color emulation. VoiceOver, other native assistive technology and native forced colors remain unverified.
 
 ## Sizing
 
@@ -69,7 +71,7 @@ The loader renders only inside the container you provide and never changes its l
 
 - The container must belong to the document of the realm that imported the package. Containers from another document are rejected with `invalid-container`.
 - **Iframes** are adopted conditionally. Enrollment inside same-origin and cross-origin iframes, rejection of foreign containers and frame removal during initialization passed in the three headless engines. Import the package inside the frame that owns the container.
-- **Back/forward cache** is adopted conditionally. A page restored from the cache keeps its loaders and continues without a time jump in Chromium and Firefox. The Phase 5B WebKit preference change was **BLOCKED** by the test driver. Phase 6B logged three successful native iPhone Safari functional scenarios, including off→on and on→off changes after restoration. The broader native Safari and WebKit scope remains open. A page unloaded without entering the cache revokes the package instance and destroys its loaders. An intermittent Firefox restore timeout in the reduced-motion cycle (2 of 18 runs in an earlier phase) has an undetermined cause.
+- **Back/forward cache** is adopted conditionally. Actual restoration, frozen time exclusion, pending initialization and explicit pause were observed in the Phase 5B engine records. The WPE driver could not change the reduced-motion preference. Three Phase 6B iPhone Safari cycles passed functionally (off→on, on→off and off→off). In the changed cycles the fixture first observed the previous preference at `pageshow`, then the new preference before its first logged submission. Transient presentation and frame-exact continuity on iPhone remain unverified. Ordinary non-persisted unload revokes the realm and destroys its handles. Two historical Firefox trials out of 18 timed out waiting for persisted `pageshow`. The cause remains unresolved. [BFCache evidence](../phase-6b-evidence.md#ios-safari-bfcache)
 
 ## Trust model (Profile B)
 
@@ -87,4 +89,4 @@ The application realm and every script in it are trusted. The package captures t
 | Physical-device and native iPhone observations, actual-size visual ratings | Scoped Phase 6B observations and Owner ratings |
 | Physical FPS, real-network timing, supported instance counts, native assistive technology and forced colors | **NOT VERIFIED** |
 
-Other combinations may work, but nothing is claimed for them.
+Firefox Particle measurements have provisional browser attribution. Physical FPS and supported instance counts are unestablished. Comprehensive performance qualification and high-load optimization remain deferred until before stable release.

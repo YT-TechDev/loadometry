@@ -1,0 +1,36 @@
+name: Compatibility report
+description: Report a browser, device, embedding or framework compatibility issue.
+body:
+  - type: markdown
+    attributes:
+      value: Use a redacted reproduction. Share private origins, credentials or raw evidence only through a separately approved private channel.
+  - type: input
+    id: package
+    attributes:
+      label: Loadometry version and artifact SHA-256, if available
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device, OS, browser and integration stack
+      description: Include versions, browser mode and the framework, bundler or SSR setup.
+    validations:
+      required: true
+  - type: textarea
+    id: admission
+    attributes:
+      label: Capability result or LoaderError
+      description: Include the exact error code and a redacted message, if shown.
+  - type: textarea
+    id: context
+    attributes:
+      label: Embedding and browser settings
+      description: Include iframe origin relationship, SSR or hydration, relevant CSP directives and reduced-motion state, where applicable.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction, expected behavior and observed behavior
+      description: Include steps and a minimal example if available.
+    validations:
+      required: true
