@@ -2,7 +2,15 @@
 
 Geometry in Motion. Lightweight, framework-independent 3D loading motion for the Web.
 
-Install `loadometry@0.1.0` from npm when available. To evaluate the publication candidate before that, run `npm install /path/to/loadometry-0.1.0.tgz`. The [integration guide](./docs/integration.md) describes the browser capability requirements and CSP.
+## Installation
+
+Once v0.1.0 is available on npm, install Loadometry from your application directory.
+
+```sh
+npm install loadometry
+```
+
+The [integration guide](./docs/integration.md) describes the browser capability requirements and CSP.
 
 ## Documentation
 
