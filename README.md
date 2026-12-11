@@ -8,7 +8,7 @@ Motion is a visual experience, not application progress: your application keeps 
 
 ## Status
 
-Loadometry v0.1.0 is an unpublished release candidate. See the [roadmap](docs/roadmap.md#current-position), [draft release notes](docs/release-notes-v0.1.0.md) and [qualification report](docs/phase-6c-qualification.md).
+Loadometry v0.1.0 was published on 2026-12-11. See the [npm package](https://www.npmjs.com/package/loadometry), [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.0), [qualification report](docs/phase-6c-qualification.md) and [roadmap](docs/roadmap.md#current-position).
 
 ## Capabilities
 
@@ -24,7 +24,7 @@ Not in v0.1.0: color or material options, renderer selection, custom geometry, e
 
 ## Quick start
 
-Once v0.1.0 is available on npm, install Loadometry from your application directory.
+Install Loadometry from your application directory.
 
 ```sh
 npm install loadometry

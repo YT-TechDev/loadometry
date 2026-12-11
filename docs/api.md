@@ -1,13 +1,13 @@
 # API and configuration foundation
 
-Working summary for v0.1.0. The private D3 candidate implements the initial catalog of six presets. The Owner adopted the public entry, integration profile and Wasm delivery in [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md), [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) and the [public API specification](specifications/public-api-5a.md) ([PR #17](https://github.com/YT-TechDev/loadometry/pull/17)); iframe support and BFCache handling are conditional on their Phase 5B evidence. The specification is normative; this page does not override it. Phase 5B implements the unpublished `loadometry` package ([evidence](../research/evidence/phase-5b/README.md); [R1 corrections](../research/evidence/phase-5b-r1/README.md); [R2 corrections](../research/evidence/phase-5b-r2/README.md)). The API is not frozen and nothing is published. For the implemented public API and usage, start with the [public API reference](reference/public-api.md), the [preset guide](guides/presets.md) and the [integration guides](guides/vanilla-typescript.md) (Phase 5C). [D3 integration boundary](#d3-integration-boundary)
+Working summary for v0.1.0. The private D3 candidate implemented the initial catalog of six presets. The Owner adopted the public entry, integration profile and Wasm delivery in [ADR-0008](decisions/ADR-0008-public-api-integration-profile.md), [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) and the [public API specification](specifications/public-api-5a.md) ([PR #17](https://github.com/YT-TechDev/loadometry/pull/17)); iframe support and BFCache handling are conditional on their Phase 5B evidence. The specification is normative; this page does not override it. Phase 5B implemented the public entry in the private development package ([evidence](../research/evidence/phase-5b/README.md); [R1 corrections](../research/evidence/phase-5b-r1/README.md); [R2 corrections](../research/evidence/phase-5b-r2/README.md)). The API is provisional. [Loadometry v0.1.0](https://www.npmjs.com/package/loadometry) is published. For the implemented public API and usage, start with the [public API reference](reference/public-api.md), the [preset guide](guides/presets.md) and the [integration guides](guides/vanilla-typescript.md) (Phase 5C). [D3 integration boundary](#d3-integration-boundary)
 
 ## Developer experience
 
 Use a preset with defaults or reuse a JSON-compatible configuration exported from the playground. Keep the DOM, callbacks, renderer selection and runtime state outside serialized motion data. [Private motion playground](development.md#private-motion-playground)
 
 ```ts
-// Public entry (ADR-0008); unpublished package, API not frozen.
+// Public entry (ADR-0008). The v0.1.0 API is provisional.
 import { createLoader } from "loadometry";
 
 const loader = createLoader({

@@ -1,6 +1,6 @@
 # Loadometry v0.1.0 release notes
 
-Draft for Owner review. Evaluate the unpublished candidate with `npm install /path/to/loadometry-0.1.0.tgz`. After authorized publication, install with `npm install loadometry@0.1.0`. See the [qualification report](phase-6c-qualification.md) and [publication checklist](publication-checklist.md).
+Published on 2026-12-11. Install with `npm install loadometry`. The [publication record](publication-checklist.md#v010-publication-record) records the final archive identity and GitHub recovery. [npm package](https://www.npmjs.com/package/loadometry) · [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.0) · [Qualification report](phase-6c-qualification.md)
 
 ## Features
 

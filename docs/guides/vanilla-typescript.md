@@ -1,17 +1,13 @@
 # Integration guide: Vanilla TypeScript
 
-Use Loadometry from plain TypeScript or JavaScript with no framework. The package is unpublished, so install it from a locally built tarball (see [Install](#install)). The qualified vanilla path is a bundler-built or import-map ESM page; other setups are not claimed.
+Use Loadometry from plain TypeScript or JavaScript with no framework. The qualified vanilla path is a bundler-built or import-map ESM page; other setups are not claimed.
 
 ## Install
 
-Build the candidate tarball in a checkout of this repository, then install it into your project. See the [package workflow](../development.md#package) for the toolchain.
+Install the [published package](https://www.npmjs.com/package/loadometry) from your application directory.
 
 ```sh
-# in the loadometry checkout
-node packages/loadometry/build.mjs --publication
-
-# in your project
-npm install /path/to/loadometry/target/package/loadometry-0.1.0.tgz
+npm install loadometry
 ```
 
 The package has no runtime dependencies. TypeScript resolves its declarations under `bundler`, `node16` and `node10` module resolution. The packed-tarball acceptance covered an esbuild bundle, Vite 8.4.2 (build and dev) and native ESM with an import map.

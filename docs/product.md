@@ -1,6 +1,6 @@
 # Product
 
-Status: Proposed v0.1.0 scope. Product direction approved for planning; concrete features and contracts require Owner adoption.
+Loadometry v0.1.0 is published. The product direction below includes proposals. The [release notes](release-notes-v0.1.0.md) describe the shipped scope, and concrete contract additions require Owner adoption.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ The library is Web-first, framework-independent and container-relative. Native R
 - Keep the surrounding application responsive and in control of layout, focus, actual progress and completion.
 - Respect reduced motion and provide a meaningful static representation. Decorative visuals do not replace application-owned accessible status.
 
-## Proposed initial catalog
+## v0.1.0 preset catalog
 
 | Preset | Visual intent |
 | --- | --- |
@@ -27,7 +27,7 @@ The library is Web-first, framework-independent and container-relative. Native R
 | Wave | Traveling motion through ordered elements |
 | Particle | Deterministic convergence, dispersal or orbital motion |
 
-The private D3 candidate demonstrates the six presets, with independent object and camera tracks for the five spatial presets. The playground supports actual-size comparison, live editing and normalized JSON import/export. [Current private capabilities](api.md#d3-integration-boundary)
+The published package includes all six presets, with independent object and camera tracks for the five spatial presets. The [Playground](playground.md) supports actual-size comparison, live editing and normalized JSON import/export using the pinned private Phase 5E artifact.
 
 ## Proposed customization
 
