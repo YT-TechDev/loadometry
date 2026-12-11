@@ -6,14 +6,14 @@ The Owner approved preparation of `loadometry@0.1.0` within the [Phase 6C compat
 
 | Field | Verified value |
 | --- | --- |
-| Archive | `loadometry-0.1.0.tgz` (55,585 bytes) |
+| Archive | `loadometry-0.1.0.tgz` (55,584 bytes) |
 | Metadata | `loadometry@0.1.0`, MIT, ESM-only, `private: false`, no runtime dependencies, scripts or `publishConfig` |
 | Repository | `https://github.com/YT-TechDev/loadometry` with directory `packages/loadometry` |
-| Revised SHA-256 | `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89` |
-| Revised npm integrity | `sha512-4JWcgEb8Oa+1jKja1JuSxHpEmgAzQrOsgJs58vswJrm0m6ChFLOAH5Qj0yuGkj8C/auzGJjt3pV9XGrihFIuEA==` |
-| Previous publication SHA-256 | `6cf814217eaaef48618504a03f1c2d8b58c8eac16cb57d0cafbe6f5c4e972402` |
+| Revised SHA-256 | `541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe` |
+| Revised npm integrity | `sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==` |
+| Previous publication SHA-256 | `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89` |
 
-Review the [revised qualification evidence](phase-6c-qualification.md#release-workflow-candidate) and [v0.1.0 release notes](release-notes-v0.1.0.md). Anonymous HTTPS GETs for the [package](https://registry.npmjs.org/loadometry) and [version](https://registry.npmjs.org/loadometry/0.1.0) returned HTTP 404 on 2026-12-11 at 06:01, 07:02 and 07:36 UTC. Bootstrap checks both again before staging. npm can create the public `0.0.0-stage` placeholder on the first stage request, which requires explicit Owner authorization.
+Review the [revised qualification evidence](phase-6c-qualification.md#release-workflow-candidate) and [v0.1.0 release notes](release-notes-v0.1.0.md). Anonymous HTTPS GETs for the [package](https://registry.npmjs.org/loadometry) and [version](https://registry.npmjs.org/loadometry/0.1.0) returned HTTP 404 on 2026-12-11 at 06:01, 07:02, 07:36 and 08:06 UTC. Bootstrap checks both again before staging. npm can create the public `0.0.0-stage` placeholder on the first stage request, which requires explicit Owner authorization.
 
 ## Owner setup
 
@@ -25,8 +25,8 @@ Review the [revised qualification evidence](phase-6c-qualification.md#release-wo
    {
      "commit": "<full Owner-approved main SHA>",
      "version": "0.1.0",
-     "sha256": "4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89",
-     "integrity": "sha512-4JWcgEb8Oa+1jKja1JuSxHpEmgAzQrOsgJs58vswJrm0m6ChFLOAH5Qj0yuGkj8C/auzGJjt3pV9XGrihFIuEA==",
+     "sha256": "541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe",
+     "integrity": "sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==",
      "previousLatest": null
    }
    ```
