@@ -39,6 +39,38 @@ Open **Measure** to run one isolated workload of 1, 2, 4, 8, 16 or 32 instances.
 
 A callback interval is a browser scheduling observation. The Playground cannot verify displayed or rendered frames, exact hardware, physical refresh, CPU or GPU utilization, or memory use. The observer adds work of its own. Off-screen slots, focus, viewport, power and system preferences can affect runs. Clean teardown observations cover public state, diagnostics and the vacated container. Records remain local.
 
+### Evidence contract and analysis
+
+The [version 1 JSON Schema](../examples/playground/measurement/evidence-v1.schema.json) describes one trial per record. Phase 5E and published v0.1.0 use the same structure and metric definitions. The validator checks the complete artifact identity against the corresponding local manifest, including the different tarball hashes. Validation reads the supplied file without migrating or rewriting it. Screenshot-only observations remain historical evidence and cannot be recomputed by this tool.
+
+| Field | Record version 1 meaning |
+| --- | --- |
+| `artifact` | Source baseline commit, tree, package version and SHA-256 of the ESM entry, declarations, embedded Wasm and packed archive. |
+| `parameters` | The normalized configuration, requested instance count, square slot side in CSS pixels, delay, warm-up, measurement duration and submission timeout in milliseconds. |
+| `environment` and `raw.events` | Start and pre-teardown snapshots, plus environment changes observed during the run. Snapshots include wall-clock ISO time, performance time origin, browser identity and hints, viewport, device pixel ratio, visibility, focus and media preferences. |
+| `timing` | Milliseconds from the document's performance time origin, sampled with `performance.now()`. `start` precedes creation. `allSubmitted`, `measurementStart` and `measurementEnd` are null when the run never reached those boundaries. `end` is the time observation stopped, before destroy calls. |
+| `raw.callbackTimestampsMs` and `raw.intervalsMs` | The rAF timestamp argument from callbacks admitted to the window, and consecutive differences. Admission uses `performance.now()` read inside the callback. The two clocks share an origin, but their readings within a callback can differ, so the validator checks rAF ordering and interval consistency independently from the observation boundaries. |
+| `raw.instances` and `raw.teardown` | Instance creation and show call durations, show-request timestamp, polled public states and first observed submission time, plus synchronous destruction duration, pre/post states, diagnostics and slot emptiness. `showCallMs` can be omitted when show throws. Submission latency is the observed timestamp minus the show-request timestamp. |
+| `raw.longTasks` and `raw.packageResources` | Long Tasks entries overlap the interval from measurement start to end of observation. Null means the observer was unavailable. An empty array means the observer recorded no overlapping entries. Package Resource Timing preserves available browser fields for the ESM entry. An empty array means no entry was available. |
+| `derived`, `outcome`, `skipped` and `limitations` | Callback and submission sample counts and summaries, observed task count, actual window durations, teardown count, terminal state and observation caveats. Empty sample sets have a count of zero and null median, p95 and p99. Missing durations and task counts remain null. |
+
+The browser collects observations in `site/measure.ts`. The DOM-independent modules in [`measurement/`](../examples/playground/measurement/) define workloads, compute statistics from observations, validate structural and timing invariants, and compare compatible trials. The offline command uses Node.js 24 or newer and reads only local files.
+
+```sh
+node examples/playground/analyze.mjs validate trial-a.json trial-b.json
+node examples/playground/analyze.mjs compare trial-a.json trial-b.json
+```
+
+Validation emits JSON with each trial's status, independently recomputed statistics, skips and unavailable observations. Well-formed interrupted, stopped, timed-out or failed trials can be valid partial results. Cleanup diagnostics also make a trial partial. Malformed input exits with status 1. Comparison additionally exits with status 1 for partial, duplicated or incompatible trials. It checks exact artifact and normalized workload equality, matched start/end and event-time environment fields other than the clock/date, stable foreground visibility and focus, and matched Long Tasks and Resource Timing availability.
+
+Each comparison reports the per-trial sample counts and statistics. For callback intervals, observed submission, create calls and destroy calls, it reports the median of trial medians, the median of trial p95s, and the median of trial p99s. Each contributing trial has equal weight. Each summary lists its contributing trial count, uses null when there are no contributors, and keeps samples in their original trials. No samples are removed as outliers.
+
+### Repeat a workload
+
+The shared workload descriptor covers Block, Orbit, Helix, Crystal, Wave and Particle, each with counts 1, 2, 4, 8, 16 and 32 and square sides of 24, 32, 48, 64, 128 or 256 CSS px. These are experimental parameters. Delay is 0–60,000 ms, warm-up is 0–30,000 ms, and the measurement window is 100–60,000 ms, in integer milliseconds. Each workload uses one normalized configuration. Its repetition count is a positive integer. The manual interface runs one repetition per Start. Save each record separately. The software regression set exercises delayed Block ×1 (80 ms delay, 0 ms warm-up, 100 ms measurement, twice) and Helix ×32 (0 ms delay, 100 ms warm-up, 400 ms measurement, once), both in 64 × 64 CSS px slots.
+
+For repeated comparisons, keep the page visible and focused, keep reduced-motion and forced-colors settings fixed, and match the viewport, device pixel ratio, artifact and full workload. Independently confirm the exact browser version and device, the power source and mode where known, and cache preparation and competing activity. Browser-identifying fields and hardware hints may be coarse, and power conditions are outside the record. Keep independently known conditions with the trial files and record unknown conditions as unknown.
+
 ### Browser fixtures
 
 | Route | Procedure |
@@ -54,8 +86,8 @@ Use **Download fixture log** to retain the recent event history. A fresh documen
 
 ```sh
 npm --prefix packages/web exec -- playwright install chromium firefox webkit
-node --test examples/playground/build.test.mjs
+node --test examples/playground/build.test.mjs examples/playground/measurement.test.mjs
 node examples/playground/smoke.mjs
 ```
 
-The build tests exercise deterministic output, offline archive reuse and rejection of missing or altered archives. The browser smoke checks version 1 downloads, configuration editing, lifecycle actions and controlled-host CSP. Set `PLAYGROUND_ENGINES` to a comma-separated subset when an engine is unavailable. On CI the browser install includes OS dependencies. Set `PLAYGROUND_SCREENSHOTS` to a capture directory for the representative Chromium images. Playwright's regular Firefox and WebKit modes may report a normal reload during the Back sequence. The [existing package BFCache harness](../packages/loadometry/test/bfcache.mjs) documents dedicated restoration drivers. See the [Phase 6A software record](../research/evidence/phase-6a/README.md) and [Phase 6B procedure](phase-6b-qualification.md).
+The build tests exercise deterministic output, offline archive reuse and rejection of missing or altered archives. The measurement tests cover statistical references, malformed records, partial trials, historical v1 attribution and comparison. The browser smoke checks version 1 downloads, repeatability of workload parameters, manual stop, synthetic page-hide interruption, configuration editing, lifecycle actions and controlled-host CSP. Set `PLAYGROUND_ENGINES` to a comma-separated subset when an engine is unavailable. On CI the browser install includes OS dependencies. Set `PLAYGROUND_SCREENSHOTS` to a capture directory for the representative Chromium images. Playwright's regular Firefox and WebKit modes may report a normal reload during the Back sequence. The [existing package BFCache harness](../packages/loadometry/test/bfcache.mjs) documents dedicated restoration drivers. See the [Phase 6A software record](../research/evidence/phase-6a/README.md) and [Phase 6B procedure](phase-6b-qualification.md).

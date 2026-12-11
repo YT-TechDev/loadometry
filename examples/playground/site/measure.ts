@@ -1,54 +1,25 @@
-import { createLoader, normalizeConfig, type Loader, type LoaderState,
-  type LoaderDiagnostics, type NormalizedMotionConfig } from "loadometry";
-import { $, addOptions, artifact, download, errorText, motionPreference, presets } from "./shared.js";
+import { createLoader, normalizeConfig, type Loader } from "loadometry";
+import { $, addOptions, artifact, download, errorText, motionPreference } from "./shared.js";
+import {
+  recomputeStatistics, type EnvironmentSnapshot, type InstanceObservation, type LongTaskObservation,
+  type MeasurementRecord, type Outcome, type RawObservations, type ResourceObservation,
+} from "../measurement/evidence.ts";
+import { validateEvidence } from "../measurement/validate.ts";
+import { defineWorkload, instanceCounts, presets, slotSizesCssPx, type WorkloadParameters } from "../measurement/workload.ts";
 
 const entryUrl = new URL("/vendor/loadometry.js", location.href).href;
 const number = (id: string, type: typeof HTMLInputElement | typeof HTMLSelectElement) =>
   Number($<HTMLInputElement | HTMLSelectElement>(id, type).value);
 
-interface Parameters {
-  config: NormalizedMotionConfig;
-  count: number;
-  slotSizeCssPx: number;
-  delayMs: number;
-  warmupMs: number;
-  durationMs: number;
-  submissionTimeoutMs: number;
-}
-
-interface Instance {
-  index: number;
-  createCallMs: number;
-  showRequestedAt: number;
-  showCallMs?: number;
-  observedSubmittedAt: number | null;
-  states: (LoaderState & { observedAt: number })[];
-}
-
-interface Teardown {
-  before: LoaderState;
-  destroyCallMs: number;
-  after: LoaderState;
-  slotEmptyAfterDestroy: boolean;
-  diagnostics: LoaderDiagnostics;
-}
-
-type Environment = ReturnType<typeof environment>;
-type Outcome = "Complete" | "Interrupted" | "Stopped" | "Failed" | "Timed out";
-
 interface Run {
-  parameters: Parameters;
-  raw: {
-    callbackTimestampsMs: number[];
-    intervalsMs: number[];
-    instances: Instance[];
-    events: { type: string; at: number; environment: Environment }[];
+  parameters: WorkloadParameters;
+  raw: Omit<RawObservations, "longTasks" | "teardown" | "packageResources"> & {
     longTasks: PerformanceEntry[] | null;
   };
   skipped: string[];
-  environment: Environment;
+  environment: EnvironmentSnapshot;
   startedAt: number;
-  handles: { loader: Loader; slot: HTMLDivElement; instance: Instance }[];
+  handles: { loader: Loader; slot: HTMLDivElement; instance: InstanceObservation }[];
   allSubmitted?: number;
   measureStart?: number;
   measureEnd?: number;
@@ -57,32 +28,12 @@ interface Run {
   observer?: PerformanceObserver;
 }
 
-interface MeasurementRecord {
-  recordVersion: 1;
-  artifact: typeof artifact;
-  parameters: Parameters;
-  environment: { start: Environment; end: Environment };
-  timing: Record<"start" | "allSubmitted" | "measurementStart" | "measurementEnd" | "end", number | null>;
-  raw: Omit<Run["raw"], "longTasks"> & { longTasks: unknown[] | null; teardown: Teardown[]; packageResources: unknown[] };
-  derived: {
-    callbackIntervalsMs: ReturnType<typeof stats>;
-    observedSubmissionMs: ReturnType<typeof stats>;
-    longTaskCount: number | null;
-    actualWarmupMs: number | null;
-    actualMeasurementMs: number | null;
-    destroyedCount: number;
-  };
-  outcome: { status: Outcome; detail: string };
-  skipped: string[];
-  limitations: string[];
-}
-
 let active: Run | undefined;
 let latest: MeasurementRecord | undefined;
 
-function environment() {
+function environment(): EnvironmentSnapshot {
   const agentData = "userAgentData" in navigator ? navigator.userAgentData : undefined;
-  const userAgentData: unknown = agentData && typeof agentData === "object" &&
+  const userAgentData: EnvironmentSnapshot["userAgentData"] = agentData && typeof agentData === "object" &&
     "toJSON" in agentData && typeof agentData.toJSON === "function" ? agentData.toJSON() : null;
   const deviceMemory = "deviceMemory" in navigator ? navigator.deviceMemory : undefined;
   const viewport = window.visualViewport;
@@ -103,19 +54,6 @@ function environment() {
     focused: document.hasFocus(),
     hardwareConcurrencyHint: navigator.hardwareConcurrency ?? null,
     deviceMemoryGiBHint: typeof deviceMemory === "number" ? deviceMemory : null,
-  };
-}
-
-function stats(samples: readonly number[]) {
-  if (!samples.length) return { sampleCount: 0, median: null, p95: null, p99: null };
-  const sorted = [...samples].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  const nearestRank = (p: number) => sorted[Math.ceil(p * sorted.length) - 1];
-  return {
-    sampleCount: sorted.length,
-    median: sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2,
-    p95: nearestRank(0.95),
-    p99: nearestRank(0.99),
   };
 }
 
@@ -143,29 +81,24 @@ function stop(outcome: Outcome, detail: string) {
   });
   $("work-slots").replaceChildren();
 
-  const { raw, parameters, skipped, allSubmitted, measureStart } = run;
-  const longTasks: unknown[] | null = raw.longTasks?.filter(({ startTime, duration }) =>
+  const { raw, parameters, skipped, measureStart } = run;
+  const longTasks: LongTaskObservation[] | null = raw.longTasks?.filter(({ startTime, duration }) =>
     measureStart !== undefined && startTime < endedAt && startTime + duration > measureStart)
     .map((entry) => entry.toJSON()) ?? null;
-  const packageResources: unknown[] = performance.getEntriesByName(entryUrl, "resource").map((entry) => entry.toJSON());
+  const packageResources: ResourceObservation[] = performance.getEntriesByName(entryUrl, "resource").map((entry) => entry.toJSON());
   if (!packageResources.length) skipped.push("Resource Timing entry unavailable for the package module.");
   if (!raw.intervalsMs.length) skipped.push("No measurement-window callback intervals collected.");
   if (raw.instances.some((instance) => instance.observedSubmittedAt === null) ||
       raw.instances.length !== parameters.count) skipped.push("Submission was not observed for every requested instance.");
 
-  const callbackIntervalsMs = stats(raw.intervalsMs);
-  const observedSubmissionMs = stats(raw.instances.flatMap((item) =>
-    item.observedSubmittedAt === null ? [] : [item.observedSubmittedAt - item.showRequestedAt]));
+  const timing = { start: run.startedAt, allSubmitted: run.allSubmitted ?? null,
+    measurementStart: run.measureStart ?? null, measurementEnd: run.measureEnd ?? null, end: endedAt };
+  const observations = { ...raw, longTasks, teardown, packageResources };
+  const derived = recomputeStatistics({ raw: observations, timing });
+  const { callbackIntervalsMs, observedSubmissionMs } = derived;
   latest = {
     recordVersion: 1, artifact, parameters, environment: { start: run.environment, end: beforeTeardown },
-    timing: { start: run.startedAt, allSubmitted: run.allSubmitted ?? null,
-      measurementStart: run.measureStart ?? null, measurementEnd: run.measureEnd ?? null, end: endedAt },
-    raw: { ...raw, longTasks, teardown, packageResources }, derived: {
-      callbackIntervalsMs, observedSubmissionMs, longTaskCount: longTasks?.length ?? null,
-      actualWarmupMs: measureStart === undefined || allSubmitted === undefined ? null : measureStart - allSubmitted,
-      actualMeasurementMs: run.measureStart === undefined ? null : (run.measureEnd ?? endedAt) - run.measureStart,
-      destroyedCount: teardown.filter((row) => row.after.status === "destroyed" && row.slotEmptyAfterDestroy).length,
-    },
+    timing, raw: observations, derived,
     outcome: { status: outcome, detail }, skipped,
     limitations: [
       "rAF timestamps describe browser callback scheduling. No rendered or displayed frame measurement.",
@@ -177,7 +110,8 @@ function stop(outcome: Outcome, detail: string) {
     ],
   };
   stage(outcome);
-  $("summary").textContent = detail;
+  const validation = validateEvidence(latest);
+  $("summary").textContent = validation.valid ? detail : `${detail} Evidence invalid: ${validation.errors.join("; ")}`;
   const metrics = $("metrics");
   metrics.replaceChildren();
   metrics.hidden = false;
@@ -249,23 +183,22 @@ function sample(run: Run, stamp: number) {
 $("workload", HTMLFormElement).onsubmit = (event) => {
   event.preventDefault();
   if (active || document.hidden) return;
-  let config: NormalizedMotionConfig;
+  let parameters: WorkloadParameters;
   try {
     const text = $("work-config", HTMLTextAreaElement).value.trim();
     const input: unknown = text ? JSON.parse(text) : { preset: $("measure-preset", HTMLSelectElement).value };
-    config = normalizeConfig(input);
+    const { repetitions: _repetitions, ...workload } = defineWorkload({
+      config: input, count: number("count", HTMLSelectElement), slotSizeCssPx: number("work-size", HTMLSelectElement),
+      delayMs: number("measure-delay", HTMLInputElement), warmupMs: number("warmup", HTMLInputElement),
+      durationMs: number("duration", HTMLInputElement), repetitions: 1,
+    }, normalizeConfig);
+    parameters = workload;
   } catch (error) {
     stage("Invalid configuration");
     $("summary").textContent = errorText(error);
     return;
   }
 
-  const delayMs = number("measure-delay", HTMLInputElement);
-  const parameters: Parameters = {
-    config, count: number("count", HTMLSelectElement), slotSizeCssPx: number("work-size", HTMLSelectElement),
-    delayMs, warmupMs: number("warmup", HTMLInputElement), durationMs: number("duration", HTMLInputElement),
-    submissionTimeoutMs: delayMs + 10000,
-  };
   const raw: Run["raw"] = { callbackTimestampsMs: [], intervalsMs: [], instances: [], events: [], longTasks: null };
   const run: Run = { parameters, raw, skipped: [], environment: environment(), startedAt: performance.now(), handles: [] };
   latest = undefined;
@@ -300,10 +233,10 @@ $("workload", HTMLFormElement).onsubmit = (event) => {
       slot.style.height = slot.style.width;
       $("work-slots").append(slot);
       const start = performance.now();
-      const loader = createLoader({ container: slot, config, delayMs: parameters.delayMs });
+      const loader = createLoader({ container: slot, config: parameters.config, delayMs: parameters.delayMs });
       const createCallMs = performance.now() - start;
       const showRequestedAt = performance.now();
-      const instance: Instance = { index, createCallMs, showRequestedAt, observedSubmittedAt: null, states: [] };
+      const instance: InstanceObservation = { index, createCallMs, showRequestedAt, observedSubmittedAt: null, states: [] };
       run.handles.push({ loader, slot, instance });
       raw.instances.push(instance);
       loader.show();
@@ -329,4 +262,8 @@ motionPreference.addEventListener("change", environmentChanged);
 $("stop").onclick = () => stop("Stopped", "Stopped manually. The workload was destroyed.");
 $("save").onclick = () => { if (latest) download("loadometry-measurement.json", latest); };
 addOptions($("measure-preset", HTMLSelectElement), presets);
+for (const count of instanceCounts) $("count", HTMLSelectElement).add(new Option(String(count)));
+for (const size of slotSizesCssPx) {
+  $("work-size", HTMLSelectElement).add(new Option(String(size), String(size), size === 64, size === 64));
+}
 environmentChanged({ type: "load" });

@@ -6,7 +6,8 @@
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "strict": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["site/**/*.ts"]
+  "include": ["site/**/*.ts", "measurement/**/*.ts"]
 }

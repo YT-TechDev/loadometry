@@ -6,11 +6,13 @@ import { requireWeb } from "../../packages/loadometry/test/package.mjs";
 import { decodePng } from "../../packages/loadometry/test/png.mjs";
 import published from "./published-artifact.json" with { type: "json" };
 import { serve } from "./serve.mjs";
+import { compareTrials } from "./measurement/compare.ts";
+import { validateEvidence } from "./measurement/validate.ts";
+import { presets, regressionWorkloads } from "./measurement/workload.ts";
 
 const playwright = requireWeb("playwright");
 const engines = (process.env.PLAYGROUND_ENGINES ?? "chromium,firefox,webkit").split(",");
 const capture = process.env.PLAYGROUND_SCREENSHOTS;
-const presets = ["block", "orbit", "helix", "crystal", "wave", "particle"];
 const server = await serve({ port: 0 });
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const check = (page, source, arg) => page.waitForFunction(source, arg, { timeout: 12000 });
@@ -131,19 +133,34 @@ async function explore(page, engine) {
   if (engine === "chromium") await screenshot(page, "explore-mobile");
 }
 
+async function configureWorkload(page, { config, count, slotSizeCssPx, delayMs, warmupMs, durationMs }) {
+  await page.locator("#measure-preset").selectOption(config.preset);
+  await page.locator("#count").selectOption(String(count));
+  await page.locator("#work-size").selectOption(String(slotSizeCssPx));
+  await page.locator("#measure-delay").fill(String(delayMs));
+  await page.locator("#warmup").fill(String(warmupMs));
+  await page.locator("#duration").fill(String(durationMs));
+}
+
+async function downloadEvidence(page) {
+  const detail = await page.locator("#summary").textContent();
+  assert.doesNotMatch(detail, /Evidence invalid/);
+  const pending = page.waitForEvent("download");
+  await page.locator("#save").click();
+  const record = JSON.parse(await readFile(await (await pending).path(), "utf8"));
+  const validation = validateEvidence(record);
+  assert.ok(validation.valid, JSON.stringify(validation));
+  return validation;
+}
+
 async function measure(page, engine) {
   await page.setViewportSize({ width: 1300, height: 850 });
   await page.goto(`${server.origin}/measure`);
-  await page.locator("#measure-preset").selectOption("helix");
-  await page.locator("#count").selectOption("32");
-  await page.locator("#warmup").fill("100");
-  await page.locator("#duration").fill("400");
+  const [delayed, multiInstance] = regressionWorkloads;
+  await configureWorkload(page, multiInstance);
   await page.locator("#start").click();
   await output(page, "run-status", "Complete");
-  const pending = page.waitForEvent("download");
-  await page.locator("#save").click();
-  const download = await pending;
-  const record = JSON.parse(await readFile(await download.path(), "utf8"));
+  const { record } = await downloadEvidence(page);
   const { baseline, tree, version, sha256 } = published;
   assert.deepEqual(record.artifact, { baseline, tree, version, sha256 });
   assert.equal(record.recordVersion, 1);
@@ -171,10 +188,33 @@ async function measure(page, engine) {
   assert.ok(record.raw.packageResources.some(({ name }) => name.endsWith("/vendor/loadometry.js")));
   assert.equal(await page.locator("#work-slots > *").count(), 0);
   if (engine === "chromium") await screenshot(page, "measurement");
-  await page.locator("#duration").fill("5000");
+  await configureWorkload(page, delayed);
+  const repetitions = [];
+  for (let trial = 0; trial < delayed.repetitions; trial++) {
+    await page.locator("#start").click();
+    await output(page, "run-status", "Complete");
+    repetitions.push(await downloadEvidence(page));
+  }
+  const comparison = compareTrials(repetitions);
+  assert.equal(comparison.compatible, true, JSON.stringify(comparison));
+  assert.equal(comparison.trialCount, delayed.repetitions);
+
+  await configureWorkload(page, { ...delayed, delayMs: 5000 });
   await page.locator("#start").click();
   await page.locator("#stop").click();
   await output(page, "run-status", "Stopped");
+  const stopped = await downloadEvidence(page);
+  assert.equal(stopped.completeness, "partial");
+  assert.equal(stopped.record.derived.observedSubmissionMs.median, null);
+  assert.equal(await page.locator("#work-slots > *").count(), 0);
+
+  await page.locator("#start").click();
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+  await output(page, "run-status", "Interrupted");
+  const interrupted = await downloadEvidence(page);
+  assert.equal(interrupted.completeness, "partial");
+  assert.equal(interrupted.record.timing.measurementStart, null);
+  assert.ok(interrupted.record.raw.events.some(({ type }) => type === "pagehide"));
   assert.equal(await page.locator("#work-slots > *").count(), 0);
 }
 
