@@ -1,6 +1,6 @@
 # Environment, CSP and limitations
 
-What the unpublished `loadometry` package needs from its environment, and what it does and does not claim. Production and release remain NOT QUALIFIED. All browser results below are headless software observations on one Linux VM from [Phase 5B](../../research/evidence/phase-5b-r2/README.md); they are not shipping-browser, native Safari or physical-device qualification.
+What the unpublished `loadometry` package needs from its environment, and what it does and does not claim. Production and release remain NOT QUALIFIED. The Phase 5B results come from headless software tests on one Linux VM. Phase 6B-4 adds scoped Owner observations on iPhone and Windows. Shipping-browser support remains unqualified. [Phase 5B](../../research/evidence/phase-5b-r2/README.md) · [Phase 6B evidence](../phase-6b-evidence.md)
 
 ## Requirements at a glance
 
@@ -26,10 +26,11 @@ What has been observed:
 | --- | --- |
 | Playwright Chromium 145, Firefox 146, WebKit 26 (headless, Linux) | All capability checks passed and the package acceptance suite ran |
 | Shipping browser versions | **No version is claimed as supported** |
-| Native Safari, iOS and iPadOS browsers | **Not tested.** All iOS browsers use WebKit, so they depend on the same capability |
-| Physical devices, real networks | Not tested |
+| Native iPhone Safari | Three scoped Orbit BFCache scenarios and preliminary Block and Particle callback observations recorded in Phase 6B |
+| macOS and iPadOS Safari, other iOS browsers | **NOT VERIFIED** |
+| Physical presentation, real-network delivery | **NOT VERIFIED** |
 
-Playwright WebKit is not Safari. Vendor notes: Chrome removed mutation events in Chrome 127 and Firefox in Firefox 140; no Safari removal version was established ([ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md#browser-support)). Treat any browser support as unconfirmed until Phase 6.
+Playwright WebKit is not Safari. Vendor notes: Chrome removed mutation events in Chrome 127 and Firefox in Firefox 140; no Safari removal version was established ([ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md#browser-support)). Review shipping-browser claims against the capability floor and the scoped evidence in Phase 6C.
 
 ## Server rendering
 
@@ -68,7 +69,7 @@ The loader renders only inside the container you provide and never changes its l
 
 - The container must belong to the document of the realm that imported the package. Containers from another document are rejected with `invalid-container`.
 - **Iframes** are adopted conditionally. Enrollment inside same-origin and cross-origin iframes, rejection of foreign containers and frame removal during initialization passed in the three headless engines. Import the package inside the frame that owns the container.
-- **Back/forward cache** is adopted conditionally. A page restored from the cache keeps its loaders and continues without a time jump in Chromium and Firefox. In WebKit, re-reading the reduced-motion preference after restoration is **BLOCKED** (the only available WebKit driver cannot change the preference), so it is unverified. A page unloaded without entering the cache revokes the package instance and destroys its loaders. An intermittent Firefox restore timeout in the reduced-motion cycle (2 of 18 runs in an earlier phase) has an undetermined cause.
+- **Back/forward cache** is adopted conditionally. A page restored from the cache keeps its loaders and continues without a time jump in Chromium and Firefox. The Phase 5B WebKit preference change was **BLOCKED** by the test driver. Phase 6B logged three successful native iPhone Safari functional scenarios, including off→on and on→off changes after restoration. The broader native Safari and WebKit scope remains open. A page unloaded without entering the cache revokes the package instance and destroys its loaders. An intermittent Firefox restore timeout in the reduced-motion cycle (2 of 18 runs in an earlier phase) has an undetermined cause.
 
 ## Trust model (Profile B)
 
@@ -83,6 +84,7 @@ The application realm and every script in it are trusted. The package captures t
 | Next.js 16.5.1 App Router (`next build` / `next start`) | Headless Chromium, 16 checks |
 | webpack, Vue, Svelte, other Next.js or React versions, other bundlers | **NOT VERIFIED** |
 | TypeScript consumer type checks (`bundler`, `node16`, `node10` resolution) | Verified against the packed declarations |
-| Native and mobile Safari, physical devices, real networks, supported instance counts, actual-size visual and accessibility qualification | **Deferred to Phase 6** |
+| Physical-device and native iPhone observations, actual-size visual ratings | Scoped Phase 6B observations and Owner ratings |
+| Physical FPS, real-network timing, supported instance counts, native assistive technology and forced colors | **NOT VERIFIED** |
 
 Other combinations may work, but nothing is claimed for them.
