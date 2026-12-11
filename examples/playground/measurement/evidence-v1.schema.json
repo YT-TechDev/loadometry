@@ -1,0 +1,568 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Loadometry Playground measurement evidence v1",
+  "description": "Structure of historical Phase 5E and published v0.1.0 trial records. Timing and attribution invariants are checked separately.",
+  "type": "object",
+  "properties": {
+    "recordVersion": {"const": 1},
+    "artifact": {"$ref": "#/$defs/artifact"},
+    "parameters": {"$ref": "#/$defs/parameters"},
+    "environment": {
+      "type": "object",
+      "properties": {"start": {"$ref": "#/$defs/environment"}, "end": {"$ref": "#/$defs/environment"}},
+      "required": ["start", "end"],
+      "additionalProperties": false
+    },
+    "timing": {"$ref": "#/$defs/timing"},
+    "raw": {"$ref": "#/$defs/raw"},
+    "derived": {"$ref": "#/$defs/derived"},
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["Complete", "Interrupted", "Stopped", "Failed", "Timed out"]},
+        "detail": {"type": "string"}
+      },
+      "required": ["status", "detail"],
+      "additionalProperties": false
+    },
+    "skipped": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["recordVersion", "artifact", "parameters", "environment", "timing", "raw", "derived", "outcome", "skipped", "limitations"],
+  "additionalProperties": false,
+  "$defs": {
+    "multiplier": {"type": "number", "minimum": 0.1, "maximum": 5},
+    "durationMs": {"type": "integer", "minimum": 1, "maximum": 4294967},
+    "phase": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+    "loop": {"enum": ["repeat", "pingPong"]},
+    "easing": {"enum": ["linear", "easeInOutSine", "easeInOutCubic"]},
+    "playback": {
+      "type": "object",
+      "properties": {"speed": {"$ref": "#/$defs/multiplier"}, "direction": {"enum": ["forward", "reverse"]}},
+      "additionalProperties": false,
+      "required": ["speed", "direction"]
+    },
+    "axis": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"type": "number", "minimum": -1, "maximum": 1},
+      "contains": {"not": {"const": 0}}
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "yawDeg": {"type": "number", "minimum": -360, "maximum": 360},
+        "pitchDeg": {"type": "number", "minimum": -360, "maximum": 360},
+        "rollDeg": {"type": "number", "minimum": -360, "maximum": 360},
+        "zoom": {"type": "number", "minimum": 0.25, "maximum": 1},
+        "motion": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {"type": {"const": "fixed"}},
+              "additionalProperties": false,
+              "required": ["type"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {"enum": ["left", "right", "up", "down", "diagonalRight", "diagonalLeft"]},
+                "durationMs": {"$ref": "#/$defs/durationMs"},
+                "rate": {"$ref": "#/$defs/multiplier"},
+                "phase": {"$ref": "#/$defs/phase"},
+                "loop": {"$ref": "#/$defs/loop"},
+                "easing": {"$ref": "#/$defs/easing"}
+              },
+              "additionalProperties": false,
+              "required": ["type", "durationMs", "rate", "phase", "loop", "easing"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {"const": "swing"},
+                "durationMs": {"$ref": "#/$defs/durationMs"},
+                "rate": {"$ref": "#/$defs/multiplier"},
+                "phase": {"$ref": "#/$defs/phase"},
+                "loop": {"const": "pingPong"},
+                "easing": {"$ref": "#/$defs/easing"}
+              },
+              "additionalProperties": false,
+              "required": ["type", "durationMs", "rate", "phase", "loop", "easing"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {"const": "orbit"},
+                "axis": {"$ref": "#/$defs/axis"},
+                "angleDeg": {"type": "number", "minimum": 0, "maximum": 360},
+                "durationMs": {"$ref": "#/$defs/durationMs"},
+                "rate": {"$ref": "#/$defs/multiplier"},
+                "phase": {"$ref": "#/$defs/phase"},
+                "loop": {"$ref": "#/$defs/loop"},
+                "easing": {"$ref": "#/$defs/easing"}
+              },
+              "additionalProperties": false,
+              "required": ["type", "axis", "angleDeg", "durationMs", "rate", "phase", "loop", "easing"],
+              "if": {
+                "required": ["angleDeg"],
+                "properties": {"angleDeg": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 360}}
+              },
+              "then": {"properties": {"loop": {"const": "pingPong"}}}
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": ["yawDeg", "pitchDeg", "rollDeg", "zoom", "motion"]
+    },
+    "blockObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs"},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop"},
+        "easing": {"$ref": "#/$defs/easing"},
+        "halfEdge": {"type": "number", "minimum": 0.0009765625, "maximum": 1},
+        "gap": {"type": "number", "minimum": 0, "maximum": 4}
+      },
+      "additionalProperties": false,
+      "if": {"required": ["loop"], "properties": {"loop": {"const": "repeat"}}},
+      "then": {"required": ["gap"], "properties": {"gap": {"const": 0}}},
+      "required": ["durationMs", "rate", "phase", "loop", "easing", "halfEdge", "gap"]
+    },
+    "orbitObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs"},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop"},
+        "easing": {"$ref": "#/$defs/easing"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 32},
+        "radius": {"type": "number", "minimum": 0.25, "maximum": 3},
+        "size": {"type": "number", "minimum": 0.05, "maximum": 0.5}
+      },
+      "additionalProperties": false,
+      "required": ["durationMs", "rate", "phase", "loop", "easing", "count", "radius", "size"]
+    },
+    "helixObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs"},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop"},
+        "easing": {"$ref": "#/$defs/easing"},
+        "count": {"type": "integer", "minimum": 2, "maximum": 32},
+        "turns": {"type": "number", "minimum": 1, "maximum": 4},
+        "radius": {"type": "number", "minimum": 0.25, "maximum": 3},
+        "height": {"type": "number", "minimum": 0.25, "maximum": 4}
+      },
+      "additionalProperties": false,
+      "required": ["durationMs", "rate", "phase", "loop", "easing", "count", "turns", "radius", "height"]
+    },
+    "crystalObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs"},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop"},
+        "easing": {"$ref": "#/$defs/easing"},
+        "size": {"type": "number", "minimum": 0.25, "maximum": 2},
+        "pulse": {"type": "number", "minimum": 0, "maximum": 0.5}
+      },
+      "additionalProperties": false,
+      "required": ["durationMs", "rate", "phase", "loop", "easing", "size", "pulse"]
+    },
+    "waveObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs"},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop"},
+        "easing": {"$ref": "#/$defs/easing"},
+        "count": {"type": "integer", "minimum": 2, "maximum": 32},
+        "amplitude": {"type": "number", "minimum": 0, "maximum": 2},
+        "wavelength": {"type": "number", "minimum": 2, "maximum": 16}
+      },
+      "additionalProperties": false,
+      "required": ["durationMs", "rate", "phase", "loop", "easing", "count", "amplitude", "wavelength"]
+    },
+    "particleObject": {
+      "type": "object",
+      "properties": {
+        "durationMs": {"$ref": "#/$defs/durationMs"},
+        "rate": {"$ref": "#/$defs/multiplier"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "loop": {"$ref": "#/$defs/loop"},
+        "easing": {"$ref": "#/$defs/easing"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 64},
+        "radius": {"type": "number", "minimum": 0.25, "maximum": 3},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+      },
+      "additionalProperties": false,
+      "required": ["durationMs", "rate", "phase", "loop", "easing", "count", "radius", "seed"]
+    },
+    "normalizedConfig": {
+      "type": "object",
+      "properties": {
+        "version": {"type": "integer", "const": 1},
+        "preset": {"enum": ["block", "orbit", "helix", "crystal", "wave", "particle"]},
+        "playback": {"$ref": "#/$defs/playback"},
+        "object": {"type": "object"},
+        "camera": {"$ref": "#/$defs/camera"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"required": ["preset"], "properties": {"preset": {"const": "block"}}},
+          "then": {"properties": {"object": {"$ref": "#/$defs/blockObject"}, "camera": false}}
+        },
+        {
+          "if": {"required": ["preset"], "properties": {"preset": {"const": "orbit"}}},
+          "then": {"properties": {"object": {"$ref": "#/$defs/orbitObject"}}, "required": ["camera"]}
+        },
+        {
+          "if": {"required": ["preset"], "properties": {"preset": {"const": "helix"}}},
+          "then": {"properties": {"object": {"$ref": "#/$defs/helixObject"}}, "required": ["camera"]}
+        },
+        {
+          "if": {"required": ["preset"], "properties": {"preset": {"const": "crystal"}}},
+          "then": {"properties": {"object": {"$ref": "#/$defs/crystalObject"}}, "required": ["camera"]}
+        },
+        {
+          "if": {"required": ["preset"], "properties": {"preset": {"const": "wave"}}},
+          "then": {"properties": {"object": {"$ref": "#/$defs/waveObject"}}, "required": ["camera"]}
+        },
+        {
+          "if": {"required": ["preset"], "properties": {"preset": {"const": "particle"}}},
+          "then": {"properties": {"object": {"$ref": "#/$defs/particleObject"}}, "required": ["camera"]}
+        }
+      ],
+      "required": ["version", "preset", "playback", "object"]
+    },
+    "nonnegative": {"type": "number", "minimum": 0},
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "nullableNumber": {"anyOf": [{"$ref": "#/$defs/nonnegative"}, {"type": "null"}]},
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "baseline": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "tree": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "version": {"type": "string"},
+        "sha256": {
+          "type": "object",
+          "properties": {
+            "entry": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "declarations": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "wasm": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "tarball": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          },
+          "required": ["entry", "declarations", "wasm", "tarball"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["baseline", "tree", "version", "sha256"],
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "config": {"$ref": "#/$defs/normalizedConfig"},
+        "count": {"$ref": "#/$defs/count"},
+        "slotSizeCssPx": {"$ref": "#/$defs/count"},
+        "delayMs": {"$ref": "#/$defs/count"},
+        "warmupMs": {"$ref": "#/$defs/count"},
+        "durationMs": {"$ref": "#/$defs/count"},
+        "submissionTimeoutMs": {"$ref": "#/$defs/count"}
+      },
+      "required": ["config", "count", "slotSizeCssPx", "delayMs", "warmupMs", "durationMs", "submissionTimeoutMs"],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "timestamp": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"},
+        "timeOrigin": {"$ref": "#/$defs/nonnegative"},
+        "userAgent": {"type": "string"},
+        "language": {"type": "string"},
+        "userAgentData": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "brands": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {"brand": {"type": "string"}, "version": {"type": "string"}},
+                    "required": ["brand", "version"],
+                    "additionalProperties": false
+                  }
+                },
+                "mobile": {"type": "boolean"},
+                "platform": {"type": "string"}
+              },
+              "required": [],
+              "additionalProperties": true
+            },
+            {"type": "null"}
+          ]
+        },
+        "viewportCssPx": {
+          "type": "object",
+          "properties": {"width": {"$ref": "#/$defs/count"}, "height": {"$ref": "#/$defs/count"}},
+          "required": ["width", "height"],
+          "additionalProperties": false
+        },
+        "visualViewport": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "width": {"$ref": "#/$defs/nonnegative"},
+                "height": {"$ref": "#/$defs/nonnegative"},
+                "scale": {"type": "number", "exclusiveMinimum": 0}
+              },
+              "required": ["width", "height", "scale"],
+              "additionalProperties": false
+            },
+            {"type": "null"}
+          ]
+        },
+        "devicePixelRatio": {"type": "number", "exclusiveMinimum": 0},
+        "reducedMotion": {"type": "boolean"},
+        "forcedColors": {"type": "boolean"},
+        "focused": {"type": "boolean"},
+        "visibility": {"enum": ["visible", "hidden", "prerender"]},
+        "hardwareConcurrencyHint": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "deviceMemoryGiBHint": {"anyOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}]}
+      },
+      "required": ["timestamp", "timeOrigin", "userAgent", "language", "userAgentData", "viewportCssPx", "visualViewport", "devicePixelRatio", "reducedMotion", "forcedColors", "focused", "visibility", "hardwareConcurrencyHint", "deviceMemoryGiBHint"],
+      "additionalProperties": false
+    },
+    "timing": {
+      "type": "object",
+      "properties": {
+        "start": {"$ref": "#/$defs/nonnegative"},
+        "end": {"$ref": "#/$defs/nonnegative"},
+        "allSubmitted": {"$ref": "#/$defs/nullableNumber"},
+        "measurementStart": {"$ref": "#/$defs/nullableNumber"},
+        "measurementEnd": {"$ref": "#/$defs/nullableNumber"}
+      },
+      "required": ["start", "end", "allSubmitted", "measurementStart", "measurementEnd"],
+      "additionalProperties": false
+    },
+    "diagnostics": {
+      "type": "object",
+      "properties": {
+        "droppedCleanupCount": {"$ref": "#/$defs/count"},
+        "cleanup": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "activationId": {"type": "string"},
+              "code": {"const": "cleanup"},
+              "residualResourceStatus": {"const": "unknown"},
+              "stage": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+            },
+            "required": ["activationId", "code", "residualResourceStatus", "stage"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["droppedCleanupCount", "cleanup"],
+      "additionalProperties": false
+    },
+    "statistics": {
+      "type": "object",
+      "properties": {
+        "sampleCount": {"$ref": "#/$defs/count"},
+        "median": {"$ref": "#/$defs/nullableNumber"},
+        "p95": {"$ref": "#/$defs/nullableNumber"},
+        "p99": {"$ref": "#/$defs/nullableNumber"}
+      },
+      "required": ["sampleCount", "median", "p95", "p99"],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["hidden", "pending", "submitted", "suspended", "failed", "destroyed"]},
+        "paused": {"type": "boolean"},
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {"enum": ["invalid-container", "initialization", "evaluation", "presentation", "clock"]},
+            "message": {"type": "string"}
+          },
+          "required": ["code", "message"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["status", "paused"],
+      "additionalProperties": false
+    },
+    "instance": {
+      "type": "object",
+      "properties": {
+        "index": {"$ref": "#/$defs/count"},
+        "createCallMs": {"$ref": "#/$defs/nonnegative"},
+        "showRequestedAt": {"$ref": "#/$defs/nonnegative"},
+        "showCallMs": {"$ref": "#/$defs/nonnegative"},
+        "observedSubmittedAt": {"$ref": "#/$defs/nullableNumber"},
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": {"enum": ["hidden", "pending", "submitted", "suspended", "failed", "destroyed"]},
+              "paused": {"type": "boolean"},
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {"enum": ["invalid-container", "initialization", "evaluation", "presentation", "clock"]},
+                  "message": {"type": "string"}
+                },
+                "required": ["code", "message"],
+                "additionalProperties": false
+              },
+              "observedAt": {"$ref": "#/$defs/nonnegative"}
+            },
+            "required": ["status", "paused", "observedAt"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["index", "createCallMs", "showRequestedAt", "observedSubmittedAt", "states"],
+      "additionalProperties": false
+    },
+    "teardown": {
+      "type": "object",
+      "properties": {
+        "before": {"$ref": "#/$defs/state"},
+        "after": {"$ref": "#/$defs/state"},
+        "destroyCallMs": {"$ref": "#/$defs/nonnegative"},
+        "slotEmptyAfterDestroy": {"type": "boolean"},
+        "diagnostics": {"$ref": "#/$defs/diagnostics"}
+      },
+      "required": ["before", "after", "destroyCallMs", "slotEmptyAfterDestroy", "diagnostics"],
+      "additionalProperties": false
+    },
+    "longTask": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "startTime": {"$ref": "#/$defs/nonnegative"},
+        "duration": {"$ref": "#/$defs/nonnegative"},
+        "entryType": {"const": "longtask"},
+        "attribution": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "startTime": {"$ref": "#/$defs/nonnegative"},
+              "duration": {"$ref": "#/$defs/nonnegative"},
+              "entryType": {"const": "taskattribution"},
+              "containerType": {"type": "string"},
+              "containerSrc": {"type": "string"},
+              "containerId": {"type": "string"},
+              "containerName": {"type": "string"}
+            },
+            "required": ["name", "startTime", "duration", "entryType", "containerType", "containerSrc", "containerId", "containerName"],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": ["name", "startTime", "duration", "entryType"],
+      "additionalProperties": true
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "startTime": {"$ref": "#/$defs/nonnegative"},
+        "duration": {"$ref": "#/$defs/nonnegative"},
+        "entryType": {"const": "resource"},
+        "initiatorType": {"type": "string"},
+        "nextHopProtocol": {"type": "string"},
+        "deliveryType": {"type": "string"},
+        "renderBlockingStatus": {"type": "string"},
+        "workerStart": {"$ref": "#/$defs/nonnegative"},
+        "redirectStart": {"$ref": "#/$defs/nonnegative"},
+        "redirectEnd": {"$ref": "#/$defs/nonnegative"},
+        "fetchStart": {"$ref": "#/$defs/nonnegative"},
+        "domainLookupStart": {"$ref": "#/$defs/nonnegative"},
+        "domainLookupEnd": {"$ref": "#/$defs/nonnegative"},
+        "connectStart": {"$ref": "#/$defs/nonnegative"},
+        "connectEnd": {"$ref": "#/$defs/nonnegative"},
+        "secureConnectionStart": {"$ref": "#/$defs/nonnegative"},
+        "requestStart": {"$ref": "#/$defs/nonnegative"},
+        "responseStart": {"$ref": "#/$defs/nonnegative"},
+        "responseEnd": {"$ref": "#/$defs/nonnegative"},
+        "firstInterimResponseStart": {"$ref": "#/$defs/nonnegative"},
+        "finalResponseHeadersStart": {"$ref": "#/$defs/nonnegative"},
+        "transferSize": {"$ref": "#/$defs/count"},
+        "encodedBodySize": {"$ref": "#/$defs/count"},
+        "decodedBodySize": {"$ref": "#/$defs/count"},
+        "responseStatus": {"$ref": "#/$defs/count"}
+      },
+      "required": ["name", "startTime", "duration", "entryType"],
+      "additionalProperties": true
+    },
+    "raw": {
+      "type": "object",
+      "properties": {
+        "callbackTimestampsMs": {"type": "array", "items": {"$ref": "#/$defs/nonnegative"}},
+        "callbackClock": {
+          "type": "object",
+          "properties": {
+            "observedAtMs": {"type": "array", "items": {"$ref": "#/$defs/nonnegative"}},
+            "timelineEndMs": {"$ref": "#/$defs/nullableNumber"}
+          },
+          "required": ["observedAtMs", "timelineEndMs"],
+          "additionalProperties": false
+        },
+        "intervalsMs": {"type": "array", "items": {"$ref": "#/$defs/nonnegative"}},
+        "instances": {"type": "array", "items": {"$ref": "#/$defs/instance"}},
+        "teardown": {"type": "array", "items": {"$ref": "#/$defs/teardown"}},
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {"type": "string"},
+              "at": {"$ref": "#/$defs/nonnegative"},
+              "environment": {"$ref": "#/$defs/environment"}
+            },
+            "required": ["type", "at", "environment"],
+            "additionalProperties": false
+          }
+        },
+        "longTasks": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/longTask"}}, {"type": "null"}]},
+        "packageResources": {"type": "array", "items": {"$ref": "#/$defs/resource"}}
+      },
+      "required": ["callbackTimestampsMs", "intervalsMs", "instances", "teardown", "events", "longTasks", "packageResources"],
+      "additionalProperties": false
+    },
+    "derived": {
+      "type": "object",
+      "properties": {
+        "callbackIntervalsMs": {"$ref": "#/$defs/statistics"},
+        "observedSubmissionMs": {"$ref": "#/$defs/statistics"},
+        "longTaskCount": {"anyOf": [{"$ref": "#/$defs/count"}, {"type": "null"}]},
+        "actualWarmupMs": {"$ref": "#/$defs/nullableNumber"},
+        "actualMeasurementMs": {"$ref": "#/$defs/nullableNumber"},
+        "destroyedCount": {"$ref": "#/$defs/count"}
+      },
+      "required": ["callbackIntervalsMs", "observedSubmissionMs", "longTaskCount", "actualWarmupMs", "actualMeasurementMs", "destroyedCount"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -14,7 +14,7 @@ Phase 7B pins the [Playground](playground.md) to published `loadometry@0.1.0` an
 | --- | --- |
 | 7A · Post-release Documentation | Align installation, compatibility and publication records with v0.1.0. Preserve the runtime digests and qualification pins. |
 | 7B · Typed Playground | Verify the exact published v0.1.0 archive, type-check all four Playground modules against its declarations, and exercise offline builds and the existing browser paths in CI. |
-| 7C · Measurement Foundation | After Phase 7B integration and with separate Owner authorization, define repeatable workload procedures, measurement environments and evidence requirements. Use exact artifact attribution and evaluate any evidence schema changes in this phase. |
+| 7C · Measurement Foundation | Add [repeatable workloads and local evidence analysis](playground.md#evidence-contract-and-analysis), retain the version 1 contract with exact Phase 5E and published artifact attribution, and exercise the measurement path in the three-engine software smoke. |
 | 7D · v0.1.1 Release | With separate Owner authorization, prepare the version and candidate archive, verify its identity, and complete the approved staging and release steps. Trusted Publishing configuration is pending for v0.1.1. |
 
 ## Historical qualification and decisions
