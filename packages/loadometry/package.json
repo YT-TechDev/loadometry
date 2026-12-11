@@ -1,6 +1,6 @@
 {
   "name": "loadometry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Geometry in Motion: lightweight, framework-independent 3D loading motion for the Web.",
   "license": "MIT",
   "repository": {

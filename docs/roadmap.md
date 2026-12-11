@@ -8,14 +8,16 @@ Loadometry v0.1.0 was published on 2026-12-11 within the Owner-approved compatib
 
 Phase 7B pins the [Playground](playground.md) to published `loadometry@0.1.0` and checks it against the packed declarations. Historical qualification evidence retains its private Phase 5E artifact identity. Controlled Strict CSP coverage excludes ChatGPT Sites-specific Strict CSP. Native macOS and iPadOS Safari, native assistive technology and forced colors, physical FPS and supported instance counts remain unverified. The historical Firefox BFCache restoration timeout remains unresolved. See the [compatibility guide](guides/environment.md) and [qualification backlog](#qualification-backlog).
 
-## v0.1.1 working plan
+## v0.1.1 release preparation
 
-| Phase | Planned work |
+| Phase | Status and scope |
 | --- | --- |
-| 7A · Post-release Documentation | Align installation, compatibility and publication records with v0.1.0. Preserve the runtime digests and qualification pins. |
-| 7B · Typed Playground | Verify the exact published v0.1.0 archive, type-check all four Playground modules against its declarations, and exercise offline builds and the existing browser paths in CI. |
-| 7C · Measurement Foundation | Add [repeatable workloads and local evidence analysis](playground.md#evidence-contract-and-analysis), retain the version 1 contract with exact Phase 5E and published artifact attribution, and exercise the measurement path in the three-engine software smoke. |
-| 7D · v0.1.1 Release | With separate Owner authorization, prepare the version and candidate archive, verify its identity, and complete the approved staging and release steps. Trusted Publishing configuration is pending for v0.1.1. |
+| 7A · Post-release Documentation | Integrated. Aligned installation, compatibility and publication records with v0.1.0 and preserved runtime digests and qualification pins. |
+| 7B · Typed Playground | Integrated. Verifies the exact published v0.1.0 archive, type-checks all four Playground site modules against its declarations, and exercises offline builds and browser smoke in CI. |
+| 7C · Measurement Foundation | Integrated via [PR #29](https://github.com/YT-TechDev/loadometry/pull/29). Adds [repeatable workloads and local evidence analysis](playground.md#evidence-contract-and-analysis) with version 1 evidence and exact Phase 5E and published artifact attribution as applicable. Three-engine software smoke covers the measurement path. |
+| 7D-A · Release Preparation | The v0.1.1 candidate updates package metadata and documentation. See the [release notes](release-notes-v0.1.1.md) and [candidate checklist](publication-checklist.md#v011-release-candidate). |
+
+The Phase 7C baseline is main `7eb0fbf5f6260a7008049edbfd72be5b213ff841`, tree `fdd8296e9a561118c17820ed7434a0806f74a893`. [Main CI 48830233831](https://github.com/YT-TechDev/loadometry/actions/runs/48830233831) succeeded. Integration and subsequent Trusted Publishing, npm approval and GitHub finalization require separate Owner authorization.
 
 ## Historical qualification and decisions
 
