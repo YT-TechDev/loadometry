@@ -2,6 +2,12 @@
 
 Use the [Playground](playground.md) and the exact candidate identity in its evidence records. The items below are proposed methods and criteria for Owner review before execution. The retained backlog and release gates still apply. Production and release remain **NOT QUALIFIED**.
 
+## Phase 6B-4 status
+
+The [reconciled evidence](phase-6b-evidence.md) records three successful iOS Safari restoration scenarios in one document, 108 Owner ratings and preliminary callback and submission measurements. The historic driver limitation, Firefox 2-of-18 timeout, remaining native and accessibility checks, and physical presentation and network qualification stay in the record. Strict-CSP reconciliation and final artifact verification belong to Phase 6C.
+
+The procedure and criteria below retain their original proposed scope. The Owner directed a stop to additional physical testing in Phase 6B-4 and deferred comprehensive performance qualification and high-load optimization until before stable release. The [requirement-level release gate proposal](phase-6c-release-gates.md) records status and proposed dispositions for Owner review before integration.
+
 ## Device procedure
 
 1. Record device model, OS and native browser builds, test origin and response CSP, network path, power mode, browser/OS zoom, DPR and physically verified display settings. Cover native macOS Safari and Safari on iOS/iPadOS, Firefox and Chromium on representative desktop/mobile hardware. Capture unsupported environments and the actual `LoaderError` code. Check the documented legacy mutation-event capability floor without patching browser globals.
