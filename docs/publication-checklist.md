@@ -1,34 +1,63 @@
 # v0.1.0 publication checklist
 
-Phase 6C prepares this checklist. Production and release remain **NOT QUALIFIED**. The [Phase 6C report](phase-6c-qualification.md) records evidence for the private development artifact. [ADR-0009](decisions/ADR-0009-package-wasm-delivery.md) requires an explicit Owner release decision before publication enablement.
+`loadometry@0.1.0` is an unpublished candidate. The Owner approved release preparation with the [Phase 6C compatibility scope](phase-6c-qualification.md#v010-publication-candidate), including the Sites-specific Strict CSP exclusion. The Owner must separately approve the exact archive and authorize publication.
 
 ## Registry observations
 
-| UTC time | Read-only npm registry lookup | HTTP |
-| --- | --- | --- |
-| 2026-12-11 06:01:16 | [Package `loadometry`](https://registry.npmjs.org/loadometry) | 404 |
-| 2026-12-11 06:01:17 | [Version `loadometry@0.1.0`](https://registry.npmjs.org/loadometry/0.1.0) | 404 |
+The following requests were anonymous HTTPS GETs against the public npm registry.
 
-Both endpoints reported no public record at the observed times. Name assignment, ownership, availability at publication time and publish permission require separate verification. No name was reserved.
+| UTC time | Endpoint | HTTP | Response body |
+| --- | --- | --- | --- |
+| 2026-12-11 06:01:16 | [Package `loadometry`](https://registry.npmjs.org/loadometry) | 404 | Phase 6C recorded the status |
+| 2026-12-11 06:01:17 | [Version `loadometry@0.1.0`](https://registry.npmjs.org/loadometry/0.1.0) | 404 | Phase 6C recorded the status |
+| 2026-12-11 07:02:16 | [Package `loadometry`](https://registry.npmjs.org/loadometry) | 404 | `{"error":"Not found"}` |
+| 2026-12-11 07:02:16 | [Version `loadometry@0.1.0`](https://registry.npmjs.org/loadometry/0.1.0) | 404 | `"Not Found"` |
 
-## Proposed metadata delta
+Both endpoints returned no public record at the observed times. Availability, name assignment, ownership and the authorized publisher's permission must be checked again at publication time.
 
-Keep [tracked package metadata](../packages/loadometry/package.json) at `0.1.0-dev.0` and `private: true` during Phase 6C. After the separate Owner decision, the proposed changes in the reviewed publication candidate are:
+## Candidate archive
 
-```diff
--  "version": "0.1.0-dev.0",
-+  "version": "0.1.0",
-...
--  "private": true
-+  "private": false
+| Field | Verified value |
+| --- | --- |
+| File | `loadometry-0.1.0.tgz` (55,524 bytes) |
+| Metadata | `loadometry@0.1.0`, `private: false`, MIT, ESM-only, no runtime dependencies, scripts or `publishConfig` |
+| SHA-256 | `6cf814217eaaef48618504a03f1c2d8b58c8eac16cb57d0cafbe6f5c4e972402` |
+| npm integrity | `sha512-ZSiwi1Ko86xcMxextrQSXNwWUZ9g/HcfuCZF4HSp48ltZSh6wAtYn32AuSoGB3xB84OgHCU7lrUOR/dDfgBTtg==` |
+| npm shasum (SHA-1) | `791a3253427ab1cdf3708f78be8a0c805fe0f059` |
+
+The [qualification record](phase-6c-qualification.md#v010-publication-candidate) covers the two clean builds, fixed runtime identity, private Playground pin and candidate checks. Retrieve the retained archive from the Owner-only download in the execution report and save it with the approval record. The [draft release notes](release-notes-v0.1.0.md) describe installation from the candidate and from npm after authorized publication.
+
+## Publication procedure for the authorized publisher
+
+1. Record Owner approval of the candidate SHA and tree from the release Draft PR, archive SHA-256 and npm integrity, and the release scope and remaining limits. Confirm the three required CI jobs passed. Repeat the anonymous registry GETs above and confirm the authorized account's eligibility to publish the name and version. Stop if the observed state differs from the approved plan.
+2. In a clean directory, place the exact retained archive and run the commands below with npm 11.19.1. Set `candidate_checkout` to an absolute path to the Owner-approved checkout. Use the same file for review, verification and publication. Stop on any mismatch.
+
+```sh
+set -eu
+test "$(npm --version)" = 11.19.1
+archive=./loadometry-0.1.0.tgz
+registry=https://registry.npmjs.org
+sha256=6cf814217eaaef48618504a03f1c2d8b58c8eac16cb57d0cafbe6f5c4e972402
+integrity=sha512-ZSiwi1Ko86xcMxextrQSXNwWUZ9g/HcfuCZF4HSp48ltZSh6wAtYn32AuSoGB3xB84OgHCU7lrUOR/dDfgBTtg==
+shasum=791a3253427ab1cdf3708f78be8a0c805fe0f059
+node "$candidate_checkout/packages/loadometry/check.mjs" --publication "$archive"
+test "sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" = "$integrity"
+printf '%s  %s\n' "$sha256" "$archive" | sha256sum -c -
+npm publish "$archive" --registry="$registry" --access=public --tag=latest --ignore-scripts
 ```
 
-The proposal preserves the package name, export map, files, license and description. It adds no dependencies, scripts or `publishConfig`.
+3. After publication, in the same shell, retrieve registry metadata and download the tarball. Record all observed values and stop on any discrepancy.
 
-## After Owner authorization
+```sh
+npm view loadometry@0.1.0 version dist --json --prefer-online --registry="$registry" > published.json
+url="$registry/loadometry/-/loadometry-0.1.0.tgz"
+jq -e --arg integrity "$integrity" --arg shasum "$shasum" --arg url "$url" \
+  '.version == "0.1.0" and .dist.integrity == $integrity and
+   .dist.shasum == $shasum and .dist.tarball == $url' published.json
+test "$(npm view loadometry dist-tags.latest --prefer-online --registry="$registry")" = 0.1.0
+curl -q --fail --silent --show-error "$url" -o published-loadometry-0.1.0.tgz
+printf '%s  %s\n' "$sha256" published-loadometry-0.1.0.tgz | sha256sum -c -
+cmp "$archive" published-loadometry-0.1.0.tgz
+```
 
-1. Record approval of the release scope, hosting scope and residual limitations. Verify the publication candidate SHA/tree and confirm npm name/version availability and maintainer permission with the authorized publisher.
-2. Apply the two metadata changes through a separately reviewed release-enablement change. The [builder](../packages/loadometry/build.mjs) calls the [package checker](../packages/loadometry/check.mjs), which requires `private: true`. The [packed Node import fixture](../packages/loadometry/test/consumers/node-import.mjs) also asserts it. Include a reviewed path that explicitly checks the publication name, version and `private: false`, with every other allowlist, metadata and package rule enforced. Retain strict private-package checks for development. The Playground build and smoke test pin the development artifact. Keep that historical pin and verify the publication artifact separately.
-3. Use two clean checkout paths and separate clean target directories, Rust 1.88.0 with `wasm32-unknown-unknown`, Node.js 24.22.3, npm 11.19.1, the locked dependencies, `umask 022` and copied package inputs at mode `0644`. Build and pack both copies. Verify byte identity and record the Wasm, ESM, declaration and publication tarball SHA-256 values. Decode the embedded Wasm and check it against the Wasm hash. Verify the package manifest, ten-file allowlist and version in the archives. The historical development tarball has a different metadata contract and its hash applies only to that historical archive.
-4. Run the applicable candidate CI and packed consumer checks with the actual publication archive. Verify that the qualified runtime identity and S-1 evidence still apply and run the required checks for any consequential differences. Confirm the published installation text against that archive and attach the qualification result and exact tarball digest to the Owner approval record.
-5. Under explicit publication authorization, recheck the SHA-256 of the exact approved `loadometry-0.1.0.tgz` immediately before the authorized publisher uses it. Do not rebuild or repack between approval, this comparison and publication. After publication, check the registry's version, dist metadata and downloaded tarball against that same digest. Any mismatch stops the procedure.
+Merge, tagging and GitHub Release creation require their own Owner authorization.

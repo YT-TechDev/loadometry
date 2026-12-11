@@ -11,6 +11,8 @@ Draft for Owner review. Evaluate the unpublished candidate with `npm install /pa
 
 ## Compatibility
 
-Browser admission is capability-based. Compatibility claims cover the tested packed consumer configurations and controlled Strict CSP with `'wasm-unsafe-eval'`. Three scoped iPhone Safari BFCache observations passed functionally. Transient presentation on iPhone and the historical Firefox restore timeout remain open. Native macOS Safari, iPadOS Safari, VoiceOver and native forced colors remain unverified. The approved scope excludes ChatGPT Sites-specific Strict CSP compatibility. See [capabilities, tested versions and known limitations](guides/environment.md).
+Browser admission is capability-based. Compatibility claims cover the tested packed consumer configurations and controlled Strict CSP with `'wasm-unsafe-eval'`. The approved scope excludes ChatGPT Sites-specific Strict CSP compatibility. Each iframe uses its own enrolled realm and follows the [iframe lifecycle conditions](decisions/ADR-0008-public-api-integration-profile.md#iframe-lifecycle).
+
+Three scoped iPhone Safari BFCache observations passed functionally. Transient presentation on iPhone and the historical Firefox restore timeout remain open. Native macOS Safari, iPadOS Safari, VoiceOver and native forced colors remain unverified. See [capabilities, tested versions and known limitations](guides/environment.md).
 
 Physical FPS and supported instance counts are unestablished. Comprehensive performance qualification and high-load optimization are deferred until before stable release.
