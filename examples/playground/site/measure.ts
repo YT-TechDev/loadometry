@@ -13,9 +13,10 @@ const number = (id: string, type: typeof HTMLInputElement | typeof HTMLSelectEle
 
 interface Run {
   parameters: WorkloadParameters;
-  raw: Omit<RawObservations, "longTasks" | "teardown" | "packageResources"> & {
+  raw: Omit<RawObservations, "longTasks" | "teardown" | "packageResources" | "callbackClock"> & {
     longTasks: PerformanceEntry[] | null;
   };
+  callbackObservedAtMs: number[];
   skipped: string[];
   environment: EnvironmentSnapshot;
   startedAt: number;
@@ -64,6 +65,9 @@ function stop(outcome: Outcome, detail: string) {
   if (!run) return;
   active = undefined;
   const endedAt = performance.now();
+  const timelineTime = run.callbackObservedAtMs.length ? document.timeline?.currentTime : null;
+  const callbackClock = { observedAtMs: run.callbackObservedAtMs,
+    timelineEndMs: typeof timelineTime === "number" ? timelineTime : null };
   if (run.frame !== undefined) cancelAnimationFrame(run.frame);
   clearTimeout(run.deadline);
   if (run.observer) {
@@ -93,7 +97,7 @@ function stop(outcome: Outcome, detail: string) {
 
   const timing = { start: run.startedAt, allSubmitted: run.allSubmitted ?? null,
     measurementStart: run.measureStart ?? null, measurementEnd: run.measureEnd ?? null, end: endedAt };
-  const observations = { ...raw, longTasks, teardown, packageResources };
+  const observations = { ...raw, callbackClock, longTasks, teardown, packageResources };
   const derived = recomputeStatistics({ raw: observations, timing });
   const { callbackIntervalsMs, observedSubmissionMs } = derived;
   latest = {
@@ -110,7 +114,7 @@ function stop(outcome: Outcome, detail: string) {
     ],
   };
   stage(outcome);
-  const validation = validateEvidence(latest);
+  const validation = validateEvidence(latest, normalizeConfig);
   $("summary").textContent = validation.valid ? detail : `${detail} Evidence invalid: ${validation.errors.join("; ")}`;
   const metrics = $("metrics");
   metrics.replaceChildren();
@@ -169,6 +173,7 @@ function sample(run: Run, stamp: number) {
     const previous = stamps.at(-1);
     if (previous !== undefined) run.raw.intervalsMs.push(stamp - previous);
     stamps.push(stamp);
+    run.callbackObservedAtMs.push(observedAt);
     if (observedAt - run.measureStart >= run.parameters.durationMs) {
       run.measureEnd = observedAt;
       const valid = run.handles.every(({ loader }) => loader.getState().status === "submitted");
@@ -200,7 +205,8 @@ $("workload", HTMLFormElement).onsubmit = (event) => {
   }
 
   const raw: Run["raw"] = { callbackTimestampsMs: [], intervalsMs: [], instances: [], events: [], longTasks: null };
-  const run: Run = { parameters, raw, skipped: [], environment: environment(), startedAt: performance.now(), handles: [] };
+  const run: Run = { parameters, raw, callbackObservedAtMs: [], skipped: [], environment: environment(),
+    startedAt: performance.now(), handles: [] };
   latest = undefined;
   active = run;
   $("parameters", HTMLFieldSetElement).disabled = true;

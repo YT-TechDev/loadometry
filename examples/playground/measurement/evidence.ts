@@ -90,6 +90,13 @@ export interface Timing {
 
 export interface RawObservations {
   callbackTimestampsMs: number[];
+  /** Optional in historical v1 records. */
+  callbackClock?: {
+    /** performance.now() readings taken inside the sampled callbacks. */
+    observedAtMs: number[];
+    /** Document timeline reading when observation stopped, if available. */
+    timelineEndMs: number | null;
+  };
   intervalsMs: number[];
   instances: InstanceObservation[];
   events: { type: string; at: number; environment: EnvironmentSnapshot }[];

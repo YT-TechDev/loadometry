@@ -7,8 +7,11 @@ import { decodePng } from "../../packages/loadometry/test/png.mjs";
 import published from "./published-artifact.json" with { type: "json" };
 import { serve } from "./serve.mjs";
 import { compareTrials } from "./measurement/compare.ts";
+import { loadQualifiedNormalizer } from "./measurement/qualified-normalizer.mjs";
 import { validateEvidence } from "./measurement/validate.ts";
 import { presets, regressionWorkloads } from "./measurement/workload.ts";
+
+const normalizeConfig = await loadQualifiedNormalizer();
 
 const playwright = requireWeb("playwright");
 const engines = (process.env.PLAYGROUND_ENGINES ?? "chromium,firefox,webkit").split(",");
@@ -148,7 +151,7 @@ async function downloadEvidence(page) {
   const pending = page.waitForEvent("download");
   await page.locator("#save").click();
   const record = JSON.parse(await readFile(await (await pending).path(), "utf8"));
-  const validation = validateEvidence(record);
+  const validation = validateEvidence(record, normalizeConfig);
   assert.ok(validation.valid, JSON.stringify(validation));
   return validation;
 }
@@ -169,7 +172,7 @@ async function measure(page, engine) {
     "recordVersion", "skipped", "timing",
   ]);
   assert.deepEqual(Object.keys(record.raw).sort(), [
-    "callbackTimestampsMs", "events", "instances", "intervalsMs", "longTasks", "packageResources", "teardown",
+    "callbackClock", "callbackTimestampsMs", "events", "instances", "intervalsMs", "longTasks", "packageResources", "teardown",
   ]);
   const sorted = record.raw.intervalsMs.toSorted((a, b) => a - b);
   const length = sorted.length;
@@ -185,6 +188,12 @@ async function measure(page, engine) {
   assert.ok(record.timing.measurementEnd - record.timing.measurementStart >= 400);
   assert.ok(record.derived.callbackIntervalsMs.sampleCount > 0);
   assert.equal(record.raw.intervalsMs.length, record.raw.callbackTimestampsMs.length - 1);
+  const { observedAtMs, timelineEndMs } = record.raw.callbackClock;
+  assert.equal(observedAtMs.length, record.raw.callbackTimestampsMs.length);
+  assert.equal(observedAtMs[0], record.timing.measurementStart);
+  assert.equal(observedAtMs.at(-1), record.timing.measurementEnd);
+  assert.equal(typeof timelineEndMs, "number");
+  assert.ok(record.raw.callbackTimestampsMs.at(-1) <= timelineEndMs);
   assert.ok(record.raw.packageResources.some(({ name }) => name.endsWith("/vendor/loadometry.js")));
   assert.equal(await page.locator("#work-slots > *").count(), 0);
   if (engine === "chromium") await screenshot(page, "measurement");
@@ -208,12 +217,17 @@ async function measure(page, engine) {
   assert.equal(stopped.record.derived.observedSubmissionMs.median, null);
   assert.equal(await page.locator("#work-slots > *").count(), 0);
 
+  await configureWorkload(page, { ...delayed, durationMs: 5000 });
   await page.locator("#start").click();
+  await output(page, "run-status", "Measuring");
   await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
   await output(page, "run-status", "Interrupted");
   const interrupted = await downloadEvidence(page);
   assert.equal(interrupted.completeness, "partial");
-  assert.equal(interrupted.record.timing.measurementStart, null);
+  assert.equal(interrupted.record.timing.measurementEnd, null);
+  const interruptedTimes = interrupted.record.raw.callbackClock.observedAtMs;
+  assert.ok(interruptedTimes.length > 0);
+  assert.ok(interruptedTimes.at(-1) <= interrupted.record.timing.end);
   assert.ok(interrupted.record.raw.events.some(({ type }) => type === "pagehide"));
   assert.equal(await page.locator("#work-slots > *").count(), 0);
 }

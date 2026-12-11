@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { compareTrials, trialStatistics } from "./measurement/compare.ts";
+import { loadQualifiedNormalizer } from "./measurement/qualified-normalizer.mjs";
 import { validateEvidence } from "./measurement/validate.ts";
 
 async function main() {
@@ -9,10 +10,11 @@ async function main() {
     throw new Error("Usage: node examples/playground/analyze.mjs validate <record.json> [...]\n" +
       "       node examples/playground/analyze.mjs compare <trial-a.json> <trial-b.json> [...]");
   }
+  const normalizeConfig = await loadQualifiedNormalizer();
   const results = [];
   for (const path of paths) {
     try {
-      const validation = validateEvidence(JSON.parse(await readFile(path, "utf8")));
+      const validation = validateEvidence(JSON.parse(await readFile(path, "utf8")), normalizeConfig);
       results.push({ path, ...validation });
     } catch (error) {
       results.push({ path, valid: false, errors: [error.message] });

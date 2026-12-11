@@ -1,17 +1,21 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import phase5e from "./artifact.json" with { type: "json" };
 import published from "./published-artifact.json" with { type: "json" };
 import { compareTrials } from "./measurement/compare.ts";
 import { recomputeStatistics } from "./measurement/evidence.ts";
 import { statistics } from "./measurement/statistics.ts";
+import { loadQualifiedNormalizer } from "./measurement/qualified-normalizer.mjs";
+import { evidenceSchemaIssue } from "./measurement/schema.ts";
 import { validateEvidence } from "./measurement/validate.ts";
 import { defineWorkload, instanceCounts, presets, regressionWorkloads } from "./measurement/workload.ts";
+
+const normalizeConfig = await loadQualifiedNormalizer();
 
 const stat = (sampleCount, median, p95 = median, p99 = p95) => ({ sampleCount, median, p95, p99 });
 
@@ -83,7 +87,7 @@ function fixture(manifest = published, timeOrigin = 1797000000000) {
 }
 
 function checked(record) {
-  const result = validateEvidence(record);
+  const result = validateEvidence(record, normalizeConfig);
   assert.ok(result.valid, JSON.stringify(result));
   return result;
 }
@@ -95,10 +99,71 @@ test("v1 published and historical Phase 5E records keep distinct attribution and
     const result = checked(record);
     assert.equal(result.artifactSource, source);
     assert.equal(result.completeness, "complete");
-    assert.deepEqual(result.unavailable, ["Long Tasks"]);
+    assert.deepEqual(result.unavailable, ["callback window corroboration for legacy v1", "Long Tasks"]);
     assert.deepEqual(recomputeStatistics(record), record.derived);
     assert.equal(JSON.stringify(record), original);
   }
+});
+
+test("schema-valid Orbit cross-field violations fail qualified normalization for either attribution", () => {
+  for (const manifest of [phase5e, published]) {
+    const record = fixture(manifest);
+    const orbit = normalizeConfig({ preset: "orbit" });
+    record.parameters.config = orbit;
+    checked(record);
+
+    // The first case violates spacing and the second violates the relative size cap.
+    for (const overrides of [{ count: 32 }, { count: 1, radius: 0.25, size: 0.5 }]) {
+      record.parameters.config = { ...orbit, object: { ...orbit.object, ...overrides } };
+      assert.equal(evidenceSchemaIssue(record), undefined);
+      assert.throws(() => normalizeConfig(record.parameters.config), /relative size or separation/);
+      const result = validateEvidence(record, normalizeConfig);
+      assert.equal(result.valid, false);
+      assert.match(result.errors.join(" "), /rejected by qualified normalizeConfig/);
+    }
+  }
+});
+
+test("callback windows use independent performance and document timeline boundaries", () => {
+  const record = fixture();
+  // A document timeline can lead performance.now(), as observed in Firefox.
+  record.raw.callbackTimestampsMs = record.raw.callbackTimestampsMs.map((stamp) => stamp + 4);
+  record.raw.callbackClock = { observedAtMs: [50, 67, 84, 101, 118, 135, 153], timelineEndMs: 155 };
+  assert.deepEqual(checked(record).warnings, []);
+
+  const malformed = [
+    ["performance.now", (r) => { r.raw.callbackClock.observedAtMs.pop(); }],
+    ["performance.now", (r) => { r.raw.callbackClock.observedAtMs[0] = 49; }],
+    ["performance.now", (r) => { r.raw.callbackClock.observedAtMs[2] = 66; }],
+    ["performance.now", (r) => { r.raw.callbackClock.observedAtMs[5] = 150; }],
+    ["performance.now", (r) => { r.raw.callbackClock.observedAtMs[6] = 155; }],
+    ["document timeline", (r) => { r.raw.callbackTimestampsMs = r.raw.callbackTimestampsMs.map((stamp) => stamp + 10000); }],
+  ];
+  for (const [message, modify] of malformed) {
+    const invalid = structuredClone(record);
+    modify(invalid);
+    const result = validateEvidence(invalid, normalizeConfig);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((error) => error.includes(message)), result.errors.join(", "));
+  }
+
+  const stopped = structuredClone(record);
+  stopped.outcome.status = "Stopped";
+  stopped.timing = { ...stopped.timing, measurementEnd: null, end: 135 };
+  stopped.raw.callbackTimestampsMs.pop();
+  stopped.raw.intervalsMs.pop();
+  stopped.raw.callbackClock.observedAtMs.pop();
+  stopped.raw.callbackClock.timelineEndMs = null;
+  stopped.derived = { ...stopped.derived, callbackIntervalsMs: stat(5, 17), actualMeasurementMs: 85 };
+  const partial = checked(stopped);
+  assert.equal(partial.completeness, "partial");
+  assert.ok(partial.unavailable.includes("document timeline at observation end"));
+  stopped.raw.callbackClock.observedAtMs[5] = 136;
+  assert.equal(validateEvidence(stopped, normalizeConfig).valid, false);
+
+  // Legacy v1 cannot prove a raw rAF timestamp crossed the same-clock boundary.
+  delete record.raw.callbackClock;
+  assert.match(checked(record).warnings.join(" "), /Legacy rAF timestamp exceeds timing.end/);
 });
 
 test("unavailable, interrupted, stopped, timed-out and failed observations retain their actual samples", () => {
@@ -156,7 +221,7 @@ test("malformed records fail schema or semantic validation", () => {
   for (const [name, modify] of malformed) {
     const record = fixture();
     modify(record);
-    const result = validateEvidence(record);
+    const result = validateEvidence(record, normalizeConfig);
     assert.equal(result.valid, false, name);
     assert.ok(result.errors.length, name);
   }
@@ -203,7 +268,8 @@ test("the local command validates and compares JSON files without writing to the
     await writeFile(second, JSON.stringify(fixture(published, 1797000001000)));
     await writeFile(malformed, '{"recordVersion":2}');
     const script = fileURLToPath(new URL("./analyze.mjs", import.meta.url));
-    const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    const denyFetch = "--import=data:text/javascript,globalThis.fetch=()=>{throw Error('Unexpected network access')}";
+    const run = (...args) => spawnSync(process.execPath, [denyFetch, script, ...args], { encoding: "utf8" });
     const valid = run("validate", first);
     assert.equal(valid.status, 0, valid.stderr);
     assert.equal(JSON.parse(valid.stdout).trials[0].statistics.callbackIntervalsMs.sampleCount, 6);
@@ -214,6 +280,27 @@ test("the local command validates and compares JSON files without writing to the
     assert.equal(invalid.status, 1);
     assert.equal(JSON.parse(invalid.stdout).comparison.compatible, false);
     assert.equal(await readFile(first, "utf8"), input);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("the offline normalizer refuses missing or modified local ESM before import", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "loadometry-normalizer-"));
+  try {
+    const playground = join(directory, "examples/playground");
+    const measurement = join(playground, "measurement");
+    await mkdir(measurement, { recursive: true });
+    const loader = join(measurement, "qualified-normalizer.mjs");
+    await copyFile(new URL("./measurement/qualified-normalizer.mjs", import.meta.url), loader);
+    await copyFile(new URL("./published-artifact.json", import.meta.url), join(playground, "published-artifact.json"));
+    const { loadQualifiedNormalizer: load } = await import(pathToFileURL(loader));
+    await assert.rejects(load(), /Verified Playground entry unavailable/);
+
+    const vendor = join(directory, "target/playground/vendor");
+    await mkdir(vendor, { recursive: true });
+    await writeFile(join(vendor, "loadometry.js"), 'throw new Error("Modified ESM executed");');
+    await assert.rejects(load(), /differs from the qualified ESM SHA-256/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

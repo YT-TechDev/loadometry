@@ -1,3 +1,4 @@
+import type { normalizeConfig } from "loadometry";
 import phase5e from "../artifact.json" with { type: "json" };
 import published from "../published-artifact.json" with { type: "json" };
 import { callbackIntervals, recomputeStatistics, type MeasurementRecord } from "./evidence.ts";
@@ -9,13 +10,13 @@ export type ArtifactSource = "historical Phase 5E" | "published v0.1.0";
 export type EvidenceValidation =
   | { valid: false; errors: string[] }
   | { valid: true; record: MeasurementRecord; artifactSource: ArtifactSource;
-      completeness: "complete" | "partial"; unavailable: string[] };
+      completeness: "complete" | "partial"; unavailable: string[]; warnings: string[] };
 
 function matchesArtifact(record: MeasurementRecord, { baseline, tree, version, sha256 }: MeasurementRecord["artifact"]) {
   return equalJson(record.artifact, { baseline, tree, version, sha256 });
 }
 
-export function validateEvidence(input: unknown): EvidenceValidation {
+export function validateEvidence(input: unknown, normalize: typeof normalizeConfig): EvidenceValidation {
   const schemaIssue = evidenceSchemaIssue(input);
   if (schemaIssue) return { valid: false, errors: [schemaIssue] };
 
@@ -25,6 +26,17 @@ export function validateEvidence(input: unknown): EvidenceValidation {
   const artifactSource = matchesArtifact(record, published) ? "published v0.1.0"
     : matchesArtifact(record, phase5e) ? "historical Phase 5E" : null;
   if (!artifactSource) errors.push("artifact does not exactly match either recorded manifest");
+  else if (record.artifact.sha256.entry !== published.sha256.entry) {
+    errors.push("no qualified normalizer is available for this artifact entry");
+  } else {
+    try {
+      if (!equalJson(parameters.config, normalize(parameters.config))) {
+        errors.push("parameters.config differs from the qualified normalized configuration");
+      }
+    } catch (error) {
+      errors.push(`parameters.config rejected by qualified normalizeConfig: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
 
   const { start, allSubmitted, measurementStart, measurementEnd, end } = timing;
   const inRun = (time: number) => time >= start && time <= end;
@@ -77,11 +89,29 @@ export function validateEvidence(input: unknown): EvidenceValidation {
     errors.push("timing.allSubmitted disagrees with observed instance submissions");
   }
 
-  const intervals = callbackIntervals(raw.callbackTimestampsMs);
+  const { callbackTimestampsMs, callbackClock } = raw;
+  const intervals = callbackIntervals(callbackTimestampsMs);
+  const lastStamp = callbackTimestampsMs.at(-1);
   if (intervals.some((interval) => interval < 0) || !equalJson(raw.intervalsMs, intervals) ||
-      (measurementStart === null ? raw.callbackTimestampsMs.length !== 0 : raw.callbackTimestampsMs.length === 0) ||
+      (measurementStart === null ? callbackTimestampsMs.length !== 0 : callbackTimestampsMs.length === 0) ||
       (measurementEnd !== null && !intervals.length)) {
     errors.push("callback timestamps or intervals are inconsistent with the measurement window");
+  }
+  if (callbackClock) {
+    const { observedAtMs, timelineEndMs } = callbackClock;
+    const followsWindow = measurementStart === null ? observedAtMs.length === 0 :
+      observedAtMs[0] === measurementStart && observedAtMs.every((observed, index) => {
+        const previous = observedAtMs[index - 1] ?? measurementStart;
+        const final = measurementEnd !== null && index === observedAtMs.length - 1;
+        return observed >= previous && observed <= (measurementEnd ?? end) &&
+          (final ? observed === measurementEnd : observed - measurementStart < parameters.durationMs);
+      });
+    if (observedAtMs.length !== callbackTimestampsMs.length || !followsWindow) {
+      errors.push("callback observation times are inconsistent with the performance.now() measurement boundaries");
+    }
+    if (timelineEndMs !== null && (lastStamp === undefined || lastStamp > timelineEndMs)) {
+      errors.push("callback timestamp exceeds the document timeline at observation end or has no matching sample");
+    }
   }
   if (raw.longTasks?.some(({ startTime, duration }) =>
     measurementStart === null || startTime >= end || startTime + duration <= measurementStart)) {
@@ -108,6 +138,13 @@ export function validateEvidence(input: unknown): EvidenceValidation {
   if (errors.length || !artifactSource) return { valid: false, errors };
 
   const unavailable = [];
+  const warnings = [];
+  if (lastStamp !== undefined && !callbackClock) {
+    unavailable.push("callback window corroboration for legacy v1");
+    if (lastStamp > end) warnings.push("Legacy rAF timestamp exceeds timing.end. The record lacks a document timeline reading to verify the boundary.");
+  } else if (lastStamp !== undefined && callbackClock?.timelineEndMs === null) {
+    unavailable.push("document timeline at observation end");
+  }
   if (!intervals.length) unavailable.push("callback intervals");
   if (latestSubmission === null) unavailable.push("observed submission latency");
   if (measurementStart === null) unavailable.push("actual warm-up and measurement duration");
@@ -115,6 +152,6 @@ export function validateEvidence(input: unknown): EvidenceValidation {
   if (!raw.packageResources.length) unavailable.push("package Resource Timing");
   const cleanupIssues = raw.teardown.some((item) =>
     item.diagnostics.droppedCleanupCount > 0 || item.diagnostics.cleanup.length > 0);
-  return { valid: true, record, artifactSource, unavailable,
+  return { valid: true, record, artifactSource, unavailable, warnings,
     completeness: outcome.status === "Complete" && !cleanupIssues ? "complete" : "partial" };
 }

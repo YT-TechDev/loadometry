@@ -166,7 +166,8 @@ jobs:
           if node packages/loadometry/check.mjs "target/package/$archive"; then
             exit 1
           fi
-          node --test examples/playground/build.test.mjs examples/playground/measurement.test.mjs
+          node --test examples/playground/build.test.mjs
+          node --test examples/playground/measurement.test.mjs
           node examples/playground/smoke.mjs
       - name: Packed-tarball consumers (scratch projects outside the checkout)
         working-directory: a/loadometry

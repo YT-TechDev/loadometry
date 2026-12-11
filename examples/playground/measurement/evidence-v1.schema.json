@@ -520,6 +520,15 @@
       "type": "object",
       "properties": {
         "callbackTimestampsMs": {"type": "array", "items": {"$ref": "#/$defs/nonnegative"}},
+        "callbackClock": {
+          "type": "object",
+          "properties": {
+            "observedAtMs": {"type": "array", "items": {"$ref": "#/$defs/nonnegative"}},
+            "timelineEndMs": {"$ref": "#/$defs/nullableNumber"}
+          },
+          "required": ["observedAtMs", "timelineEndMs"],
+          "additionalProperties": false
+        },
         "intervalsMs": {"type": "array", "items": {"$ref": "#/$defs/nonnegative"}},
         "instances": {"type": "array", "items": {"$ref": "#/$defs/instance"}},
         "teardown": {"type": "array", "items": {"$ref": "#/$defs/teardown"}},

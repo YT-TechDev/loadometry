@@ -82,7 +82,7 @@ The offline consumer docs and schema live under `packages/loadometry/`. When the
 
 ### Playground
 
-Use the [Playground guide](playground.md) to build and serve the verified published v0.1.0 tarball, run the public-package demonstration and collect local evidence. The [offline analysis commands](playground.md#evidence-contract-and-analysis) validate version 1 records against their published or historical Phase 5E identity and compare compatible trials. Run the evidence and build tests with `node --test examples/playground/build.test.mjs examples/playground/measurement.test.mjs`. The [Phase 6B procedure](phase-6b-qualification.md) maps physical evidence to the retained backlog.
+Use the [Playground guide](playground.md) to build and serve the verified published v0.1.0 tarball, run the public-package demonstration and collect local evidence. The [offline analysis commands](playground.md#evidence-contract-and-analysis) validate version 1 records against their published or historical Phase 5E identity and compare compatible trials. Run `node --test examples/playground/build.test.mjs` to build and test the Playground before running `node --test examples/playground/measurement.test.mjs` against the verified local ESM. The [Phase 6B procedure](phase-6b-qualification.md) maps physical evidence to the retained backlog.
 
 ### Private motion playground
 
