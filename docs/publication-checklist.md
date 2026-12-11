@@ -65,3 +65,112 @@ After npm 2FA approval, obtain separate Owner authorization and dispatch `finali
 - If GitHub finalization is interrupted, inspect the tag SHA, release state and uploaded asset digest. When only the correct tag exists, use the existing tag with separate Owner authorization. For an incomplete draft with the correct tag and notes, attach the exact retained archive if the asset is absent, verify its SHA-256 and publish the draft only after rechecking npm. Escalate a mismatched existing tag, release or asset to the Owner. If the approved commit is no longer the tip of `main`, recover using the retained run and the separately authorized GitHub recovery path.
 
 For local validation without npm writes, run `bash tools/release/test.sh <v0.1.0-tarball> <identity.json>` with the output of the two-checkout identity script. This substitutes GitHub, registry and npm command fixtures for the release operations.
+
+### GitHub-only recovery for the published v0.1.0
+
+npm already serves `loadometry@0.1.0` after Owner-approved interactive staging and promotion. The [original run](https://github.com/YT-TechDev/loadometry/actions/runs/48776270850) verified the archive and uploaded [artifact 16519770912](https://github.com/YT-TechDev/loadometry/actions/runs/48776270850/artifacts/16519770912). The finalization job downloaded it under an artifact-name directory, then looked for the tarball one level higher. The original release commit is `a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c` (tree `9bfbf057f1d5ebc61f5eb30a7744346820ee10a1`).
+
+After the hotfix advances `main`, the normal workflow's approved-tip check prevents a dispatch for the original commit. A dispatch from the original run would also keep its original workflow revision. Keep the main-tip rule in place and use the following one-time GitHub procedure for the original commit. It requires separate explicit Owner authorization for creating `v0.1.0`, creating the draft GitHub Release, uploading the verified archive and publishing the Release. Record the authorization with the commit, SHA-256, npm integrity, run and artifact ID. The commands assume an authenticated Owner session with repository release permissions and require Bash, `gh`, `git`, `curl`, `jq`, `unzip`, `sha256sum` and `openssl`.
+
+From a checkout of `YT-TechDev/loadometry`, use a fresh Bash session for the read-only checks. The commands write temporary local files. The artifact metadata recorded an expiry of 2027-01-10 11:47:01 UTC. If the download is unavailable, use an Owner-retained copy from this exact run and verify the tarball and registry as below. If that copy is also unavailable, stop for an Owner decision.
+
+```bash
+set -euo pipefail
+umask 077
+repo=YT-TechDev/loadometry
+commit=a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c
+tree=9bfbf057f1d5ebc61f5eb30a7744346820ee10a1
+version=0.1.0
+tag=v$version
+sha256=541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe
+integrity=sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==
+artifact_id=16519770912
+run_id=48776270850
+archive_name=loadometry-$version.tgz
+artifact_sha256=9f7dad028f6d2ae9f798eb2802f255ca238d7e31b5f45b50025fa09b167567b7
+registry=https://registry.npmjs.org
+tarball_url=$registry/loadometry/-/$archive_name
+recovery_dir="$(mktemp -d)"
+archive="$recovery_dir/$archive_name"
+
+test "$(git rev-parse "$commit^{tree}")" = "$tree"
+git show "$commit:docs/release-notes-v$version.md" > "$recovery_dir/notes.md"
+test -s "$recovery_dir/notes.md"
+gh api "repos/$repo/compare/$commit...main" |
+  jq -e --arg sha "$commit" '.merge_base_commit.sha == $sha' >/dev/null
+gh api "repos/$repo/actions/runs/48744267242/attempts/1/jobs" |
+  jq -e --arg sha "$commit" '
+    ([.jobs[].name] | sort) == ["core", "package", "web"] and
+    all(.jobs[]; .head_sha == $sha and .status == "completed" and .conclusion == "success")
+  ' >/dev/null
+gh api "repos/$repo/actions/runs/$run_id/attempts/1/jobs" |
+  jq -e --arg sha "$commit" '
+    any(.jobs[]; .name == "verify" and .head_sha == $sha and .conclusion == "success")
+  ' >/dev/null
+gh api "repos/$repo/actions/artifacts/$artifact_id" |
+  jq -e --arg sha "$commit" --arg digest "sha256:$artifact_sha256" --argjson run "$run_id" '
+    .digest == $digest and .workflow_run.id == $run and
+    .workflow_run.head_sha == $sha and .workflow_run.head_branch == "main"
+  ' >/dev/null
+
+gh api "repos/$repo/actions/artifacts/$artifact_id/zip" > "$recovery_dir/artifact.zip"
+printf '%s  %s\n' "$artifact_sha256" "$recovery_dir/artifact.zip" | sha256sum -c -
+test "$(unzip -Z1 "$recovery_dir/artifact.zip")" = "$archive_name"
+unzip -p "$recovery_dir/artifact.zip" "$archive_name" > "$archive"
+```
+
+In the same session, verify the extracted or retained archive and the current npm state. The write block also rechecks these conditions. Stop on a failed check or any unexpected existing state.
+
+```bash
+verify_npm_identity() {
+  local digest
+  [[ -f $archive && ! -L $archive ]] || return 1
+  printf '%s  %s\n' "$sha256" "$archive" | sha256sum -c - || return 1
+  digest="$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" || return 1
+  test "sha512-$digest" = "$integrity" || return 1
+  curl -q -fsS --max-time 45 --proto '=https' -H 'Cache-Control: no-cache' "$registry/loadometry/$version" |
+    jq -e --arg version "$version" --arg integrity "$integrity" --arg url "$tarball_url" '
+      .name == "loadometry" and .version == $version and
+      .dist.integrity == $integrity and .dist.tarball == $url
+    ' >/dev/null || return 1
+  curl -q -fsS --max-time 45 --proto '=https' -H 'Cache-Control: no-cache' "$registry/-/package/loadometry/dist-tags" |
+    jq -e --arg version "$version" '.latest == $version' >/dev/null || return 1
+  curl -q -fsS --max-time 45 --proto '=https' -H 'Cache-Control: no-cache' "$tarball_url" -o "$recovery_dir/registry.tgz" ||
+    return 1
+  cmp "$archive" "$recovery_dir/registry.tgz"
+}
+verify_npm_identity
+gh api "repos/$repo/git/matching-refs/tags/$tag" |
+  jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)' >/dev/null
+gh api --paginate "repos/$repo/releases?per_page=100" |
+  jq -es --arg tag "$tag" 'length > 0 and all(.[][]; .tag_name != $tag)' >/dev/null
+```
+
+Run the following in the same session only after separate Owner authorization. If any write fails or its result cannot be verified, stop and record the current tag, draft and asset state. Obtain Owner approval for the exact remaining operations before resuming. Do not retry the whole block against a partially created release.
+
+```bash
+test "$(gh api user --jq .id)" = 271404462
+verify_npm_identity
+gh api "repos/$repo/git/matching-refs/tags/$tag" |
+  jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)' >/dev/null
+gh api --paginate "repos/$repo/releases?per_page=100" |
+  jq -es --arg tag "$tag" 'length > 0 and all(.[][]; .tag_name != $tag)' >/dev/null
+
+gh api -X POST "repos/$repo/git/refs" -f "ref=refs/tags/$tag" -f "sha=$commit" |
+  jq -e --arg ref "refs/tags/$tag" --arg sha "$commit" '
+    .ref == $ref and .object.type == "commit" and .object.sha == $sha
+  ' >/dev/null
+release_id="$(gh api -X POST "repos/$repo/releases" -f "tag_name=$tag" \
+  -f "target_commitish=$commit" -f "name=Loadometry $tag" -F draft=true \
+  -F "body=@$recovery_dir/notes.md" |
+  jq -er --arg tag "$tag" 'select(.tag_name == $tag and .draft == true) | .id | numbers')"
+gh api -X POST "https://uploads.github.com/repos/$repo/releases/$release_id/assets?name=$archive_name" \
+  -H 'Content-Type: application/gzip' --input "$archive" |
+  jq -e --arg name "$archive_name" --arg digest "sha256:$sha256" '
+    .name == $name and .state == "uploaded" and .digest == $digest
+  ' >/dev/null
+gh api "repos/$repo/git/ref/tags/$tag" |
+  jq -e --arg sha "$commit" '.object.type == "commit" and .object.sha == $sha' >/dev/null
+gh api -X PATCH "repos/$repo/releases/$release_id" -F draft=false -f make_latest=true |
+  jq -er --arg tag "$tag" 'select(.tag_name == $tag and .draft == false) | .html_url'
+```
