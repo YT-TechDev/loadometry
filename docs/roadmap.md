@@ -4,7 +4,9 @@ Target: v0.1.0. This is the working planning index, not authorization to bypass 
 
 ## Current position
 
-**Phase 6B-4** reconciles Owner-supplied evidence against fixed main `310b9859d8a4ebe4923bfcdeb089e5834b276362`, tree `2c0f1ca8a7fe57fbad5a87573990a4a466d6e98a`, with [PR #22](https://github.com/YT-TechDev/loadometry/pull/22) integrated and [main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48613374550) successful. The [evidence record](phase-6b-evidence.md) records three successful iOS Safari BFCache scenarios, 108 Owner visual ratings and preliminary measurements including interrupted trials and provisional Firefox Particle attribution. The historical Firefox restoration timeout remains unresolved. The [v0.1.0 release gate proposal](phase-6c-release-gates.md) prioritizes functional correctness, compatibility and distribution quality. Comprehensive performance qualification and high-load optimization are deferred until before stable release. Requirement-level dispositions need Owner review before integration. Phase 6C retains strict-CSP reconciliation, final artifact verification and release preparation, including compatibility and bug report templates. Production and release remain NOT QUALIFIED.
+**Phase 6C** starts from fixed main `fbb1501fd810eebe1daf6790c0ef5279cfdc9238`, tree `9a110a1f7aaa6e1acef80ad7c6a4adc47f896f8e`. The Owner approved the requirement-level scope when [PR #23](https://github.com/YT-TechDev/loadometry/pull/23) integrated. [Fixed main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48723657275) succeeded. The [qualification report](phase-6c-qualification.md) records controlled-host Strict CSP, two-path reproduction of the private Phase 5E artifact, the mandatory gate dispositions and open decisions. Review the [draft release notes](release-notes-v0.1.0.md) and [publication checklist](publication-checklist.md) before the separate release decision. Production and release remain **NOT QUALIFIED**.
+
+**Phase 6B-4** records three successful iPhone Safari BFCache scenarios, 108 ordinary Owner ratings and preliminary measurements. The Firefox restoration timeout remains unresolved. Comprehensive performance qualification and high-load optimization are deferred until before stable release. [Phase 6B-4 evidence](phase-6b-evidence.md) · [Approved gate scope](phase-6c-release-gates.md)
 
 **Phase 6A** starts from main `43c9f518d02ce4f343bc6155cc9824203face6d4`, tree `8da2eae4e996cc2bd82b4b87a0634b7b4c1459af`, with [PR #21](https://github.com/YT-TechDev/loadometry/pull/21) integrated and [main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48604385640) successful. The [release candidate Playground](playground.md) consumes the fixed Phase 5E tarball and prepares [Phase 6B physical qualification](phase-6b-qualification.md). The retained backlog below remains open. Production and release remain NOT QUALIFIED.
 
@@ -53,11 +55,11 @@ This proposed sequencing emphasizes usable implementations over speculative opti
 
 ## Qualification backlog
 
-The table retains the historical obligations. See the [Phase 6B-4 evidence record](phase-6b-evidence.md) for new observations and the [Phase 6C release gate proposal](phase-6c-release-gates.md) for their proposed dispositions. The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.md) records 15 Q cases PASS for the historical Block candidate. The [Phase 4C-B findings](../research/architecture/evidence/phase-4c-b/findings.md) add software observations.
+The table retains the historical obligations. See the [Phase 6B-4 evidence record](phase-6b-evidence.md) for new observations and the [Phase 6C qualification report](phase-6c-qualification.md) for their current dispositions. The [Phase 4C-A coverage](../research/architecture/evidence/phase-4c-a/coverage.md) records 15 Q cases PASS for the historical Block candidate. The [Phase 4C-B findings](../research/architecture/evidence/phase-4c-b/findings.md) add software observations.
 
 | Items | Outstanding evidence |
 | --- | --- |
-| Q02, Q03 | Full integrated pose/ink and near-contact visibility cases |
+| Q02, Q03 | Additional physical near-contact visibility and supplemental pixel-mask coverage |
 | Q04 | Native zoom, display migration and same-environment DPR transitions |
 | Q05 | Actual-size visual acceptance and blinded comparison |
 | Q13 | Remaining native slot/root removal and synchronous destruction combinations |

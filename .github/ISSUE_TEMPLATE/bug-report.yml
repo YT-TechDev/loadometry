@@ -1,0 +1,38 @@
+name: Bug report
+description: Report an unexpected behavior in Loadometry.
+body:
+  - type: markdown
+    attributes:
+      value: Redact private URLs, credentials, identifiers and other private data. Use a separately approved private channel for any raw evidence.
+  - type: input
+    id: package
+    attributes:
+      label: Loadometry version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, device, browser and integration versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction and preset configuration
+      description: Include a minimal example or the steps and config needed to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected behavior, observed behavior and frequency
+      description: Include relevant lifecycle steps, container size and reduced-motion state.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs or artifact SHA-256
+      description: Include the LoaderError code and any sanitized evidence if available.

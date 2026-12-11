@@ -8,9 +8,7 @@ Motion is a visual experience, not application progress: your application keeps 
 
 ## Status
 
-Loadometry is **under development and unpublished**. The `loadometry` package in [`packages/loadometry/`](packages/loadometry/README.md) is `private: true`: it is not on npm, and `npm install loadometry` does not work yet. Target version: v0.1.0. The public API is not frozen.
-
-Phase 5B (the unpublished package) is integrated ([PR #18](https://github.com/YT-TechDev/loadometry/pull/18)). Production and release remain **NOT QUALIFIED**: browser support is verified only in headless software tests, and native and mobile Safari, physical devices, real networks and supported instance counts are deferred to Phase 6. See the [roadmap](docs/roadmap.md#current-position) for the exact status.
+Loadometry is **under development and unpublished**. The target is v0.1.0. Use the private development tarball for evaluation today. Production and release remain **NOT QUALIFIED**. See the [roadmap](docs/roadmap.md#current-position), [draft release notes](docs/release-notes-v0.1.0.md) and [qualification report](docs/phase-6c-qualification.md).
 
 ## Capabilities
 
@@ -19,19 +17,29 @@ Phase 5B (the unpublished package) is integrated ([PR #18](https://github.com/YT
 - Playback speed and direction, per-track duration, rate, phase, easing and loop.
 - Preset-specific geometry (counts, radius, size, turns, amplitude, seed and more).
 - Container-relative sizing, with automatic reduced-motion handling.
-- One small ESM entry (`createLoader`, `normalizeConfig`, `LoaderError`), no runtime dependencies, WebAssembly embedded, strict-CSP compatible (`'wasm-unsafe-eval'`).
+- One small ESM entry (`createLoader`, `normalizeConfig`, `LoaderError`), no runtime dependencies, embedded WebAssembly and [controlled Strict CSP coverage](docs/guides/environment.md#content-security-policy).
 - Synchronous `hide()` and `destroy()`, atomic `configure()`, deterministic cleanup.
 
 Not in v0.1.0: color or material options, renderer selection, custom geometry, events, callbacks and progress values.
 
 ## Quick start
 
-Because the package is unpublished, build the private tarball from a checkout and install it into your project. The [development guide](docs/development.md#package) lists the toolchain.
+Build the private development tarball in a Loadometry checkout with the locked tools in the [development guide](docs/development.md#package).
 
 ```sh
+umask 022
+rustup target add wasm32-unknown-unknown
+npm --prefix packages/web ci --ignore-scripts
 node packages/loadometry/build.mjs
-npm install ./target/package/loadometry-0.1.0-dev.0.tgz   # from your project: use the absolute path
 ```
+
+From your application directory, install the tarball using its absolute path.
+
+```sh
+npm install /absolute/path/to/loadometry/target/package/loadometry-0.1.0-dev.0.tgz
+```
+
+After a separately approved npm publication, the planned install command is `npm install loadometry@0.1.0`.
 
 ```ts
 import { createLoader } from "loadometry";
@@ -52,7 +60,7 @@ try {
 loader.destroy();
 ```
 
-Call `createLoader` in browser code only. `normalizeConfig` is safe on a server.
+Call `createLoader` in browser code only. Size the container, and provide your own accessible status and focus handling. Importing the package and calling `normalizeConfig` work on a server.
 
 ## Presets
 
@@ -100,13 +108,13 @@ loader.hide();
 loader.destroy();
 ```
 
-A container has one live loader. Everything is synchronous; initialization continues in the background after `show()` and is observable through `getState()`. Details: [API reference](docs/reference/public-api.md).
+A container has one live loader. Public methods return synchronously. Initialization continues in the background after `show()`, and `getState()` reports its state. Details: [API reference](docs/reference/public-api.md).
 
 ## Framework independence
 
 Loadometry is plain ESM with no framework dependency. Framework code is only a thin lifecycle wrapper around `createLoader`, `show`/`hide`, `configure` and `destroy`.
 
-| Guide | Qualified with |
+| Guide | Tested with |
 | --- | --- |
 | [Vanilla TypeScript](docs/guides/vanilla-typescript.md) | Vite 8.4.2, esbuild, native ESM with an import map |
 | [React](docs/guides/react.md) | React 19.3.1 (StrictMode and production build), Vite 8.4.2 |
@@ -116,13 +124,7 @@ Vue, Svelte, webpack and other environments are **not verified**.
 
 ## Browser requirements and limitations
 
-- Capability-based support; a missing capability throws `unsupported-environment`. Engines that still expose legacy `MutationEvent` are rejected.
-- Observed only in headless Chromium, Firefox and WebKit on one Linux VM. **No shipping browser version, native Safari or iOS browser is claimed.**
-- Content Security Policy: add `'wasm-unsafe-eval'` to `script-src`; no style or `connect-src` exception is needed.
-- The application realm and its scripts are trusted; do not load more than one copy of the package.
-- Open item: the WebKit reduced-motion re-read after back/forward-cache restoration is BLOCKED and moves to Phase 6.
-
-Full details: [environment, CSP and limitations](docs/guides/environment.md).
+Admission is capability-based and rejects legacy `MutationEvent`. Packed acceptance covers pinned Chromium, Firefox and WebKit builds. Native iPhone Safari evidence covers three BFCache scenarios. See the [compatibility guide](docs/guides/environment.md) for the scope of those observations, the Strict CSP policy, the trusted application realm and the remaining gaps.
 
 ## Documentation
 

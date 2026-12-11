@@ -1,0 +1,16 @@
+# Loadometry v0.1.0 release notes
+
+Draft for Owner review. The development package is private and unpublished. See the [release qualification report](phase-6c-qualification.md) and [publication checklist](publication-checklist.md).
+
+## Features
+
+- Six decorative SVG/CSS presets: Block, Orbit, Helix, Crystal, Wave and Particle. The five spatial presets support independent object and camera tracks. Block keeps its fixed analytic view.
+- JSON-compatible configuration, container-relative sizing, and automatic reduced-motion handling. The application owns its work, progress, status, focus, layout and cancellation.
+- An ESM-only package with embedded WebAssembly, no runtime dependencies, and three exports: `createLoader`, `normalizeConfig` and `LoaderError`. TypeScript declarations, a configuration schema and offline integration guidance are included.
+- Synchronous `hide()` and `destroy()`, with cleanup and same-container reuse. Importing the module and using `normalizeConfig` work in SSR. Create loaders in the browser.
+
+## Compatibility
+
+Browser admission is capability-based. The proposed scope uses the tested packed consumer configurations and controlled Strict CSP with `'wasm-unsafe-eval'`. Three scoped iPhone Safari BFCache observations passed functionally. Transient presentation on iPhone and the historical Firefox restore timeout remain open. Native macOS Safari, iPadOS Safari, VoiceOver, native forced colors and other untested combinations remain unverified. The proposal excludes ChatGPT Sites-specific Strict CSP support, pending Owner approval. See [capabilities, tested versions and known limitations](guides/environment.md).
+
+Physical FPS and supported instance counts are unestablished. Comprehensive performance qualification and high-load optimization are deferred until before stable release.
