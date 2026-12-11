@@ -108,14 +108,22 @@ check_owner_review() {
 }
 
 file_sha256() { sha256sum < "$1" | cut -d ' ' -f 1; }
-file_integrity() { printf 'sha512-%s' "$(openssl dgst -sha512 -binary "$1" | openssl base64 -A)"; }
+file_integrity() {
+  local digest
+  digest="$(openssl dgst -sha512 -binary "$1" | openssl base64 -A)" || return 1
+  printf 'sha512-%s' "$digest"
+}
 
 check_archive() {
-  local archive=$1
-  [[ -f $archive && ! -L $archive &&
-     $(file_sha256 "$archive") == "$RELEASE_SHA256" &&
-     $(file_integrity "$archive") == "$integrity" ]] ||
-    fail "Archive differs from the approved SHA-256 or npm integrity"
+  local archive=$1 actual
+  if [[ ! -e $archive && ! -L $archive ]]; then
+    fail "Archive is missing: $archive"
+  fi
+  [[ -f $archive && ! -L $archive ]] || fail "Archive must be a regular file (no symlinks): $archive"
+  actual="$(file_sha256 "$archive")" || fail "Unable to compute archive SHA-256: $archive"
+  [[ $actual == "$RELEASE_SHA256" ]] || fail "Archive SHA-256 differs from the approval: $archive"
+  actual="$(file_integrity "$archive")" || fail "Unable to compute archive npm integrity: $archive"
+  [[ $actual == "$integrity" ]] || fail "Archive npm integrity differs from the approval: $archive"
   node "$root/packages/loadometry/check.mjs" --publication "$archive" |
     jq -e --arg version "$RELEASE_VERSION" '.version == $version' >/dev/null ||
     fail "Archive metadata does not match the approved package"

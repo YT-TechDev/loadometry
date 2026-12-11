@@ -160,6 +160,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: ${{ runner.temp }}/release-archive
+          merge-multiple: true
       - name: Stage the first version with the Owner-provisioned token
         env:
           GH_TOKEN: ${{ github.token }}
@@ -189,6 +190,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: ${{ runner.temp }}/release-archive
+          merge-multiple: true
       - name: Stage the approved archive with npm Trusted Publishing
         env:
           GH_TOKEN: ${{ github.token }}
@@ -216,6 +218,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: ${{ runner.temp }}/release-archive
+          merge-multiple: true
       - name: Verify npm publication and finalize on GitHub
         env:
           GH_TOKEN: ${{ github.token }}

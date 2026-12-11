@@ -107,6 +107,8 @@ reject() {
 "${release[@]}" preflight
 "${release[@]}" verify-build "$identity" "$archive"
 test ! -e "$MUTATIONS"
+reject 'Invalid staging mode' "${release[@]}" stage "$archive"
+reject 'Invalid finalization mode' "${release[@]}" finalize "$archive"
 reject 'canonical main' env GITHUB_REPOSITORY_ID=1 "${release[@]}" preflight
 reject 'canonical main' env GITHUB_REF=refs/heads/release/v0.1.0 "${release[@]}" preflight
 reject 'expected commit must match' env GITHUB_WORKFLOW_SHA=wrong "${release[@]}" preflight
@@ -130,17 +132,37 @@ reject 'no OIDC grant' env NODE_AUTH_TOKEN=mock ACTIONS_ID_TOKEN_REQUEST_URL=moc
 reject 'bootstrap path' env RELEASE_MODE=stage-oidc "${release[@]}" preflight
 cp "$archive" "$scratch/${archive##*/}"
 printf changed >> "$scratch/${archive##*/}"
-reject 'differs from the approved SHA-256' "${release[@]}" stage "$scratch/${archive##*/}"
+reject 'Archive SHA-256 differs from the approval' "${release[@]}" stage "$scratch/${archive##*/}"
 
 export RELEASE_MODE=finalize
-reject 'must be publicly readable' "${release[@]}" finalize "$archive"
+reject 'tip of main' env FAKE_MAIN=other "${release[@]}" finalize "$archive"
+# ID-based downloads used to add an artifact-name directory. The release job
+# reads the filename directly under the configured extraction path.
+download="$RUNNER_TEMP/release-archive"
+downloaded_archive="$download/${archive##*/}"
+nested="$download/loadometry-0.1.0-verified-artifact"
+mkdir -p "$nested"
+cp "$archive" "$nested/"
+reject 'Archive is missing' "${release[@]}" finalize "$downloaded_archive"
+mkdir "$downloaded_archive"
+reject 'Archive must be a regular file' "${release[@]}" finalize "$downloaded_archive"
+rmdir "$downloaded_archive"
+ln -s "$nested/${archive##*/}" "$downloaded_archive"
+reject 'Archive must be a regular file' "${release[@]}" finalize "$downloaded_archive"
+rm "$downloaded_archive"
+mv "$nested/${archive##*/}" "$downloaded_archive"
+other_integrity="sha512-$(printf 'different bytes' | openssl dgst -sha512 -binary | openssl base64 -A)"
+wrong_approval="$(jq -c --arg integrity "$other_integrity" '.integrity = $integrity' <<< "$RELEASE_APPROVAL")"
+reject 'Archive npm integrity differs from the approval' env RELEASE_APPROVAL="$wrong_approval" \
+  "${release[@]}" finalize "$downloaded_archive"
+reject 'must be publicly readable' "${release[@]}" finalize "$downloaded_archive"
 reject 'Registry archive bytes differ' env FAKE_VERSION_STATUS=200 "${release[@]}" finalize "$archive"
 reject 'Release tag already exists' env FAKE_VERSION_STATUS=200 FAKE_REGISTRY_ARCHIVE="$archive" \
-  FAKE_MATCHING_REFS='[{"ref":"refs/tags/v0.1.0"}]' "${release[@]}" finalize "$archive"
+  FAKE_MATCHING_REFS='[{"ref":"refs/tags/v0.1.0"}]' "${release[@]}" finalize "$downloaded_archive"
 reject 'GitHub Release already exists' env FAKE_VERSION_STATUS=200 FAKE_REGISTRY_ARCHIVE="$archive" \
   FAKE_RELEASES='[{"tag_name":"v0.1.0","draft":true}]' "${release[@]}" finalize "$archive"
 
-env RELEASE_MODE=stage-bootstrap NODE_AUTH_TOKEN=mock "${release[@]}" stage "$archive"
+env RELEASE_MODE=stage-bootstrap NODE_AUTH_TOKEN=mock "${release[@]}" stage "$downloaded_archive"
 test "$(wc -l < "$MUTATIONS")" = 1
 grep -Fq 'mock-stage-001' "$GITHUB_STEP_SUMMARY"
 printf 'Passed %s no-write rejection checks, validation-only, and a mocked stage receipt.\n' "$passes"
