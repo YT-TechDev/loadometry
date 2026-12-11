@@ -1,6 +1,6 @@
 # Integration guide: React
 
-Use Loadometry from a React client component. This is the integration pattern adopted in the [public API specification](../specifications/public-api-5a.md#react) and qualified in a regression of twelve cases with React 19.3.1 and Vite 8.4.2, in a production build and in StrictMode development, in headless Chromium, Firefox and WebKit ([evidence](../../research/evidence/phase-5b-r2/README.md)). Other React versions and bundlers are not verified. The package is unpublished; install it from a locally built tarball as described in the [Vanilla guide](vanilla-typescript.md#install). React itself is not a dependency of `loadometry`.
+Use Loadometry from a React client component. This is the integration pattern adopted in the [public API specification](../specifications/public-api-5a.md#react) and qualified in a regression of twelve cases with React 19.3.1 and Vite 8.4.2, in a production build and in StrictMode development, in headless Chromium, Firefox and WebKit ([evidence](../../research/evidence/phase-5b-r2/README.md)). Other React versions and bundlers are not verified. Install with `npm install loadometry` as described in the [Vanilla guide](vanilla-typescript.md#install). React itself is not a dependency of `loadometry`.
 
 ## The component
 

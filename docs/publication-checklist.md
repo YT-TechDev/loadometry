@@ -1,19 +1,26 @@
 # Loadometry publication checklist
 
-The Owner approved preparation of `loadometry@0.1.0` within the [Phase 6C compatibility scope](phase-6c-qualification.md#v010-publication-candidate), including the Sites-specific Strict CSP exclusion. Approval of the revised tarball, the main commit, npm staging, interactive promotion and GitHub finalization are separate release decisions.
+## v0.1.0 publication record
 
-## v0.1.0 candidate
+The Owner approved the [Phase 6C compatibility scope](phase-6c-qualification.md#v010-publication-candidate), including the Sites-specific Strict CSP exclusion. The exact archive was staged interactively on npm and the Owner approved its promotion there. The npm package and GitHub Release were published on 2026-12-11. [npm package](https://www.npmjs.com/package/loadometry) · [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.0) · [Release notes](release-notes-v0.1.0.md)
 
 | Field | Verified value |
 | --- | --- |
+| Tag and release commit | `v0.1.0` at `a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c` |
+| Release tree | `9bfbf057f1d5ebc61f5eb30a7744346820ee10a1` |
 | Archive | `loadometry-0.1.0.tgz` (55,584 bytes) |
 | Metadata | `loadometry@0.1.0`, MIT, ESM-only, `private: false`, no runtime dependencies, scripts or `publishConfig` |
 | Repository | `https://github.com/YT-TechDev/loadometry` with directory `packages/loadometry` |
-| Revised SHA-256 | `541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe` |
-| Revised npm integrity | `sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==` |
-| Previous publication SHA-256 | `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89` |
+| SHA-256 | `541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe` |
+| npm integrity | `sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==` |
 
-Review the [revised qualification evidence](phase-6c-qualification.md#release-workflow-candidate) and [v0.1.0 release notes](release-notes-v0.1.0.md). Anonymous HTTPS GETs for the [package](https://registry.npmjs.org/loadometry) and [version](https://registry.npmjs.org/loadometry/0.1.0) returned HTTP 404 on 2026-12-11 at 06:01, 07:02, 07:36 and 08:06 UTC. Bootstrap checks both again before staging. npm can create the public `0.0.0-stage` placeholder on the first stage request, which requires explicit Owner authorization.
+The finalization job in [run 48776270850](https://github.com/YT-TechDev/loadometry/actions/runs/48776270850/job/149953921901) failed when artifact-ID extraction placed the archive in a subdirectory and the job looked for it one level higher. [PR #26](https://github.com/YT-TechDev/loadometry/pull/26) integrated the extraction hotfix as `f01a842fb797fe64ed4d0e1ccd073947fc42098c`. [Main CI 48781940331](https://github.com/YT-TechDev/loadometry/actions/runs/48781940331) succeeded.
+
+The GitHub-only recovery completed after the hotfix. It attached the verified archive to the GitHub Release and placed the tag at the original release commit. The npm and GitHub archives match the identity above. The v0.1.0 archive is immutable. Changes to packaged documentation on main are intended for the next release and change the next archive's SHA-256 and npm integrity. Trusted Publishing configuration is pending for v0.1.1.
+
+### Historical v0.1.0 candidate checks
+
+The previous publication candidate had SHA-256 `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89`. See the [revised qualification evidence](phase-6c-qualification.md#release-workflow-candidate). Anonymous HTTPS GETs for the [package](https://registry.npmjs.org/loadometry) and [version](https://registry.npmjs.org/loadometry/0.1.0) returned HTTP 404 on 2026-12-11 at 06:01, 07:02, 07:36 and 08:06 UTC. Bootstrap checks both again before staging. npm can create the public `0.0.0-stage` placeholder on the first stage request, which requires explicit Owner authorization.
 
 ## Owner setup
 
@@ -41,6 +48,8 @@ Review the [revised qualification evidence](phase-6c-qualification.md#release-wo
 
 ### Interactive bootstrap when a scoped token is unavailable
 
+The Owner used this procedure for the completed v0.1.0 publication. The commands are retained as a record of the initial bootstrap.
+
 After explicit bootstrap authorization, the Owner can download the archive from a successful `validate` run and verify its SHA-256 and npm integrity against the approval. Use npm 11.19.1, sign in interactively on a trusted machine, and check the anonymous package and version URLs immediately before staging. With both URLs returning 404 and the exact archive verified, run the following in an isolated directory. Record the stage ID and verify the archive through the same npm review and 2FA approval steps above.
 
 ```sh
@@ -50,7 +59,7 @@ npm stage publish ./loadometry-0.1.0.tgz --registry=https://registry.npmjs.org \
 
 ### Trusted Publishing for subsequent patches
 
-After initial publication, open the npm package settings and configure a GitHub Actions Trusted Publisher. Enter owner `YT-TechDev`, repository `loadometry`, workflow filename `release.yml` and environment `npm-release`. Leave direct publish and dist-tag management disabled. Stage-only OIDC is available only to the `stage-oidc` job. Its configuration must complete its first successful publication within two days, so configure it when ready to stage and complete Owner approval for the next patch. If it expires, remove it and recreate the trust configuration before retrying. After a successful OIDC release, set npm Publishing access to **Require two-factor authentication and disallow tokens** and revoke any remaining automation tokens with write access. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+Once separately authorized for v0.1.1, open the npm package settings and configure a GitHub Actions Trusted Publisher. Enter owner `YT-TechDev`, repository `loadometry`, workflow filename `release.yml` and environment `npm-release`. Leave direct publish and dist-tag management disabled. Stage-only OIDC is available only to the `stage-oidc` job. Its configuration must complete its first successful publication within two days, so configure it when ready to stage and complete Owner approval for the next patch. If it expires, remove it and recreate the trust configuration before retrying. After a successful OIDC release, set npm Publishing access to **Require two-factor authentication and disallow tokens** and revoke any remaining automation tokens with write access. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 
 For a new patch, update `packages/loadometry/package.json` and add `docs/release-notes-v<version>.md` in the release PR. Rebuild the archive twice to derive its new SHA-256 and npm integrity, then approve the new `main` commit and update the approval variable. The Phase 6C runtime pins apply to this release series until the Owner separately approves revised runtime qualification.
 
@@ -68,9 +77,11 @@ For local validation without npm writes, run `bash tools/release/test.sh <v0.1.0
 
 ### GitHub-only recovery for the published v0.1.0
 
+Recovery completed on 2026-12-11. The procedure below records the incident and the one-time recovery for reference.
+
 npm already serves `loadometry@0.1.0` after Owner-approved interactive staging and promotion. The [original run](https://github.com/YT-TechDev/loadometry/actions/runs/48776270850) verified the archive and uploaded [artifact 16519770912](https://github.com/YT-TechDev/loadometry/actions/runs/48776270850/artifacts/16519770912). The finalization job downloaded it under an artifact-name directory, then looked for the tarball one level higher. The original release commit is `a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c` (tree `9bfbf057f1d5ebc61f5eb30a7744346820ee10a1`).
 
-After the hotfix advances `main`, the normal workflow's approved-tip check prevents a dispatch for the original commit. A dispatch from the original run would also keep its original workflow revision. Keep the main-tip rule in place and use the following one-time GitHub procedure for the original commit. It requires separate explicit Owner authorization for creating `v0.1.0`, creating the draft GitHub Release, uploading the verified archive and publishing the Release. Record the authorization with the commit, SHA-256, npm integrity, run and artifact ID. The commands assume an authenticated Owner session with repository release permissions and require Bash, `gh`, `git`, `curl`, `jq`, `unzip`, `sha256sum` and `openssl`.
+Once the hotfix advanced `main`, the normal workflow's approved-tip check prevented a dispatch for the original commit. A dispatch from the original run would also have kept its original workflow revision. The one-time GitHub procedure kept the main-tip rule in place. It required separate explicit Owner authorization for creating `v0.1.0`, creating the draft GitHub Release, uploading the verified archive and publishing the Release. Record the authorization with the commit, SHA-256, npm integrity, run and artifact ID. The commands assume an authenticated Owner session with repository release permissions and require Bash, `gh`, `git`, `curl`, `jq`, `unzip`, `sha256sum` and `openssl`.
 
 From a checkout of `YT-TechDev/loadometry`, use a fresh Bash session for the read-only checks. The commands write temporary local files. The artifact metadata recorded an expiry of 2027-01-10 11:47:01 UTC. If the download is unavailable, use an Owner-retained copy from this exact run and verify the tarball and registry as below. If that copy is also unavailable, stop for an Owner decision.
 

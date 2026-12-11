@@ -11,7 +11,7 @@ This guide supports [AGENTS.md](../AGENTS.md). It is an operational index, not a
 | `packages/web/src/` | Private TypeScript host, browser integration and SVG renderer |
 | `packages/web/experiments/` | Private TypeScript and Rust/Wasm evaluator experiments |
 | `packages/web/test/` | Deterministic tests, browser fixtures and measurement tools |
-| `packages/web/src/public/` | Public ESM entry and adopted declarations of the unpublished `loadometry` package |
+| `packages/web/src/public/` | Public ESM entry and adopted declarations of the `loadometry` package |
 | `crates/loadometry-wasm/` | Release Wasm crate (workspace member) built from the evaluator bindings in `packages/web/experiments/wasm/src/` |
 | `packages/loadometry/` | Package metadata, build, allowlist and identity checks, and packed-tarball acceptance |
 | `examples/playground/` | Packed-package Playground, local build and server, fixtures and software smoke |
@@ -80,7 +80,7 @@ The build writes `target/package/` (tarball, `manifest.json` with hashes and siz
 
 The offline consumer docs and schema live under `packages/loadometry/`. When the package version or accepted public configuration changes, update these files with the Phase 5C reference and guides in the same PR. Compare the schema and preset tables to `packages/web/src/config.ts` and the accepted declarations. Inspect the packed artifact, check links and anchors, type-check `file=` snippets against the packed declarations, and compare the schema against the packed `normalizeConfig` using JSON fixtures. The API reference records the expected Orbit geometry gap between schema and runtime validation. The package manifest records the shipped files' hashes and sizes.
 
-### Release candidate Playground
+### Playground
 
 Use the [Playground guide](playground.md) to build and serve the fixed Phase 5E tarball, run the public-package demonstration and collect local evidence. The [Phase 6B procedure](phase-6b-qualification.md) maps physical evidence to the retained backlog.
 

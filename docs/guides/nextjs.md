@@ -1,6 +1,6 @@
 # Integration guide: Next.js (App Router)
 
-Use Loadometry from a Next.js App Router application. The qualified combination is **Next.js 16.5.1 with React 19.3.1**, in a production build (`next build` and `next start`), driven in headless Chromium by the fixture in `packages/loadometry/test/consumers/next/` ([evidence](../../research/evidence/phase-5b-r2/README.md)). No other Next.js version, the development server (`next dev`) or the Pages Router has been verified. The package is unpublished; install it from a locally built tarball as described in the [Vanilla guide](vanilla-typescript.md#install).
+Use Loadometry from a Next.js App Router application. The qualified combination is **Next.js 16.5.1 with React 19.3.1**, in a production build (`next build` and `next start`), driven in headless Chromium by the fixture in `packages/loadometry/test/consumers/next/` ([evidence](../../research/evidence/phase-5b-r2/README.md)). No other Next.js version, the development server (`next dev`) or the Pages Router has been verified. Install with `npm install loadometry` as described in the [Vanilla guide](vanilla-typescript.md#install).
 
 ## Server and client boundary
 

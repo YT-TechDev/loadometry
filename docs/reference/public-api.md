@@ -1,6 +1,6 @@
 # Public API reference
 
-Reference for the public entry of the unpublished `loadometry@0.1.0` candidate. The normative contract is the [public API specification](../specifications/public-api-5a.md) with [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md). If this page and the specification differ, the specification governs. The API is provisional.
+Reference for the public entry of the published `loadometry@0.1.0` package. The normative contract is the [public API specification](../specifications/public-api-5a.md) with [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md). If this page and the specification differ, the specification governs. The API is provisional.
 
 New to Loadometry? Start with the [README](../../README.md) quick start and the [preset guide](../guides/presets.md).
 

@@ -1,6 +1,6 @@
 # Integration
 
-Use `npm install loadometry@0.1.0` when the package is available on npm, or install the supplied candidate with `npm install /path/to/loadometry-0.1.0.tgz`. The runtime import is `loadometry`. Size the container with app CSS, for example `.loader-slot { width: 48px; height: 48px; }`.
+Install with `npm install loadometry`. The runtime import is `loadometry`. Size the container with app CSS, for example `.loader-slot { width: 48px; height: 48px; }`.
 
 ## Vanilla TypeScript
 
@@ -150,6 +150,6 @@ Replace the constant busy demo with application state. Import and normalization 
 - **Browser capabilities.** The trusted application realm must provide WebAssembly, closed shadow roots, `ResizeObserver`, `matchMedia`, `AbortController`, animation frames, `performance.now` and the required DOM and CSSOM operations. Legacy `MutationEvent` must be absent. The first valid creation captures the browser operations. Use one copy in the realm and import in the frame that owns the container. All scripts there are trusted.
 - **CSP.** Allow `'wasm-unsafe-eval'` in `script-src` (or its `default-src` fallback). The loader needs no `'unsafe-eval'`, inline script, inline style or `connect-src` exception. Use stylesheet classes for app layout. Framework-specific CSP wiring is separate from the loader.
 - **Accessibility and reduced motion.** The mount is decorative, inert and `aria-hidden`. Provide app-owned text status, focus and `aria-busy` as appropriate. When reduced motion is requested or unknown, the loader uses a static pose at traversal zero with no recurring animation work.
-- **Evidence.** Phase 5B exercised headless Linux Chromium, Firefox and WebKit. Packed consumers covered native ESM, esbuild, Vite 8.4.2, React 19.3.1 with Vite (including StrictMode) and Next.js 16.5.1 App Router production builds. Shipping browsers, native and mobile Safari, other frameworks and versions, Next.js Edge, Pages Router and framework-specific CSP remain unverified. WebKit back/forward cache reduced-motion re-reading is blocked, and an intermittent Firefox restore timeout has an undetermined cause. Production and release remain NOT QUALIFIED.
+- **Evidence.** Phase 5B exercised headless Linux Chromium, Firefox and WebKit. Packed consumers covered native ESM, esbuild, Vite 8.4.2, React 19.3.1 with Vite (including StrictMode) and Next.js 16.5.1 App Router production builds. Three scoped iPhone Safari back/forward cache scenarios passed functionally in Phase 6B. Transient presentation and frame-exact continuity remain unverified. Phase 6C verified Strict CSP on controlled hosting. The v0.1.0 scope excludes ChatGPT Sites-specific Strict CSP compatibility. Shipping browser version ranges, other native Safari configurations, native assistive technology and forced colors, other frameworks and versions, Next.js Edge, Pages Router and framework-specific CSP remain unverified. WebKit reduced-motion re-reading remained blocked in the Phase 5B driver, and the historical intermittent Firefox restore timeout remains unresolved.
 
 See [creation and state errors](./api-reference.md#state-and-errors) for missing capabilities or failed activation.

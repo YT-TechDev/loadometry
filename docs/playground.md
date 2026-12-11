@@ -1,6 +1,6 @@
-# Release candidate Playground
+# Playground
 
-The Playground consumes the unpublished `loadometry@0.1.0-dev.0` Phase 5E tarball. It serves the packed ESM entry byte for byte and uses the packed schema to populate the editor. The app is dependency-free at runtime beyond Loadometry and uses the repository's locked esbuild and Playwright development tools. Production and release remain **NOT QUALIFIED**.
+The Playground consumes the [pinned private Phase 5E tarball](../examples/playground/artifact.json) (`loadometry@0.1.0-dev.0`). It serves the packed ESM entry byte for byte and uses the packed schema to populate the editor. The app is dependency-free at runtime beyond Loadometry and uses the repository's locked esbuild and Playwright development tools. The library is [published as v0.1.0](release-notes-v0.1.0.md). Migration of the Playground to the published artifact is planned for [Phase 7B](roadmap.md#v011-working-plan).
 
 ## Build and serve
 

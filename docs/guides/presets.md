@@ -1,6 +1,6 @@
 # Preset guide
 
-Loadometry v0.1.0 has six presets. Pick one with `preset`, then customize with plain JSON-compatible settings. Every example below is a valid configuration for the unpublished `loadometry` package; pass it as `config` to `createLoader()` or `configure()`, or to `normalizeConfig()` to validate it. Ranges and defaults are in the [API reference](../reference/public-api.md#configuration); the geometry contracts are [Block](../../research/architecture/host-rendering-semantics.md), [Orbit D1](../specifications/orbit-d1.md), [D2 motion](../specifications/motion-d2.md) and [D3 catalog](../specifications/preset-catalog-d3.md).
+Loadometry v0.1.0 has six presets. Pick one with `preset`, then customize with plain JSON-compatible settings. Every example below is a valid configuration for `loadometry@0.1.0`; pass it as `config` to `createLoader()` or `configure()`, or to `normalizeConfig()` to validate it. Ranges and defaults are in the [API reference](../reference/public-api.md#configuration); the geometry contracts are [Block](../../research/architecture/host-rendering-semantics.md), [Orbit D1](../specifications/orbit-d1.md), [D2 motion](../specifications/motion-d2.md) and [D3 catalog](../specifications/preset-catalog-d3.md).
 
 ## The six presets
 
