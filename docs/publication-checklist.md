@@ -22,6 +22,12 @@ The GitHub-only recovery completed after the hotfix. It attached the verified ar
 
 The previous publication candidate had SHA-256 `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89`. See the [revised qualification evidence](phase-6c-qualification.md#release-workflow-candidate). Anonymous HTTPS GETs for the [package](https://registry.npmjs.org/loadometry) and [version](https://registry.npmjs.org/loadometry/0.1.0) returned HTTP 404 on 2026-12-11 at 06:01, 07:02, 07:36 and 08:06 UTC. Bootstrap checks both again before staging. npm can create the public `0.0.0-stage` placeholder on the first stage request, which requires explicit Owner authorization.
 
+## v0.1.1 release candidate
+
+- [Release notes](release-notes-v0.1.1.md) describe the packaged documentation and the repository-only Playground and measurement tools. The Playground continues to use the exact published v0.1.0 tarball. Historical qualification retains its Phase 5E artifact identity.
+- Before integration, verify the candidate with two clean checkout paths and the publication builder. Compare the exact tarball, SHA-256 and npm integrity, the qualified runtime and embedded Wasm, the ten-file allowlist and metadata, and run packed consumer acceptance. Confirm that npm still lists `0.1.0` as `latest` and that npm version `0.1.1`, tag `v0.1.1` and its GitHub Release are absent.
+- After separately authorized integration, record the exact tip of `main` and successful Rust Core push CI. Use the verified archive identity and `previousLatest: "0.1.0"` in the Owner approval record. For publication, follow [Trusted Publishing](#trusted-publishing-for-subsequent-patches), use `stage-oidc` with the `npm-release` environment, and complete interactive npm approval before the separately authorized `finalize` run with `npm-release-finalize`.
+
 ## Owner setup
 
 1. Use an npm account eligible to publish the public unscoped name `loadometry`. Enable account 2FA and keep recovery codes in the Owner's account records. Make sure the Owner can sign in to npm and approve a staged package interactively. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
