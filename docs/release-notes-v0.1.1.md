@@ -5,10 +5,11 @@ This patch updates the package metadata and documentation. The Wasm, ESM entry a
 ## In the npm package
 
 - The package identifies itself as `loadometry@0.1.1`. Its README links to the matching release, release notes and versioned copies of the offline guides, API reference and schema.
-- Phase 7A aligned the installation guidance with the published package and documented the existing compatibility scope and v0.1.0 publication. The package remains ESM-only with embedded Wasm and no runtime dependencies.
+- The offline integration guide includes Phase 7A's npm installation instructions and records the scoped iPhone Safari BFCache observations, controlled-host Strict CSP coverage and outstanding compatibility checks. The package remains ESM-only with embedded Wasm and no runtime dependencies.
 
 ## In the repository
 
+- Phase 7A aligned the project documentation with the published v0.1.0 package and recorded its publication and GitHub finalization recovery. [v0.1.0 publication record](publication-checklist.md#v010-publication-record)
 - Phase 7B migrated the Playground site modules to TypeScript and checks them against the declarations from the exact published `loadometry@0.1.0` tarball. CI exercises archive verification, offline builds and browser smoke. The Playground retains its v0.1.0 artifact pin. Historical qualification evidence refers to its original private Phase 5E artifact. [Playground](playground.md)
 - Phase 7C added repeatable measurement workloads, version 1 JSON evidence export and offline validation and comparison of compatible trials. The measurement path is exercised by the three-engine software smoke. The Playground and measurement tools are outside the npm package. [Measurement and evidence analysis](playground.md#evidence-contract-and-analysis)
 
