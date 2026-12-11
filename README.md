@@ -8,7 +8,7 @@ Motion is a visual experience, not application progress: your application keeps 
 
 ## Status
 
-Loadometry is **under development and unpublished**. The target is v0.1.0. Use the private development tarball for evaluation today. Production and release remain **NOT QUALIFIED**. See the [roadmap](docs/roadmap.md#current-position), [draft release notes](docs/release-notes-v0.1.0.md) and [qualification report](docs/phase-6c-qualification.md).
+Loadometry v0.1.0 is an unpublished release candidate. See the [roadmap](docs/roadmap.md#current-position), [draft release notes](docs/release-notes-v0.1.0.md) and [qualification report](docs/phase-6c-qualification.md).
 
 ## Capabilities
 
@@ -24,22 +24,11 @@ Not in v0.1.0: color or material options, renderer selection, custom geometry, e
 
 ## Quick start
 
-Build the private development tarball in a Loadometry checkout with the locked tools in the [development guide](docs/development.md#package).
+Once v0.1.0 is available on npm, install Loadometry from your application directory.
 
 ```sh
-umask 022
-rustup target add wasm32-unknown-unknown
-npm --prefix packages/web ci --ignore-scripts
-node packages/loadometry/build.mjs
+npm install loadometry
 ```
-
-From your application directory, install the tarball using its absolute path.
-
-```sh
-npm install /absolute/path/to/loadometry/target/package/loadometry-0.1.0-dev.0.tgz
-```
-
-After a separately approved npm publication, the planned install command is `npm install loadometry@0.1.0`.
 
 ```ts
 import { createLoader } from "loadometry";

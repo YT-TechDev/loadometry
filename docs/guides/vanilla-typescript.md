@@ -4,14 +4,14 @@ Use Loadometry from plain TypeScript or JavaScript with no framework. The packag
 
 ## Install
 
-Build the private tarball in a checkout of this repository, then install it into your project. See the [package workflow](../development.md#package) for the toolchain.
+Build the candidate tarball in a checkout of this repository, then install it into your project. See the [package workflow](../development.md#package) for the toolchain.
 
 ```sh
 # in the loadometry checkout
-node packages/loadometry/build.mjs            # writes target/package/loadometry-0.1.0-dev.0.tgz
+node packages/loadometry/build.mjs --publication
 
 # in your project
-npm install /path/to/loadometry/target/package/loadometry-0.1.0-dev.0.tgz
+npm install /path/to/loadometry/target/package/loadometry-0.1.0.tgz
 ```
 
 The package has no runtime dependencies. TypeScript resolves its declarations under `bundler`, `node16` and `node10` module resolution. The packed-tarball acceptance covered an esbuild bundle, Vite 8.4.2 (build and dev) and native ESM with an import map.

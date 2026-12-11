@@ -4,11 +4,10 @@ The Playground consumes the unpublished `loadometry@0.1.0-dev.0` Phase 5E tarbal
 
 ## Build and serve
 
-From the repository root, use Node 24.22.3 (npm 11.19.1), Rust 1.88.0 and the checked-in web lockfile. In a fresh checkout, set `umask 022` before cloning. The eight package inputs copied from the checkout (metadata, README, LICENSE, agent entry point, three offline guides and schema) must have mode `0644`. The package build preserves their modes when copying, and the modes enter the npm archive hash. On a checkout with a stricter original umask, restore those ordinary file modes before building.
+From the repository root, use Node 24.22.3 (npm 11.19.1), Rust 1.88.0 and the checked-in web lockfile. Use a checkout that includes the [pinned Phase 5E commit](../examples/playground/artifact.json). With `umask 022`, the builder stages the eight inputs from that commit at mode `0644` and writes the private tarball to `target/playground-package/`.
 
 ```sh
 umask 022
-chmod 644 packages/loadometry/{package.json,README.md,LICENSE,LOADOMETRY-AGENTS.md,docs/*.md,schema/config.schema.json}
 rustup target add wasm32-unknown-unknown
 npm --prefix packages/web ci --ignore-scripts
 node examples/playground/build.mjs

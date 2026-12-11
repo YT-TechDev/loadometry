@@ -2,12 +2,13 @@
 // outside the repository and checks TypeScript resolution, Node import,
 // native ESM with an import map (three engines), an esbuild bundle, and Vite
 // build and dev (Chromium). React StrictMode is covered by react.mjs.
-//   node packages/loadometry/test/consumers/packed.mjs [--engines chromium,firefox,webkit] [--out dir]
+//   node packages/loadometry/test/consumers/packed.mjs [--publication] [--engines chromium,firefox,webkit] [--out dir]
 import { execFileSync } from "node:child_process";
 import { cp, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { presets } from "../common.mjs";
 import { requireWeb } from "../package.mjs";
+import sourcePackage from "../../package.json" with { type: "json" };
 import {
   args,
   esbuild,
@@ -23,6 +24,9 @@ import {
 
 const playwright = requireWeb("playwright");
 const options = args();
+const nodeFixtureArgs = ["node-import.mjs"];
+if (process.argv.includes("--publication"))
+  nodeFixtureArgs.push("--publication-version", sourcePackage.version);
 const tools = { vite: pinned.vite };
 const installed = await project(
   scratch("packed"),
@@ -68,7 +72,7 @@ for (const config of ["bundler", "node16", "node10", "exact", "loose"]) {
 }
 
 try {
-  const line = execFileSync(process.execPath, ["node-import.mjs"], {
+  const line = execFileSync(process.execPath, nodeFixtureArgs, {
     cwd: dir,
     encoding: "utf8",
   }).trim();

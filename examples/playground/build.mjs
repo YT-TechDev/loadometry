@@ -5,17 +5,18 @@ import { cp, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkTarball } from "../../packages/loadometry/check.mjs";
 import { buildPackage } from "../../packages/loadometry/build.mjs";
-import { out, requireWeb, root } from "../../packages/loadometry/test/package.mjs";
+import { requireWeb, root } from "../../packages/loadometry/test/package.mjs";
 import artifact from "./artifact.json" with { type: "json" };
 
 const here = fileURLToPath(new URL("./", import.meta.url));
 const target = `${root}target/playground`;
+const out = `${root}target/playground-package/`;
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 assert.equal(process.umask(), 0o022, "Run the Playground build with umask 022.");
 assert.equal(process.version, "v24.22.3");
 assert.equal(execFileSync("npm", ["--version"], { encoding: "utf8" }).trim(), "11.19.1");
-const manifest = await buildPackage();
+const manifest = await buildPackage({ output: out });
 const tarball = out + manifest.tarball.file;
 assert.equal(hash(await readFile(tarball)), artifact.sha256.tarball, "Packed archive SHA-256");
 assert.equal((await checkTarball(tarball)).version, artifact.version);

@@ -53,7 +53,7 @@ Treat Playwright WebKit and native Safari as separate test environments. The ven
 Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
 ```
 
-Serve the application JavaScript and stylesheet externally under this example policy. Phase 6C proposes excluding ChatGPT Sites-specific Strict CSP compatibility from the v0.1.0 scope, pending Owner approval. The Owner reported blocked inline script injected by the hosting platform. The [qualification report](../phase-6c-qualification.md#strict-csp) records the controlled-host result and the remaining Sites blocker.
+Serve the application JavaScript and stylesheet externally under this example policy. The v0.1.0 Strict CSP claim covers verified controlled hosting. The Owner approved excluding ChatGPT Sites-specific Strict CSP compatibility after observing blocked inline script injected by the platform. The [qualification report](../phase-6c-qualification.md#strict-csp) records both outcomes.
 
 ## Reduced motion
 

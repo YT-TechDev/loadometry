@@ -13,7 +13,7 @@ This guide supports [AGENTS.md](../AGENTS.md). It is an operational index, not a
 | `packages/web/test/` | Deterministic tests, browser fixtures and measurement tools |
 | `packages/web/src/public/` | Public ESM entry and adopted declarations of the unpublished `loadometry` package |
 | `crates/loadometry-wasm/` | Release Wasm crate (workspace member) built from the evaluator bindings in `packages/web/experiments/wasm/src/` |
-| `packages/loadometry/` | Private package metadata, build, allowlist and identity checks, and packed-tarball acceptance |
+| `packages/loadometry/` | Package metadata, build, allowlist and identity checks, and packed-tarball acceptance |
 | `examples/playground/` | Packed-package Playground, local build and server, fixtures and software smoke |
 | `docs/` | Current product, API, architecture, decisions, specifications and workflow indices |
 | `docs/reference/`, `docs/guides/` | User-facing API reference, preset guide, integration guides (Vanilla TypeScript, React, Next.js) and environment guide. Keep them aligned with the [public API specification](specifications/public-api-5a.md); fenced examples tagged `file=` are complete, copyable files (Phase 5C checked them by hand against the packed package; there is no automated check yet) |
@@ -58,17 +58,20 @@ For browser integration changes, build the private ordinary and conformance Wasm
 
 ### Package
 
-The `loadometry` package is private and unpublished (`private: true`). Never publish it, reserve its name or upload it to a registry without Owner approval.
+The build defaults to the private development package (`0.1.0-dev.0`, `private: true`). Its package inputs come from the pinned Phase 5E commit, which must be present in Git history. The explicit `--publication` flag takes the inputs from the current checkout for `loadometry@0.1.0` (`private: false`). Both modes pack locally. Registry publication requires separate Owner authorization under the [publication checklist](publication-checklist.md).
 
 ```sh
-source /opt/loadometry/env.sh        # local environment only: Node 24.22.3 and the locked browsers
+umask 022                            # Node 24.22.3, npm 11.19.1, Rust 1.88.0
+chmod 644 packages/loadometry/{package.json,README.md,LICENSE,LOADOMETRY-AGENTS.md,docs/*.md,schema/config.schema.json}
 rustup target add wasm32-unknown-unknown
-node packages/loadometry/build.mjs   # release Wasm, entry, declarations, tarball and the allowlist check
+npm --prefix packages/web ci --ignore-scripts
+node packages/loadometry/build.mjs --publication
+node packages/loadometry/check.mjs --publication target/package/loadometry-0.1.0.tgz
 node packages/loadometry/identity.mjs <checkoutA> <checkoutB>   # two clean builds at different paths
 node packages/loadometry/test/node.mjs
 node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
 node packages/loadometry/test/bfcache.mjs --engines chromium,firefox,webkit
-node packages/loadometry/test/consumers/packed.mjs
+node packages/loadometry/test/consumers/packed.mjs --publication
 node packages/loadometry/test/consumers/react.mjs
 node packages/loadometry/test/consumers/next.mjs
 ```

@@ -1,6 +1,6 @@
 # Phase 6C qualification report
 
-**READY FOR OWNER REVIEW of the scoped development artifact. Production and release remain NOT QUALIFIED.** The candidate is the private `loadometry@0.1.0-dev.0` tarball. A separate release decision, a reproducible publication archive and its qualification remain required.
+Phase 6C qualified the private `loadometry@0.1.0-dev.0` development artifact for scoped Owner review. The [v0.1.0 publication candidate](#v010-publication-candidate) applies the retained evidence to the later, unpublished archive.
 
 ## Scope and candidate identity
 
@@ -67,8 +67,35 @@ The ESM contains one embedded Wasm module. Its decoded bytes match the release-p
 
 With the `package/` prefix, the ten regular files are `LICENSE`, `LOADOMETRY-AGENTS.md`, `README.md`, `dist/index.d.ts`, `dist/index.js`, `docs/api-reference.md`, `docs/integration.md`, `docs/presets.md`, `package.json` and `schema/config.schema.json`. The allowlist check, production entry scan and exact match to the fixed inputs exclude private probes, source maps, credentials and private evidence. The schema and offline agent documentation remain available in the archive. The digest above identifies the development tarball only.
 
-## Release preparation and decisions
+## Phase 6C release preparation and decisions
 
-The two read-only npm lookups returned HTTP 404 for the package and version. The [publication checklist](publication-checklist.md) records UTC timestamps, the proposed `0.1.0-dev.0` → `0.1.0` and `private: true` → `private: false` delta, and the separate final pack and verification procedure. The tracked development metadata retains its private setting.
+The two read-only npm lookups returned HTTP 404 for the package and version. Phase 6C retained the private metadata and proposed `0.1.0-dev.0` → `0.1.0` and `private: true` → `private: false` for a later publication archive. The [publication checklist](publication-checklist.md) records both rounds of registry observations and the exact verification procedure.
 
 Owner review covers the proposed controlled-host support scope, the Sites exclusion, the conditional iframe/BFCache claims and the stated native, visual and accessibility limits. The Owner also reviews the draft release notes and Issue forms. A separate Owner release decision governs publication enablement, maintainer permissions and approval of the exact future publication archive. Additional qualification remains open or deferred as recorded in the [approved gate scope](phase-6c-release-gates.md#additional-qualification-deferred-from-v010-scope).
+
+## v0.1.0 publication candidate
+
+The Owner approved integration of Phase 6C, preparation of the publication candidate, exclusion of Sites-specific Strict CSP, and claims limited to verified configurations and scoped physical observations. The fixed release-enablement base is `fb0704ce3d7742f6e021dad9eeddf4dc16b1e3cb`, tree `39cde4548572b295ea1bf249728825375065678c`, for [merged PR #24](https://github.com/YT-TechDev/loadometry/pull/24). The linked [main CI run](https://github.com/YT-TechDev/loadometry/actions/runs/48731824748) passed `core`, `web` and `package`.
+
+Two clean checkouts of the [packaging changes](https://github.com/YT-TechDev/loadometry/commit/f58878ceff4311b8b3ba6710ba8a2d9895faa9e7) at distinct paths and independent target directories used locked Rust 1.88.0, Node.js 24.22.3, npm 11.19.1 and esbuild 0.27.2. Both used `umask 022` and mode `0644` for all eight copied inputs. The tarballs matched byte for byte and both contained the exact ten-file allowlist listed above.
+
+| Artifact | SHA-256 in both publication builds | Comparison to Phase 6C |
+| --- | --- | --- |
+| Release Wasm, 36,549 bytes | `74fca170c0291bc7cc01231ec30563be173a159f2a58fbe0bc2503f0f4b4c4b6` | Identical, including the copy decoded from the packed ESM |
+| Packed ESM, 102,250 bytes | `00f9b890098aabdcc343b1046c1c3cef6702ee714d7815e78b14d8239f2de1ea` | Identical |
+| Packed declarations, 6,106 bytes | `18918726e988fe53c09b178141f5e8a9d7b3f80cae30c3dcddb8951d869d5ea7` | Identical |
+| Publication tarball, 55,524 bytes | `6cf814217eaaef48618504a03f1c2d8b58c8eac16cb57d0cafbe6f5c4e972402` | New archive identity |
+
+npm integrity is `sha512-ZSiwi1Ko86xcMxextrQSXNwWUZ9g/HcfuCZF4HSp48ltZSh6wAtYn32AuSoGB3xB84OgHCU7lrUOR/dDfgBTtg==`. This identity applies to the original retained publication archive. Compared with the pinned development archive, the only changed files are `package.json`, `README.md`, `LOADOMETRY-AGENTS.md` and `docs/integration.md`. The checker verified `0.1.0` with explicit `private: false`, MIT, the export map, and no dependencies, scripts, registry overrides, private probes or source maps. The installed Node fixture confirmed exactly three runtime exports. Each checker mode rejected the archive for the other mode.
+
+The packed public runtime is byte-identical to Phase 6C, so the scoped geometry, functionality and controlled-host S-1 evidence applies to the candidate. Local validation of the actual publication archive covered Node (10 checks), Chromium acceptance including S-1 (52), Chromium BFCache (14), packed TypeScript/Node/Chromium consumers (11), React (12 each in production and StrictMode), and Next.js production/SSR (16). A separate scratch installation verified the local tarball command and npm lock integrity. Chromium Playground smoke used the Phase 5E archive and verified all four historical hashes. The [release branch CI](https://github.com/YT-TechDev/loadometry/actions?query=branch%3Arelease%2Fv0.1.0) tracks the configured Core, Web and packed three-engine matrix. Local Firefox and WebKit launch checks hit host sandbox and system-library limits, respectively.
+
+The [draft release notes](release-notes-v0.1.0.md) retain the conditional iframe and BFCache scope, the iPhone transient-presentation and historical Firefox timeout limits, and the unverified native browser, accessibility, visual and performance coverage. No additional physical-device or performance claims were evaluated. Approval of the exact archive, confirmation of publisher eligibility and separate publication authorization are pending.
+
+## Release workflow candidate
+
+The release integration adds the canonical GitHub repository and package directory to the publication metadata. Two independent clean builds reproduced a 55,585-byte `loadometry-0.1.0.tgz` with SHA-256 `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89` and npm integrity `sha512-4JWcgEb8Oa+1jKja1JuSxHpEmgAzQrOsgJs58vswJrm0m6ChFLOAH5Qj0yuGkj8C/auzGJjt3pV9XGrihFIuEA==`. The Wasm, packed ESM, declarations and ten-file allowlist matched the preceding candidate. The Phase 5E development tarball retained SHA-256 `d8e2640698ab0b4c70c1c7b4ea8cce729229a5096b9bb4fed3418e1c8d1c2d49`.
+
+The consumer README update replaces the candidate installation instructions with `npm install loadometry` once v0.1.0 is available on npm. Two new clean builds reproduced a 55,584-byte publication tarball with SHA-256 `541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe` and npm integrity `sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==`. The packed README was the only archive member whose contents changed.
+
+The [publication checklist](publication-checklist.md) uses the revised digest and defines Actions validation, staged npm approval and registry-gated GitHub finalization. The preceding section records the prior candidate's archive and qualification history.
