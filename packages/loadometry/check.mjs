@@ -51,9 +51,9 @@ const expected = {
   files: ["dist", "LOADOMETRY-AGENTS.md", "docs", "schema"],
 };
 
-export async function checkTarball(tarball, { publication = false } = {}) {
-  if (publication && !/^0\.1\.(0|[1-9][0-9]*)$/.test(sourcePackage.version))
-    throw new Error("source package version is outside the 0.1.x release series");
+export async function checkTarball(tarball, { publication = false, version = sourcePackage.version } = {}) {
+  if (publication && !/^0\.1\.(0|[1-9][0-9]*)$/.test(version))
+    throw new Error("publication version is outside the 0.1.x release series");
   const problems = [];
   const listing = execFileSync("tar", ["-tvzf", tarball], { encoding: "utf8" })
     .trim()
@@ -90,7 +90,7 @@ export async function checkTarball(tarball, { publication = false } = {}) {
         directory: "packages/loadometry",
       },
     }),
-    version: publication ? sourcePackage.version : "0.1.0-dev.0",
+    version: publication ? version : "0.1.0-dev.0",
     private: !publication,
   };
   for (const [key, value] of Object.entries(metadata))

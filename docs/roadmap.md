@@ -6,15 +6,15 @@ Target milestone: v0.1.1. This is the working planning index. Phase execution an
 
 Loadometry v0.1.0 was published on 2026-12-11 within the Owner-approved compatibility scope. The npm package and GitHub Release carry the approved archive from commit `a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c`. The GitHub finalization recovery followed [PR #26](https://github.com/YT-TechDev/loadometry/pull/26), which integrated as main `f01a842fb797fe64ed4d0e1ccd073947fc42098c`, tree `9fdbe96d9eeb5bb6bef07c739d7e14d0f0d0a0e0`. [Main CI 48781940331](https://github.com/YT-TechDev/loadometry/actions/runs/48781940331) succeeded. [npm package](https://www.npmjs.com/package/loadometry) · [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.0) · [Publication record](publication-checklist.md#v010-publication-record)
 
-The [Playground](playground.md) still consumes the pinned private Phase 5E artifact. Controlled Strict CSP coverage excludes ChatGPT Sites-specific Strict CSP. Native macOS and iPadOS Safari, native assistive technology and forced colors, physical FPS and supported instance counts remain unverified. The historical Firefox BFCache restoration timeout remains unresolved. See the [compatibility guide](guides/environment.md) and [qualification backlog](#qualification-backlog).
+Phase 7B pins the [Playground](playground.md) to published `loadometry@0.1.0` and checks it against the packed declarations. Historical qualification evidence retains its private Phase 5E artifact identity. Controlled Strict CSP coverage excludes ChatGPT Sites-specific Strict CSP. Native macOS and iPadOS Safari, native assistive technology and forced colors, physical FPS and supported instance counts remain unverified. The historical Firefox BFCache restoration timeout remains unresolved. See the [compatibility guide](guides/environment.md) and [qualification backlog](#qualification-backlog).
 
 ## v0.1.1 working plan
 
 | Phase | Planned work |
 | --- | --- |
 | 7A · Post-release Documentation | Align installation, compatibility and publication records with v0.1.0. Preserve the runtime digests and qualification pins. |
-| 7B · Typed Playground | With separate Owner authorization, verify the exact published artifact against the v0.1.0 release record, type-check the Playground against its packed declarations, and smoke-test the migration from the private Phase 5E pin. Keep historical evidence tied to its original artifact. |
-| 7C · Measurement Foundation | With separate Owner authorization, establish repeatable measurement procedures and evidence for the workloads in scope. |
+| 7B · Typed Playground | Verify the exact published v0.1.0 archive, type-check all four Playground modules against its declarations, and exercise offline builds and the existing browser paths in CI. |
+| 7C · Measurement Foundation | After Phase 7B integration and with separate Owner authorization, define repeatable workload procedures, measurement environments and evidence requirements. Use exact artifact attribution and evaluate any evidence schema changes in this phase. |
 | 7D · v0.1.1 Release | With separate Owner authorization, prepare the version and candidate archive, verify its identity, and complete the approved staging and release steps. Trusted Publishing configuration is pending for v0.1.1. |
 
 ## Historical qualification and decisions

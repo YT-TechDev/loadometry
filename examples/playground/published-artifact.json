@@ -1,0 +1,15 @@
+{
+  "name": "loadometry",
+  "baseline": "a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c",
+  "tree": "9bfbf057f1d5ebc61f5eb30a7744346820ee10a1",
+  "version": "0.1.0",
+  "url": "https://registry.npmjs.org/loadometry/-/loadometry-0.1.0.tgz",
+  "bytes": 55584,
+  "integrity": "sha512-2Y+m9T1AXwQM+wS/LvIW3B3s79I2aN/3EXQSMFyZBnnOq6b92qvIwyoFOw7b0VA5V1rbJvwCZO4Qfdngf2V35A==",
+  "sha256": {
+    "wasm": "74fca170c0291bc7cc01231ec30563be173a159f2a58fbe0bc2503f0f4b4c4b6",
+    "entry": "00f9b890098aabdcc343b1046c1c3cef6702ee714d7815e78b14d8239f2de1ea",
+    "declarations": "18918726e988fe53c09b178141f5e8a9d7b3f80cae30c3dcddb8951d869d5ea7",
+    "tarball": "541f38ca012d9824b0b99a4a6edc4092e6d1337ff15528af022f14bc1a7f8ffe"
+  }
+}

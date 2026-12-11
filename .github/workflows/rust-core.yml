@@ -113,7 +113,7 @@ jobs:
         run: npm run test:browser:runtime
   package:
     # Qualify the publication tarball from two checkout paths. The Playground
-    # also verifies and exercises the pinned Phase 5E development tarball.
+    # verifies and exercises the exact published v0.1.0 tarball.
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     defaults:
@@ -159,16 +159,14 @@ jobs:
           node packages/loadometry/test/node.mjs
           node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
           node packages/loadometry/test/bfcache.mjs --engines chromium
-      - name: Pinned Phase 5E Playground smoke
+      - name: Published v0.1.0 Playground build, type check and smoke
         working-directory: a/loadometry
         run: |
-          umask 022
-          node examples/playground/build.mjs
           archive="$(jq -er .tarball.file target/package/manifest.json)"
-          if node packages/loadometry/check.mjs "target/package/$archive" ||
-             node packages/loadometry/check.mjs --publication target/playground-package/loadometry-0.1.0-dev.0.tgz; then
+          if node packages/loadometry/check.mjs "target/package/$archive"; then
             exit 1
           fi
+          node --test examples/playground/build.test.mjs
           node examples/playground/smoke.mjs
       - name: Packed-tarball consumers (scratch projects outside the checkout)
         working-directory: a/loadometry

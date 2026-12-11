@@ -1,20 +1,29 @@
-# Playground
+# Loadometry Playground
 
-The Playground consumes the [pinned private Phase 5E tarball](../examples/playground/artifact.json) (`loadometry@0.1.0-dev.0`). It serves the packed ESM entry byte for byte and uses the packed schema to populate the editor. The app is dependency-free at runtime beyond Loadometry and uses the repository's locked esbuild and Playwright development tools. The library is [published as v0.1.0](release-notes-v0.1.0.md). Migration of the Playground to the published artifact is planned for [Phase 7B](roadmap.md#v011-working-plan).
+The Playground uses the exact [published loadometry@0.1.0 tarball](../examples/playground/published-artifact.json) from the [v0.1.0 publication record](publication-checklist.md#v010-publication-record). It serves the packed ESM entry byte for byte and uses the packed configuration schema to populate the editor. The Explore, Measure, fixture and shared modules pass strict TypeScript checking against the packed declarations. The app uses the repository's locked TypeScript, esbuild and Playwright development tools.
 
-## Build and serve
+The [private Phase 5E manifest](../examples/playground/artifact.json) identifies the original artifact for the [Phase 6A software record](../research/evidence/phase-6a/README.md) and [Phase 6B device evidence](phase-6b-evidence.md). New Playground downloads identify the published release using the existing version 1 record fields.
 
-From the repository root, use Node 24.22.3 (npm 11.19.1), Rust 1.88.0 and the checked-in web lockfile. Use a checkout that includes the [pinned Phase 5E commit](../examples/playground/artifact.json). With `umask 022`, the builder stages the eight inputs from that commit at mode `0644` and writes the private tarball to `target/playground-package/`.
+## Build and run
+
+From the repository root, use Node 24.22.3 (npm 11.19.1), `tar` and the checked-in Web lockfile.
 
 ```sh
-umask 022
-rustup target add wasm32-unknown-unknown
 npm --prefix packages/web ci --ignore-scripts
 node examples/playground/build.mjs
 node examples/playground/serve.mjs
 ```
 
-Open `http://127.0.0.1:3000/`. Set `PLAYGROUND_PORT` to use a different port. For an authorized local-network device test, bind to the device-accessible interface with `PLAYGROUND_HOST`. A remote, controlled network test requires a separately approved environment. The build uses the existing package builder and allowlist check, verifies the four [fixed hashes](../examples/playground/artifact.json) and three public exports, and copies only the packed entry to `target/playground/vendor/`. Neither the package test build nor private probes are served. All routes use a CSP with same-origin external scripts and styles and `'wasm-unsafe-eval'`. The files in `target/playground/` are generated and can be rebuilt from source.
+On the first build, the builder downloads the pinned registry URL and caches the verified archive at `target/playground-package/loadometry-0.1.0.tgz`. Later builds verify and reuse that cache. To build offline using an archive you already have, install the locked development tools in advance and set `PLAYGROUND_ARCHIVE` to the local archive path. A missing explicit archive or an identity mismatch fails the build. The archive size, SHA-256 and npm integrity are checked before extraction. The build also checks the package allowlist, public exports and the qualified Wasm, ESM and declaration hashes.
+
+```sh
+PLAYGROUND_ARCHIVE=/path/to/loadometry-0.1.0.tgz node examples/playground/build.mjs
+node examples/playground/build.mjs --typecheck
+```
+
+`--typecheck` verifies the artifact and checks the Playground with `strict` and `noEmit`. Both commands resolve declarations and the editor schema from the verified archive.
+
+Open `http://127.0.0.1:3000/`. Set `PLAYGROUND_PORT` to use a different port. For an authorized local-network device test, bind to the device-accessible interface with `PLAYGROUND_HOST`. A remote, controlled network test requires a separately approved environment. All routes use a CSP with same-origin external scripts and styles and `'wasm-unsafe-eval'`. The static output is generated in `target/playground/`, with only the packed runtime entry under `vendor/`.
 
 ### Explore
 
@@ -45,7 +54,8 @@ Use **Download fixture log** to retain the recent event history. A fresh documen
 
 ```sh
 npm --prefix packages/web exec -- playwright install chromium firefox webkit
+node --test examples/playground/build.test.mjs
 node examples/playground/smoke.mjs
 ```
 
-Set `PLAYGROUND_ENGINES` to a comma-separated subset when an engine is unavailable. On CI the browser install includes OS dependencies. Set `PLAYGROUND_SCREENSHOTS` to a capture directory for the representative Chromium images. Playwright's regular Firefox and WebKit modes may report a normal reload during the Back sequence. The [existing package BFCache harness](../packages/loadometry/test/bfcache.mjs) documents dedicated restoration drivers. See the [Phase 6A software record](../research/evidence/phase-6a/README.md) and [Phase 6B procedure](phase-6b-qualification.md).
+The build tests exercise deterministic output, offline archive reuse and rejection of missing or altered archives. The browser smoke checks version 1 downloads, configuration editing, lifecycle actions and controlled-host CSP. Set `PLAYGROUND_ENGINES` to a comma-separated subset when an engine is unavailable. On CI the browser install includes OS dependencies. Set `PLAYGROUND_SCREENSHOTS` to a capture directory for the representative Chromium images. Playwright's regular Firefox and WebKit modes may report a normal reload during the Back sequence. The [existing package BFCache harness](../packages/loadometry/test/bfcache.mjs) documents dedicated restoration drivers. See the [Phase 6A software record](../research/evidence/phase-6a/README.md) and [Phase 6B procedure](phase-6b-qualification.md).
