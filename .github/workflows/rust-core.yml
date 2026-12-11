@@ -112,9 +112,8 @@ jobs:
         working-directory: packages/web
         run: npm run test:browser:runtime
   package:
-    # Private package build and packed-tarball acceptance (Phase 5B). Builds
-    # twice from different checkout paths, compares the artifacts, and tests
-    # only the packed tarball. Nothing is published, tagged or uploaded.
+    # Qualify the publication tarball from two checkout paths. The Playground
+    # also verifies and exercises the pinned Phase 5E development tarball.
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     defaults:
@@ -124,6 +123,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
           path: a/loadometry
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -132,12 +132,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.22.3
-      - name: Two clean package builds with the allowlist check
+      - name: Two clean publication builds with the allowlist check
         run: |
+          umask 022
           for checkout in a/loadometry b/nested/second-checkout; do
             test ! -e "$checkout/target"
             (cd "$checkout/packages/web" && npm ci --ignore-scripts)
-            (cd "$checkout" && rustup target add wasm32-unknown-unknown && node packages/loadometry/build.mjs)
+            (
+              cd "$checkout"
+              chmod 644 packages/loadometry/{package.json,README.md,LICENSE,LOADOMETRY-AGENTS.md,docs/*.md,schema/config.schema.json}
+              rustup target add wasm32-unknown-unknown
+              node packages/loadometry/build.mjs --publication
+            )
           done
       - name: Artifact identity across checkout paths
         run: node a/loadometry/packages/loadometry/identity.mjs a/loadometry b/nested/second-checkout
@@ -153,11 +159,15 @@ jobs:
           node packages/loadometry/test/node.mjs
           node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
           node packages/loadometry/test/bfcache.mjs --engines chromium
-      - name: Release candidate Playground smoke
+      - name: Pinned Phase 5E Playground smoke
         working-directory: a/loadometry
         run: |
           umask 022
           node examples/playground/build.mjs
+          if node packages/loadometry/check.mjs target/package/loadometry-0.1.0.tgz ||
+             node packages/loadometry/check.mjs --publication target/playground-package/loadometry-0.1.0-dev.0.tgz; then
+            exit 1
+          fi
           node examples/playground/smoke.mjs
       - name: Packed-tarball consumers (scratch projects outside the checkout)
         working-directory: a/loadometry
@@ -165,6 +175,6 @@ jobs:
           LOADOMETRY_5B_SCRATCH: ${{ runner.temp }}/loadometry-consumers
           NEXT_TELEMETRY_DISABLED: "1"
         run: |
-          node packages/loadometry/test/consumers/packed.mjs
+          node packages/loadometry/test/consumers/packed.mjs --publication
           node packages/loadometry/test/consumers/react.mjs --engines chromium
           node packages/loadometry/test/consumers/next.mjs

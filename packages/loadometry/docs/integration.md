@@ -1,6 +1,6 @@
 # Integration
 
-Install the supplied `loadometry-0.1.0-dev.0.tgz` with `npm install /path/to/loadometry-0.1.0-dev.0.tgz`. The runtime import is `loadometry`. Size the container with app CSS, for example `.loader-slot { width: 48px; height: 48px; }`.
+Use `npm install loadometry@0.1.0` when the package is available on npm, or install the supplied candidate with `npm install /path/to/loadometry-0.1.0.tgz`. The runtime import is `loadometry`. Size the container with app CSS, for example `.loader-slot { width: 48px; height: 48px; }`.
 
 ## Vanilla TypeScript
 

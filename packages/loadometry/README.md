@@ -2,7 +2,7 @@
 
 Geometry in Motion. Lightweight, framework-independent 3D loading motion for the Web.
 
-> **Unpublished.** This package is `private: true` and is not on any registry, so `npm install loadometry` does not work. Browser support is not yet qualified, and no shipping-browser version is claimed. Production and release are not qualified.
+Install `loadometry@0.1.0` from npm when available. To evaluate the publication candidate before that, run `npm install /path/to/loadometry-0.1.0.tgz`. The [integration guide](./docs/integration.md) describes the browser capability requirements and CSP.
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 # Loadometry v0.1.0 release notes
 
-Draft for Owner review. The development package is private and unpublished. See the [release qualification report](phase-6c-qualification.md) and [publication checklist](publication-checklist.md).
+Draft for Owner review. Evaluate the unpublished candidate with `npm install /path/to/loadometry-0.1.0.tgz`. After authorized publication, install with `npm install loadometry@0.1.0`. See the [qualification report](phase-6c-qualification.md) and [publication checklist](publication-checklist.md).
 
 ## Features
 
@@ -11,6 +11,6 @@ Draft for Owner review. The development package is private and unpublished. See 
 
 ## Compatibility
 
-Browser admission is capability-based. The proposed scope uses the tested packed consumer configurations and controlled Strict CSP with `'wasm-unsafe-eval'`. Three scoped iPhone Safari BFCache observations passed functionally. Transient presentation on iPhone and the historical Firefox restore timeout remain open. Native macOS Safari, iPadOS Safari, VoiceOver, native forced colors and other untested combinations remain unverified. The proposal excludes ChatGPT Sites-specific Strict CSP support, pending Owner approval. See [capabilities, tested versions and known limitations](guides/environment.md).
+Browser admission is capability-based. Compatibility claims cover the tested packed consumer configurations and controlled Strict CSP with `'wasm-unsafe-eval'`. Three scoped iPhone Safari BFCache observations passed functionally. Transient presentation on iPhone and the historical Firefox restore timeout remain open. Native macOS Safari, iPadOS Safari, VoiceOver and native forced colors remain unverified. The approved scope excludes ChatGPT Sites-specific Strict CSP compatibility. See [capabilities, tested versions and known limitations](guides/environment.md).
 
 Physical FPS and supported instance counts are unestablished. Comprehensive performance qualification and high-load optimization are deferred until before stable release.

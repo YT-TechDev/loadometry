@@ -1,8 +1,8 @@
-// Checks a packed `loadometry` tarball against the private package artifact
-// allowlist (acceptance item 11). Reads the archive only; publishes nothing.
-// Usage: node packages/loadometry/check.mjs <tarball>
+// Checks a packed development or publication tarball (acceptance item 11).
+// Usage: node packages/loadometry/check.mjs [--publication] <tarball>
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 
 export const allowlist = [
   "package/LICENSE",
@@ -35,30 +35,14 @@ const denied = [
   /token/i,
   /\.wasm$/,
 ];
-const installScripts = [
-  "preinstall",
-  "install",
-  "postinstall",
-  "prepare",
-  "preprepare",
-  "postprepare",
-  "prepublish",
-];
-const dependencyFields = [
-  "dependencies",
-  "devDependencies",
-  "peerDependencies",
-  "optionalDependencies",
-  "bundleDependencies",
-  "bundledDependencies",
-];
 const expected = {
   name: "loadometry",
+  description: "Geometry in Motion: lightweight, framework-independent 3D loading motion for the Web.",
+  license: "MIT",
   type: "module",
   main: "./dist/index.js",
   types: "./dist/index.d.ts",
   sideEffects: false,
-  private: true,
   exports: {
     ".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
     "./package.json": "./package.json",
@@ -66,7 +50,7 @@ const expected = {
   files: ["dist", "LOADOMETRY-AGENTS.md", "docs", "schema"],
 };
 
-export async function checkTarball(tarball) {
+export async function checkTarball(tarball, { publication = false } = {}) {
   const problems = [];
   const listing = execFileSync("tar", ["-tvzf", tarball], { encoding: "utf8" })
     .trim()
@@ -94,18 +78,18 @@ export async function checkTarball(tarball) {
       encoding: "utf8",
     }),
   );
-  for (const [key, value] of Object.entries(expected))
-    if (JSON.stringify(pkg[key]) !== JSON.stringify(value))
+  const metadata = {
+    ...expected,
+    version: publication ? "0.1.0" : "0.1.0-dev.0",
+    private: !publication,
+  };
+  for (const [key, value] of Object.entries(metadata))
+    if (!isDeepStrictEqual(pkg[key], value))
       problems.push(`package.json ${key} is ${JSON.stringify(pkg[key])}`);
-  for (const field of dependencyFields)
-    if (field in pkg) problems.push(`package.json declares ${field}`);
-  for (const script of installScripts)
-    if (pkg.scripts && script in pkg.scripts)
-      problems.push(`package.json declares the ${script} script`);
-  if ("publishConfig" in pkg)
-    problems.push("package.json declares publishConfig");
-  if (typeof pkg.version !== "string" || pkg.version === "")
-    problems.push("package.json has no version");
+  // The complete metadata allowlist excludes scripts, dependencies and registry overrides.
+  for (const key of Object.keys(pkg))
+    if (!Object.hasOwn(metadata, key))
+      problems.push(`package.json declares unexpected field ${key}`);
 
   const entry = execFileSync("tar", [
     "-xOzf",
@@ -129,7 +113,11 @@ export async function checkTarball(tarball) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const tarball = process.argv[2];
-  if (!tarball) throw new Error("usage: node check.mjs <tarball>");
-  console.log(JSON.stringify(await checkTarball(tarball), null, 2));
+  const { values, positionals } = parseArgs({
+    options: { publication: { type: "boolean" } },
+    allowPositionals: true,
+  });
+  if (positionals.length !== 1)
+    throw new Error("usage: node check.mjs [--publication] <tarball>");
+  console.log(JSON.stringify(await checkTarball(positionals[0], values), null, 2));
 }

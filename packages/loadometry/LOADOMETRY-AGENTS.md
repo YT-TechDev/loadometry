@@ -1,6 +1,6 @@
 # Loadometry for coding agents
 
-`loadometry` **0.1.0-dev.0** is a private, unpublished ESM package for decorative 3D loading motion on the Web. Install the supplied local tarball. It contains a single entry with embedded Wasm and zero runtime dependencies. This guide applies to this installed version. Read only the sections needed for your current task.
+`loadometry` **0.1.0** is an ESM package for decorative 3D loading motion on the Web. It contains a single entry with embedded Wasm and zero runtime dependencies. This guide applies to the installed version. Read only the sections needed for your current task.
 
 ## Quick start
 

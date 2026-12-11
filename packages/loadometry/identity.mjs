@@ -1,11 +1,13 @@
 // Compares two clean package builds made at different checkout paths
 // (ADR-0009 artifact identity, Phase 5B acceptance item 12).
 // Usage: node packages/loadometry/identity.mjs <checkoutA> <checkoutB>
-// Each checkout must have run `node packages/loadometry/build.mjs`.
+// Each checkout must have run the package builder in the same mode.
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import development from "../../examples/playground/artifact.json" with { type: "json" };
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -13,17 +15,18 @@ async function artifacts(checkout) {
   const root = `${resolve(checkout)}/`;
   const out = `${root}target/package/`;
   const manifest = JSON.parse(await readFile(`${out}manifest.json`, "utf8"));
-  const read = (path) => readFile(path);
+  const tarball = `${out}${manifest.tarball.file}`;
+  const packed = (file) => execFileSync("tar", ["-xOzf", tarball, file]);
   return {
     root,
     manifest,
     bytes: {
-      wasm: await read(
+      wasm: await readFile(
         `${root}target/wasm32-unknown-unknown/wasm-release/loadometry_wasm.wasm`,
       ),
-      entry: await read(`${out}loadometry/dist/index.js`),
-      declarations: await read(`${out}loadometry/dist/index.d.ts`),
-      tarball: await read(`${out}${manifest.tarball.file}`),
+      entry: packed("package/dist/index.js"),
+      declarations: packed("package/dist/index.d.ts"),
+      tarball: await readFile(tarball),
     },
   };
 }
@@ -56,15 +59,24 @@ export async function compare(checkoutA, checkoutB) {
   }
   for (const side of [a, b]) {
     const decoded = sha256(embeddedWasm(side.bytes.entry));
-    if (decoded !== side.manifest.wasm.sha256)
+    if (decoded !== sha256(side.bytes.wasm))
       problems.push(
-        `${side.root}: embedded Wasm ${decoded} != ${side.manifest.wasm.sha256}`,
+        `${side.root}: embedded Wasm differs from the release Wasm`,
       );
-    if (sha256(side.bytes.wasm) !== side.manifest.wasm.sha256)
-      problems.push(`${side.root}: Wasm differs from its manifest`);
+    for (const name of ["wasm", "entry", "declarations"]) {
+      const hash = sha256(side.bytes[name]);
+      if (hash !== side.manifest[name].sha256)
+        problems.push(`${side.root}: ${name} differs from its manifest`);
+      if (hash !== development.sha256[name])
+        problems.push(`${side.root}: ${name} differs from the qualified runtime`);
+    }
     if (sha256(side.bytes.tarball) !== side.manifest.tarball.sha256)
       problems.push(`${side.root}: tarball differs from its manifest`);
+    const integrity = `sha512-${createHash("sha512").update(side.bytes.tarball).digest("base64")}`;
+    if (integrity !== side.manifest.tarball.integrity)
+      problems.push(`${side.root}: tarball differs from its npm integrity`);
   }
+  result.artifacts.tarball.integrity = a.manifest.tarball.integrity;
   const files = [a, b].map((side) =>
     JSON.stringify(side.manifest.tarball.files),
   );

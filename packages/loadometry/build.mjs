@@ -1,9 +1,9 @@
-// Builds the unpublished `loadometry` package (ADR-0009) into target/package/:
+// Builds a private development or publication tarball (ADR-0009) into target/package/:
 //   loadometry/            staged package (runtime, metadata, documentation and schema)
 //   loadometry-<v>.tgz     `npm pack` output; never published
 //   test/index.js          acceptance build with the test probe (not packaged)
 //   manifest.json          SHA-256 and sizes of every artifact
-// Usage: node packages/loadometry/build.mjs [--out <dir>] [--skip-wasm-build]
+// Usage: node packages/loadometry/build.mjs [--publication] [--out <dir>] [--skip-wasm-build]
 // Requires the locked Rust toolchain and the packages/web devDependencies.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -11,7 +11,9 @@ import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import development from "../../examples/playground/artifact.json" with { type: "json" };
 import { checkTarball } from "./check.mjs";
 
 const here = fileURLToPath(new URL("./", import.meta.url));
@@ -20,12 +22,6 @@ const web = `${root}packages/web/`;
 const require = createRequire(`${web}package.json`);
 const esbuild = require("esbuild");
 
-const args = process.argv.slice(2);
-const option = (name) => {
-  const index = args.indexOf(name);
-  return index < 0 ? undefined : args[index + 1];
-};
-const out = `${resolve(option("--out") ?? `${root}target/package`)}/`;
 const consumerFiles = [
   "LOADOMETRY-AGENTS.md",
   "docs/api-reference.md",
@@ -54,7 +50,6 @@ const fail = (message) => {
 };
 
 function buildWasm() {
-  if (args.includes("--skip-wasm-build")) return;
   execFileSync(
     "cargo",
     [
@@ -124,8 +119,20 @@ async function bundle(base64, test) {
   return Buffer.from(result.outputFiles[0].contents);
 }
 
-export async function buildPackage() {
-  buildWasm();
+export async function buildPackage({
+  publication = false,
+  output = `${root}target/package`,
+  skipWasmBuild = false,
+} = {}) {
+  const out = `${resolve(output)}/`;
+  if (!publication) {
+    const tree = run("git", ["rev-parse", `${development.baseline}^{tree}`], {
+      cwd: root,
+    });
+    if (tree !== development.tree)
+      fail("Phase 5E development package source tree differs from the evidence pin");
+  }
+  if (!skipWasmBuild) buildWasm();
   const wasm = await readFile(wasmPath);
   const base64 = wasm.toString("base64");
   if (sha256(Buffer.from(base64, "base64")) !== sha256(wasm))
@@ -134,9 +141,6 @@ export async function buildPackage() {
   const declarations = await readFile(`${web}src/public/declarations.d.ts`);
   if (declarations.toString("utf8") !== (await specifiedDeclarations()))
     fail("dist/index.d.ts differs from the specification declaration block");
-  const license = await readFile(`${here}LICENSE`);
-  if (!license.equals(await readFile(`${root}LICENSE`)))
-    fail("package LICENSE differs from the repository LICENSE");
 
   const entry = await bundle(base64, false);
   const text = entry.toString("latin1");
@@ -156,14 +160,25 @@ export async function buildPackage() {
   await mkdir(`${out}test`, { recursive: true });
   await writeFile(`${stage}dist/index.js`, entry);
   await writeFile(`${stage}dist/index.d.ts`, declarations);
-  for (const file of ["package.json", "README.md", "LICENSE"])
-    await copyFile(`${here}${file}`, `${stage}${file}`);
   await mkdir(`${stage}docs`);
   await mkdir(`${stage}schema`);
-  for (const file of consumerFiles)
-    await copyFile(`${here}${file}`, `${stage}${file}`);
+  for (const file of ["package.json", "README.md", "LICENSE", ...consumerFiles]) {
+    if (publication) {
+      await copyFile(`${here}${file}`, `${stage}${file}`);
+    } else {
+      const bytes = execFileSync(
+        "git",
+        ["show", `${development.baseline}:packages/loadometry/${file}`],
+        { cwd: root },
+      );
+      await writeFile(`${stage}${file}`, bytes, { mode: 0o644 });
+    }
+  }
+  const license = await readFile(`${stage}LICENSE`);
+  if (!license.equals(await readFile(`${root}LICENSE`)))
+    fail("package LICENSE differs from the repository LICENSE");
   await writeFile(`${out}test/index.js`, testEntry);
-  await copyFile(`${here}package.json`, `${out}test/package.json`);
+  await copyFile(`${stage}package.json`, `${out}test/package.json`);
 
   const [packed] = JSON.parse(
     run(
@@ -173,9 +188,11 @@ export async function buildPackage() {
     ),
   );
   const tarball = `${out}${packed.filename}`;
-  const check = await checkTarball(tarball);
+  const check = await checkTarball(tarball, { publication });
   const tarballBytes = await readFile(tarball);
-  const pkg = JSON.parse(await readFile(`${here}package.json`, "utf8"));
+  const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
+  if (integrity !== packed.integrity) fail("tarball differs from npm pack integrity");
+  const pkg = JSON.parse(await readFile(`${stage}package.json`, "utf8"));
 
   const consumerArtifacts = {};
   for (const file of consumerFiles)
@@ -200,6 +217,7 @@ export async function buildPackage() {
     tarball: {
       file: packed.filename,
       sha256: sha256(tarballBytes),
+      integrity,
       size: tarballBytes.length,
       unpackedSize: packed.unpackedSize,
       files: check.files,
@@ -213,5 +231,18 @@ export async function buildPackage() {
   return manifest;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url))
-  console.log(JSON.stringify(await buildPackage(), null, 2));
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { values } = parseArgs({
+    options: {
+      publication: { type: "boolean" },
+      out: { type: "string" },
+      "skip-wasm-build": { type: "boolean" },
+    },
+  });
+  const manifest = await buildPackage({
+    publication: values.publication,
+    output: values.out,
+    skipWasmBuild: values["skip-wasm-build"],
+  });
+  console.log(JSON.stringify(manifest, null, 2));
+}
