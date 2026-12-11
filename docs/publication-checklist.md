@@ -16,17 +16,50 @@ The Owner approved the [Phase 6C compatibility scope](phase-6c-qualification.md#
 
 The finalization job in [run 48776270850](https://github.com/YT-TechDev/loadometry/actions/runs/48776270850/job/149953921901) failed when artifact-ID extraction placed the archive in a subdirectory and the job looked for it one level higher. [PR #26](https://github.com/YT-TechDev/loadometry/pull/26) integrated the extraction hotfix as `f01a842fb797fe64ed4d0e1ccd073947fc42098c`. [Main CI 48781940331](https://github.com/YT-TechDev/loadometry/actions/runs/48781940331) succeeded.
 
-The GitHub-only recovery completed after the hotfix. It attached the verified archive to the GitHub Release and placed the tag at the original release commit. The npm and GitHub archives match the identity above. The v0.1.0 archive is immutable. Changes to packaged documentation on main are intended for the next release and change the next archive's SHA-256 and npm integrity. Trusted Publishing configuration is pending for v0.1.1.
+The GitHub-only recovery completed after the hotfix. It attached the verified archive to the GitHub Release and placed the tag at the original release commit. The npm and GitHub archives match the identity above. The v0.1.0 archive is immutable. Changes to packaged documentation on main change the next archive's SHA-256 and npm integrity. Trusted Publishing was still pending at this point in the v0.1.0 closeout.
 
 ### Historical v0.1.0 candidate checks
 
 The previous publication candidate had SHA-256 `4b9a79397740793b228a367d64d127d189fe43359e7a37bfc3726796f6aedf89`. See the [revised qualification evidence](phase-6c-qualification.md#release-workflow-candidate). Anonymous HTTPS GETs for the [package](https://registry.npmjs.org/loadometry) and [version](https://registry.npmjs.org/loadometry/0.1.0) returned HTTP 404 on 2026-12-11 at 06:01, 07:02, 07:36 and 08:06 UTC. Bootstrap checks both again before staging. npm can create the public `0.0.0-stage` placeholder on the first stage request, which requires explicit Owner authorization.
 
-## v0.1.1 release candidate
+## v0.1.1 publication record
 
-- [Release notes](release-notes-v0.1.1.md) describe the packaged documentation and the repository-only Playground and measurement tools. The Playground continues to use the exact published v0.1.0 tarball. Historical qualification retains its Phase 5E artifact identity.
-- Before integration, verify the candidate with two clean checkout paths and the publication builder. Compare the exact tarball, SHA-256 and npm integrity, the qualified runtime and embedded Wasm, the ten-file allowlist and metadata, and run packed consumer acceptance. Confirm that npm still lists `0.1.0` as `latest` and that npm version `0.1.1`, tag `v0.1.1` and its GitHub Release are absent.
-- After separately authorized integration, record the exact tip of `main` and successful Rust Core push CI. Use the verified archive identity and `previousLatest: "0.1.0"` in the Owner approval record. For publication, follow [Trusted Publishing](#trusted-publishing-for-subsequent-patches), use `stage-oidc` with the `npm-release` environment, and complete interactive npm approval before the separately authorized `finalize` run with `npm-release-finalize`.
+### Independently verified publication evidence
+
+| Field | Verified value |
+| --- | --- |
+| Integrated PR | [#30](https://github.com/YT-TechDev/loadometry/pull/30) |
+| Tag and release commit | `v0.1.1` at `6e27f20bd563bdd87cdd758cb80f786dded05b18` |
+| Release tree | `34358f6e8f62e9f4506c501815ad603ec42e1965` |
+| Main CI | [Rust Core 48834837684](https://github.com/YT-TechDev/loadometry/actions/runs/48834837684) · `core`, `web` and `package` all succeeded |
+| npm | [`loadometry@0.1.1`](https://registry.npmjs.org/loadometry/0.1.1), with `latest` at `0.1.1` at closeout and repository directory `packages/loadometry` |
+| GitHub Release | [v0.1.1](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.1), ID `478632092`, published at `2026-12-11T18:00:36Z` |
+| Archive | `loadometry-0.1.1.tgz` (55,853 bytes) from both [npm](https://registry.npmjs.org/loadometry/-/loadometry-0.1.1.tgz) and the [GitHub Release asset](https://github.com/YT-TechDev/loadometry/releases/download/v0.1.1/loadometry-0.1.1.tgz) |
+| SHA-256 | `9a4a605dc7a46a36c1a8a85e95c4faf54633563ec7659bd0089911d37daf1840` |
+| npm integrity | `sha512-gQ0yrF7TiUrGr/GIx6WJmfDa6G7VVeqbtIYndBcOCPbOjEDlrPgEll+X6sFPjbp9FVVrKG27d3iGFYSxohmeoQ==` |
+| Provenance | [npm attestations](https://registry.npmjs.org/-/npm/v1/attestations/loadometry@0.1.1) · [Sigstore transparency log entry 4350101935](https://search.sigstore.dev/?logIndex=4350101935) |
+
+The downloaded archives matched byte for byte. Their SHA-256 matched the digest reported by GitHub for asset `866559463`, and the computed SHA-512 integrity matched npm metadata. The npm SLSA provenance names `.github/workflows/release.yml` on `refs/heads/main` at the release commit and identifies the staging run. Its subject SHA-512 matches the archive. The packed ESM, declarations and decoded embedded Wasm match the [Phase 6C runtime digests](phase-6c-qualification.md#artifact-verification) and the published v0.1.0 runtime. The Playground still uses the exact published v0.1.0 tarball. Historical qualification evidence retains its private Phase 5E artifact identity.
+
+### Owner-approved release execution
+
+| Mode | Run and outcome |
+| --- | --- |
+| `validate` | [48837690294](https://github.com/YT-TechDev/loadometry/actions/runs/48837690294) failed during preflight. `jq` rejected the approval JSON with `Unfinished JSON term at EOF`. |
+| `validate` | [48838593451](https://github.com/YT-TechDev/loadometry/actions/runs/48838593451) failed during preflight. The approval JSON contained full-width spaces outside strings and `jq` reported `Invalid numeric literal`. |
+| `validate` | [48839143432](https://github.com/YT-TechDev/loadometry/actions/runs/48839143432) succeeded with the corrected approval record and `previousLatest: "0.1.0"`. The run reproduced the approved archive in two independent checkout paths and passed packed-package and consumer checks. |
+| `stage-oidc` | [48839892838](https://github.com/YT-TechDev/loadometry/actions/runs/48839892838) succeeded after GitHub recorded `YT-TechDev`'s approval for `npm-release`. npm staged the verified archive as `b165c294-5f81-4402-9eca-5b34bd400d5e` through Trusted Publishing and logged signed provenance. |
+| `finalize` | [48841567829](https://github.com/YT-TechDev/loadometry/actions/runs/48841567829) succeeded after GitHub recorded `YT-TechDev`'s approval for `npm-release-finalize`. The job verified the public npm version, `latest`, integrity and archive bytes, created the tag at the approved commit, verified the uploaded asset digest and published the GitHub Release. |
+
+Both malformed inputs failed closed. The `verify` job stopped at the approval check before any build or artifact upload, and GitHub skipped `stage-bootstrap`, `stage-oidc` and `finalize` in both runs.
+
+### Owner-confirmed npm configuration and approval
+
+The Owner confirmed that the GitHub Actions Trusted Publisher status is **Valid** for `YT-TechDev/loadometry`, workflow `release.yml`, environment `npm-release`. Permissions allow npm stage publish only. Direct publish and dist-tag management are disabled. The Owner approved the exact stage interactively with npm 2FA before finalization and updated npm Publishing access to require 2FA and disallow tokens that bypass it. GitHub's deployment approvals and npm's public publication are recorded in the evidence above. These npm settings and the interactive challenge are Owner confirmations.
+
+### v0.1.1 release candidate
+
+[PR #30](https://github.com/YT-TechDev/loadometry/pull/30) records the pre-integration candidate `196fdc14a8d04c3b1413f792a019fba34cade046` with the same tree as the release commit. Two clean checkout paths reproduced the archive and verified the qualified runtime and embedded Wasm, metadata, ten-file allowlist and packed consumers. Its preflight found npm `latest` at `0.1.0`, with version `0.1.1`, tag `v0.1.1` and the GitHub Release still absent. [Candidate CI 48833103185](https://github.com/YT-TechDev/loadometry/actions/runs/48833103185) succeeded.
 
 ## Owner setup
 
@@ -65,9 +98,11 @@ npm stage publish ./loadometry-0.1.0.tgz --registry=https://registry.npmjs.org \
 
 ### Trusted Publishing for subsequent patches
 
-Once separately authorized for v0.1.1, open the npm package settings and configure a GitHub Actions Trusted Publisher. Enter owner `YT-TechDev`, repository `loadometry`, workflow filename `release.yml` and environment `npm-release`. Leave direct publish and dist-tag management disabled. Stage-only OIDC is available only to the `stage-oidc` job. Its configuration must complete its first successful publication within two days, so configure it when ready to stage and complete Owner approval for the next patch. If it expires, remove it and recreate the trust configuration before retrying. After a successful OIDC release, set npm Publishing access to **Require two-factor authentication and disallow tokens** and revoke any remaining automation tokens with write access. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
-
-For a new patch, update `packages/loadometry/package.json` and add `docs/release-notes-v<version>.md` in the release PR. Rebuild the archive twice to derive its new SHA-256 and npm integrity, then approve the new `main` commit and update the approval variable. The Phase 6C runtime pins apply to this release series until the Owner separately approves revised runtime qualification.
+1. Reuse the established stage-only npm Trusted Publisher for `YT-TechDev/loadometry`, `release.yml` and `npm-release`. Before staging, the Owner checks that it is **Valid**, stage publish remains its sole permitted operation and Publishing access still requires 2FA with token bypass disabled. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+2. Prepare the patch in a release PR. Update package metadata and versioned links, add `docs/release-notes-v<version>.md` and reproduce the archive in two clean checkout paths. Apply the Phase 6C runtime pins until the Owner approves revised runtime qualification. After Owner-approved integration, record the exact `main` commit and tree and wait for successful Rust Core push CI. Verify the current npm `latest`, and confirm that the target npm version, Git tag and GitHub Release are absent.
+3. Have the Owner approve that commit, version and archive and set `LOADOMETRY_RELEASE_APPROVAL` using the [JSON shape above](#owner-setup), with the current npm `latest` as `previousLatest`. Parse and compact the record with `jq -ce .` before entering it in GitHub. Keep the approved commit at the tip of `main` through finalization.
+4. Dispatch `validate` from `main` with the approved commit, version and SHA-256. Check the successful run and artifact identity. With separate staging authorization, dispatch `stage-oidc` with the same inputs. The Owner reviews the artifact and approves `npm-release`. Record the stage ID and provenance link. Each dispatch runs the existing verification job for its own artifact.
+5. Inspect the exact npm stage and approve it interactively with 2FA. With separate finalization authorization, dispatch `finalize` with the same inputs and have the Owner approve `npm-release-finalize`. Verify the public npm metadata, byte equality with the GitHub asset, tag target and published Release. Record the evidence in the checklist and release notes. Use [Recovery](#recovery) for uncertain results or unexpected registry state.
 
 ## Verify npm and finalize on GitHub
 
