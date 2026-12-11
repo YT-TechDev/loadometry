@@ -3,7 +3,7 @@ description: Report a browser, device, embedding or framework compatibility issu
 body:
   - type: markdown
     attributes:
-      value: Use a redacted reproduction. Share private origins, credentials or raw evidence only through a separately approved private channel.
+      value: Use a reproduction with private origins and credentials removed. Use a separately approved private channel for raw evidence.
   - type: input
     id: package
     attributes:

@@ -108,7 +108,7 @@ loader.hide();
 loader.destroy();
 ```
 
-A container has one live loader. Everything is synchronous; initialization continues in the background after `show()` and is observable through `getState()`. Details: [API reference](docs/reference/public-api.md).
+A container has one live loader. Public methods return synchronously. Initialization continues in the background after `show()`, and `getState()` reports its state. Details: [API reference](docs/reference/public-api.md).
 
 ## Framework independence
 

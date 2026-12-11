@@ -61,7 +61,7 @@ The loader follows `prefers-reduced-motion` automatically. With reduced motion, 
 
 ## Accessibility
 
-The loader is decorative: its mount is `aria-hidden`, inert, unfocusable and pointer-transparent, inside a closed shadow root, and it never announces anything. Provide a text status such as `role="status"`, set `aria-busy` where appropriate and manage focus yourself. Software tests exercised the accessible tree, input and forced-color emulation. VoiceOver, other native assistive technology and native forced colors remain unverified.
+The loader is decorative. Its `aria-hidden`, inert, unfocusable and pointer-transparent mount hosts a closed shadow root for the visual. The loader never announces anything. Provide a text status such as `role="status"`, set `aria-busy` where appropriate and manage focus yourself. Software tests exercised the accessible tree, input and forced-color emulation. VoiceOver, other native assistive technology and native forced colors remain unverified.
 
 ## Sizing
 
