@@ -32,7 +32,7 @@ async function artifacts(checkout) {
 }
 
 /** The base64 literal embedded in the entry, decoded. */
-function embeddedWasm(entry) {
+export function embeddedWasm(entry) {
   const literals =
     entry.toString("latin1").match(/"AGFzbQ[A-Za-z0-9+/=]+"/g) ?? [];
   if (literals.length !== 1)

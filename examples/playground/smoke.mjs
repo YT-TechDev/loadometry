@@ -4,7 +4,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { requireWeb } from "../../packages/loadometry/test/package.mjs";
 import { decodePng } from "../../packages/loadometry/test/png.mjs";
-import artifact from "./artifact.json" with { type: "json" };
+import published from "./published-artifact.json" with { type: "json" };
 import { serve } from "./serve.mjs";
 
 const playwright = requireWeb("playwright");
@@ -43,6 +43,7 @@ async function explore(page, engine) {
   await page.getByLabel("Speed", { exact: true }).fill("2");
   await page.locator("#camera-path").selectOption("orbit");
   await page.getByLabel("Angle (°)", { exact: true }).fill("180");
+  await page.getByLabel("Axis X", { exact: true }).fill("1");
   await page.locator('select[name=loop]').last().selectOption("pingPong");
   await page.locator("#configure").click();
   await output(page, "feedback", "Configuration applied");
@@ -53,6 +54,7 @@ async function explore(page, engine) {
   assert.equal(config.object.count, 12);
   assert.equal(config.playback.speed, 2);
   assert.equal(config.camera.motion.angleDeg, 180);
+  assert.deepEqual(config.camera.motion.axis, [1, 1, 0]);
   await page.locator("#import").click();
   await output(page, "json-feedback", "Imported and applied");
   await page.locator("#export").click();
@@ -60,6 +62,11 @@ async function explore(page, engine) {
   await page.locator("#json").fill('{"preset":"block","camera":{}}');
   await page.locator("#import").click();
   await output(page, "json-feedback", "unsupported-config");
+  await page.locator("#export").click();
+  assert.equal(await page.locator("#json").inputValue(), serialized);
+  await page.locator("#json").fill("{");
+  await page.locator("#import").click();
+  await check(page, () => document.getElementById("json-feedback").dataset.error === "true");
   await page.locator("#export").click();
   assert.equal(await page.locator("#json").inputValue(), serialized);
   await page.getByLabel("Speed", { exact: true }).fill("0");
@@ -137,7 +144,24 @@ async function measure(page, engine) {
   await page.locator("#save").click();
   const download = await pending;
   const record = JSON.parse(await readFile(await download.path(), "utf8"));
-  assert.deepEqual(record.artifact, artifact);
+  const { baseline, tree, version, sha256 } = published;
+  assert.deepEqual(record.artifact, { baseline, tree, version, sha256 });
+  assert.equal(record.recordVersion, 1);
+  assert.deepEqual(Object.keys(record).sort(), [
+    "artifact", "derived", "environment", "limitations", "outcome", "parameters", "raw",
+    "recordVersion", "skipped", "timing",
+  ]);
+  assert.deepEqual(Object.keys(record.raw).sort(), [
+    "callbackTimestampsMs", "events", "instances", "intervalsMs", "longTasks", "packageResources", "teardown",
+  ]);
+  const sorted = record.raw.intervalsMs.toSorted((a, b) => a - b);
+  const length = sorted.length;
+  assert.deepEqual(record.derived.callbackIntervalsMs, {
+    sampleCount: length,
+    median: (sorted[Math.floor((length - 1) / 2)] + sorted[Math.floor(length / 2)]) / 2,
+    p95: sorted[Math.ceil(0.95 * length) - 1],
+    p99: sorted[Math.ceil(0.99 * length) - 1],
+  });
   assert.equal(record.parameters.count, 32);
   assert.equal(record.derived.destroyedCount, 32);
   assert.equal(record.derived.observedSubmissionMs.sampleCount, 32);
@@ -176,6 +200,7 @@ async function fixtures(page, engine) {
   await output(page, "fixture-log", '"index": 9');
   await page.locator("#mount-frame").click();
   await page.frameLocator("iframe").getByText("submitted", { exact: true }).waitFor();
+  await output(page, "fixture-log", '"event": "iframe-state"');
   await page.locator("#remove-frame").click();
   assert.equal(await page.locator("iframe").count(), 0);
   await page.locator("#start-fixture").click();
@@ -202,8 +227,11 @@ async function fixtures(page, engine) {
 try {
   if (capture) await mkdir(capture, { recursive: true });
   const response = await fetch(`${server.origin}/vendor/loadometry.js`);
-  assert.equal(sha(Buffer.from(await response.arrayBuffer())), artifact.sha256.entry);
-  assert.match(response.headers.get("content-security-policy"), /connect-src 'none'/);
+  assert.equal(sha(Buffer.from(await response.arrayBuffer())), published.sha256.entry);
+  assert.equal(response.headers.get("content-security-policy"),
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+  assert.equal((await fetch(`${server.origin}/vendor/index.d.ts`)).status, 404);
+  assert.equal((await fetch(`${server.origin}/vendor/config.schema.json`)).status, 404);
   for (const engine of engines) {
     const browser = await playwright[engine].launch(engine === "chromium" ? {
       channel: "chromium", ignoreDefaultArgs: ["--disable-back-forward-cache"],
