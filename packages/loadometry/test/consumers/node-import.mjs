@@ -1,13 +1,14 @@
 // Node import of the installed package through its bare specifier. Run in the
-// scratch consumer project: node node-import.mjs [--publication]
+// scratch consumer project: node node-import.mjs [--publication-version <version>]
 // Prints one JSON line with the observations; exits non-zero on a failure.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
 
-const { values: { publication = false } } = parseArgs({
-  options: { publication: { type: "boolean" } },
+const { values } = parseArgs({
+  options: { "publication-version": { type: "string" } },
 });
+const publicationVersion = values["publication-version"];
 
 const api = await import("loadometry");
 assert.deepEqual(Object.keys(api).sort(), [
@@ -65,8 +66,8 @@ const pkg = (
   await import("loadometry/package.json", { with: { type: "json" } })
 ).default;
 assert.equal(pkg.name, "loadometry");
-assert.equal(pkg.version, publication ? "0.1.0" : "0.1.0-dev.0");
-assert.equal(pkg.private, !publication);
+assert.equal(pkg.version, publicationVersion ?? "0.1.0-dev.0");
+assert.equal(pkg.private, publicationVersion === undefined);
 let deep = null;
 try {
   await import("loadometry/dist/index.js");

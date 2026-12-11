@@ -8,6 +8,7 @@ import { cp, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { presets } from "../common.mjs";
 import { requireWeb } from "../package.mjs";
+import sourcePackage from "../../package.json" with { type: "json" };
 import {
   args,
   esbuild,
@@ -24,7 +25,8 @@ import {
 const playwright = requireWeb("playwright");
 const options = args();
 const nodeFixtureArgs = ["node-import.mjs"];
-if (process.argv.includes("--publication")) nodeFixtureArgs.push("--publication");
+if (process.argv.includes("--publication"))
+  nodeFixtureArgs.push("--publication-version", sourcePackage.version);
 const tools = { vite: pinned.vite };
 const installed = await project(
   scratch("packed"),

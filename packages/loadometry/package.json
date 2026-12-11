@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Geometry in Motion: lightweight, framework-independent 3D loading motion for the Web.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YT-TechDev/loadometry",
+    "directory": "packages/loadometry"
+  },
   "type": "module",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },

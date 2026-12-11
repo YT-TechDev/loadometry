@@ -164,7 +164,8 @@ jobs:
         run: |
           umask 022
           node examples/playground/build.mjs
-          if node packages/loadometry/check.mjs target/package/loadometry-0.1.0.tgz ||
+          archive="$(jq -er .tarball.file target/package/manifest.json)"
+          if node packages/loadometry/check.mjs "target/package/$archive" ||
              node packages/loadometry/check.mjs --publication target/playground-package/loadometry-0.1.0-dev.0.tgz; then
             exit 1
           fi

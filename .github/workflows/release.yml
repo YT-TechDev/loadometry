@@ -1,0 +1,222 @@
+name: npm Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Release operation
+        type: choice
+        required: true
+        default: validate
+        options:
+          - validate
+          - stage-bootstrap
+          - stage-oidc
+          - finalize
+      expected_commit:
+        description: Owner-approved main commit (40 hex characters)
+        type: string
+        required: true
+      expected_version:
+        description: Owner-approved package version
+        type: string
+        required: true
+      expected_sha256:
+        description: Owner-approved npm tarball SHA-256 (64 hex characters)
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: loadometry-npm-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RELEASE_MODE: ${{ inputs.mode }}
+  RELEASE_COMMIT: ${{ inputs.expected_commit }}
+  RELEASE_VERSION: ${{ inputs.expected_version }}
+  RELEASE_SHA256: ${{ inputs.expected_sha256 }}
+  RELEASE_APPROVAL: ${{ vars.LOADOMETRY_RELEASE_APPROVAL }}
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'YT-TechDev/loadometry' &&
+      github.repository_id == '1485638285' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: a/loadometry
+      - name: Check approval, main, CI and release prerequisites
+        working-directory: a/loadometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/release/release.sh preflight
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: b/nested/second-checkout
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Build twice in independent checkout paths
+        run: |
+          umask 022
+          test "$(node --version)" = v24.22.3
+          test "$(npm --version)" = 11.19.1
+          for checkout in a/loadometry b/nested/second-checkout; do
+            (
+              cd "$checkout"
+              test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+              test ! -e target
+              test ! -e packages/web/node_modules
+              test -f Cargo.lock && test -f packages/web/package-lock.json
+              test "$(rustc --version | cut -d ' ' -f 2)" = 1.88.0
+              rustup target add wasm32-unknown-unknown
+              chmod 644 packages/loadometry/{package.json,README.md,LICENSE,LOADOMETRY-AGENTS.md,docs/*.md,schema/config.schema.json}
+              npm --prefix packages/web ci --ignore-scripts --no-audit --cache "$PWD/target/npm-cache"
+              node packages/loadometry/build.mjs --publication
+            )
+          done
+      - name: Verify package identity and approve the archive path
+        id: archive
+        run: |
+          identity="$RUNNER_TEMP/loadometry-identity.json"
+          node a/loadometry/packages/loadometry/identity.mjs a/loadometry b/nested/second-checkout > "$identity"
+          cat "$identity"
+          archive="$PWD/a/loadometry/target/package/loadometry-$RELEASE_VERSION.tgz"
+          bash a/loadometry/tools/release/release.sh verify-build "$identity" "$archive"
+          printf 'path=%s\n' "$archive" >> "$GITHUB_OUTPUT"
+      - name: Install locked Playwright browsers
+        working-directory: a/loadometry/packages/web
+        run: npm exec -- playwright install --with-deps chromium firefox webkit
+      - name: Check the packed package and installed consumers
+        working-directory: a/loadometry
+        env:
+          LOADOMETRY_5B_SCRATCH: ${{ runner.temp }}/loadometry-consumers
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          node packages/loadometry/test/node.mjs
+          node packages/loadometry/test/consumers/packed.mjs --publication
+          node packages/loadometry/test/consumers/react.mjs --engines chromium
+          node packages/loadometry/test/consumers/next.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
+        with:
+          name: loadometry-${{ inputs.expected_version }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.archive.outputs.path }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Record verified release identity
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.path }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          bash a/loadometry/tools/release/release.sh verify-build "$RUNNER_TEMP/loadometry-identity.json" "$ARCHIVE"
+          [[ $ARTIFACT_ID =~ ^[1-9][0-9]*$ ]]
+          integrity="$(jq -er .artifacts.tarball.integrity "$RUNNER_TEMP/loadometry-identity.json")"
+          # shellcheck disable=SC2016
+          printf 'Verified `loadometry@%s`\n\n- Commit `%s`\n- Run `%s` (attempt %s), artifact ID `%s`\n- SHA-256 `%s`\n- npm integrity `%s`\n' \
+            "$RELEASE_VERSION" "$RELEASE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            "$ARTIFACT_ID" "$RELEASE_SHA256" "$integrity" >> "$GITHUB_STEP_SUMMARY"
+
+  stage-bootstrap:
+    if: inputs.mode == 'stage-bootstrap'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-release
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release-archive
+      - name: Stage the first version with the Owner-provisioned token
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_STAGE_TOKEN }}
+        run: bash tools/release/release.sh stage "$RUNNER_TEMP/release-archive/loadometry-$RELEASE_VERSION.tgz"
+
+  stage-oidc:
+    if: inputs.mode == 'stage-oidc'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-release
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release-archive
+      - name: Stage the approved archive with npm Trusted Publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/release/release.sh stage "$RUNNER_TEMP/release-archive/loadometry-$RELEASE_VERSION.tgz"
+
+  finalize:
+    if: inputs.mode == 'finalize'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-release-finalize
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release-archive
+      - name: Verify npm publication and finalize on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/release/release.sh finalize "$RUNNER_TEMP/release-archive/loadometry-$RELEASE_VERSION.tgz"

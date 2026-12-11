@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
+import sourcePackage from "./package.json" with { type: "json" };
 
 export const allowlist = [
   "package/LICENSE",
@@ -51,6 +52,8 @@ const expected = {
 };
 
 export async function checkTarball(tarball, { publication = false } = {}) {
+  if (publication && !/^0\.1\.(0|[1-9][0-9]*)$/.test(sourcePackage.version))
+    throw new Error("source package version is outside the 0.1.x release series");
   const problems = [];
   const listing = execFileSync("tar", ["-tvzf", tarball], { encoding: "utf8" })
     .trim()
@@ -80,7 +83,14 @@ export async function checkTarball(tarball, { publication = false } = {}) {
   );
   const metadata = {
     ...expected,
-    version: publication ? "0.1.0" : "0.1.0-dev.0",
+    ...(publication && {
+      repository: {
+        type: "git",
+        url: "https://github.com/YT-TechDev/loadometry",
+        directory: "packages/loadometry",
+      },
+    }),
+    version: publication ? sourcePackage.version : "0.1.0-dev.0",
     private: !publication,
   };
   for (const [key, value] of Object.entries(metadata))
