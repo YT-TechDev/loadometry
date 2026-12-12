@@ -1,0 +1,28 @@
+# One-base-color appearance contract
+
+**Proposed.** One key, `appearance.baseColor`, all six presets. Strict ASCII `#RRGGBB`, case-insensitive input and uppercase normalized output. No trimming, short hex, alpha, functional CSS, named colors, variables, gradients or URLs. Null is invalid. Missing, own undefined, or an empty appearance record (including an undefined base color) selects the exact existing default and is omitted from normalized output. Whole-config replacement means dropping the property restores default. No theme inference from CSS or sampled pixels.
+
+## Roles and derivation
+
+These are candidate coefficients attached to **source-owned** role indices, not palette reconstructions. For each of the three sRGB-encoded byte channels c independently, signed weight ±m in hundredths mixes with white (+) or black (−):
+
+`out = floor(((100-m)*c + m*anchor + 50)/100)`.
+
+Integers only, ties round up, serialize two uppercase hex digits per channel. Weight 0 preserves the base. This is a bounded aesthetic tint rule, not linear-light blending or a contrast model.
+
+| Preset and owner | Ordered roles and weight (%) |
+| --- | --- |
+| Block · svg-surface / existing face index modulo 3 | face slots 0,1,2: 0, +26, −30 |
+| Orbit · surface-style / orbit-surface existing opaque gradient | stops at 0,29,49,79,100%: +54,+26,0,−27,−45; solid fallback uses base. Keep center and stop locations |
+| Helix · catalog-surface existing identity band | slots 0–3: −26,−10,+12,+32; keep band calculation using capacity |
+| Crystal · catalog-surface existing facet identity modulo 6 | slots 0–5: −35,0,+22,−12,+44,+9 |
+| Wave · catalog-surface existing identity modulo 4 | slots 0–3: −25,−8,+22,+10 |
+| Particle · catalog-surface existing identity modulo 4 | slots 0–3: −30,−12,+20,+6 |
+
+Do not replace the current palette on the omitted path with derived colors even if a tint appears identical; preserve original role logic, default theme, attribute/CSSOM writes and selectors. Explicit color affects paint only. Keep existing gradients, crop, depth order, opaque primitive behavior, geometry, semantics and focus. Test very light/dark values; no guarantee for arbitrary backgrounds or low-contrast overrides. Application owns meaningful status and accessible presentation.
+
+## Ownership
+
+Normalize at config admission, build at most one bounded role table per effective color revision, reuse per frame. Change color without timeline reanchor or replacement, apply with the newest frame at the existing revision/freshness check; paused/reduced receives at most one eligible redraw, hidden/suspended receives no writes until drawable. Reset keeps configured color, replacement uses the new config, and retirement discards old palette/cache and staging. Old generation cannot repaint a new one. Neither color nor error data requires a new stylesheet, inline source, network request, CSS variable or loosened CSP: use existing captured native SVG attributes or owner-controlled constant gradient syntax and existing captured CSSOM/readback for Orbit. Validate staging shape/size and color without interpreting caller-provided CSS.
+
+Opacity: **defer library ownership**. Recommend CSS on a dedicated application wrapper, keeping status/focus outside the dimmed wrapper. If Owner later requires owned-group opacity, keep it off primitive paints, define clamping vs rejection, unchanged default and 0%-visibility semantics separately, and qualify compositing/order, publication and S-1. No opacity key is proposed now.
