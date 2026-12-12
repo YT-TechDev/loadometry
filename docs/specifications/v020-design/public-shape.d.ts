@@ -1,4 +1,4 @@
-/** Proposed design overlay only. Not a package entry or active declaration. */
+/** Accepted design reference under ADR-0011 only. Not a package entry or active declaration. */
 import type {
   Easing, Loader as LegacyLoader, LoaderOptions as LegacyOptions, MotionConfig as LegacyConfig, NormalizedMotionConfig as LegacyNormalized,
 } from "../../../packages/web/src/public/declarations.js";

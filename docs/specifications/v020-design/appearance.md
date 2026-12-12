@@ -1,10 +1,10 @@
 # One-base-color appearance contract
 
-**Proposed.** One key, `appearance.baseColor`, all six presets. Strict ASCII `#RRGGBB`, case-insensitive input and uppercase normalized output. No trimming, short hex, alpha, functional CSS, named colors, variables, gradients or URLs. Null is invalid. Missing, own undefined, or an empty appearance record (including an undefined base color) selects the exact existing default and is omitted from normalized output. Whole-config replacement means dropping the property restores default. No theme inference from CSS or sampled pixels.
+**Accepted design under ADR-0011; implementation not yet qualified.** One key, `appearance.baseColor`, all six presets. Strict ASCII `#RRGGBB`, case-insensitive input and uppercase normalized output. No trimming, short hex, alpha, functional CSS, named colors, variables, gradients or URLs. Null is invalid. Missing, own undefined, or an empty appearance record (including an undefined base color) selects the exact existing default and is omitted from normalized output. Whole-config replacement means dropping the property restores default. No theme inference from CSS or sampled pixels.
 
 ## Roles and derivation
 
-These are candidate coefficients attached to **source-owned** role indices, not palette reconstructions. For each of the three sRGB-encoded byte channels c independently, signed weight ±m in hundredths mixes with white (+) or black (−):
+These are provisional coefficients, pending Owner visual approval, attached to **source-owned** role indices, not palette reconstructions. For each of the three sRGB-encoded byte channels c independently, signed weight ±m in hundredths mixes with white (+) or black (−):
 
 `out = floor(((100-m)*c + m*anchor + 50)/100)`.
 

@@ -23,3 +23,5 @@ An archive path does not change an accepted decision's authority. New proposals 
 ## Proposed decisions
 
 - [ADR-0006 — Declarative configuration and runtime foundation](ADR-0006-declarative-api-foundation.md) (Proposed; no existing decision is superseded).
+
+- [ADR-0011 — v0.2.0 camera transition, appearance and capability contracts](ADR-0011-v020-contract-architecture.md) (Accepted design: scoped amendments; conditional visual and performance gates; no production qualification).

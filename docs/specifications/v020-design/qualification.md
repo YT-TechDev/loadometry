@@ -1,6 +1,6 @@
 # Independent review and implementation qualification plan
 
-**Proposed, not run.** Phase 8E-5 checks the contract, references, precedence, oracle independence, compatibility and implementation feasibility at this exact design commit. It cannot certify unimplemented behavior. Only later implementation qualification uses production candidate measurements.
+**Accepted implementation qualification plan; production tests not run.** Phase 8E-5 checks the contract, references, precedence, oracle independence, compatibility and implementation feasibility at this exact design commit. It cannot certify unimplemented behavior. Only later implementation qualification uses production candidate measurements.
 
 | Gate | Independent oracle/control | Failure condition |
 | --- | --- | --- |

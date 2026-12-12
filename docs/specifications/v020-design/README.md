@@ -1,6 +1,6 @@
-# Phase 8E-1–4: v0.2.0 contract and architecture candidate
+# Phase 8E: v0.2.0 contract and architecture
 
-**Proposed.** Not adopted, implemented, or independently qualified. Next gate: independent Business Work Phase 8E-5, followed by separate Owner decisions. This directory is the compact design progress record.
+**Accepted design** by Owner on 2026-12-13 JST under ADR-0011; effective upon integration. Independent design qualification completed. Production implementation and qualification are not complete. This directory is the compact design progress record.
 
 | Receipt | Fixed evidence |
 | --- | --- |
@@ -23,22 +23,22 @@
 
 **Wave:** PASS FOR TESTED SAMPLES only. 965,120 samples evaluated, 59,688 admitted overlaps, zero disagreements; excluding all 29 edge-affected overlaps leaves zero in 59,659. The 9,398 result is superseded, not evidence against Wave. Fixed perspective sample results give no arbitrary-view, continuous-phase, physical-raster or shipping-orthographic guarantee. No campaign rerun.
 
-## Owner decisions after 8E-5
+## Owner decisions (8E-6)
 
-| ID | Recommended default | Review before deciding |
+| ID | Accepted direction | Remaining implementation or qualification condition |
 | --- | --- | --- |
-| O1 | Share the Host logical tick but not playback rate/direction; command pose is activation-local; snap to the endpoint under reduced/unknown motion | Decide whether persist-across-show is materially needed; if so, require a separate persistence contract, not a hidden change to configuration serialization. Review pending/hidden/suspended and first-submission distinctions |
-| O2 | Opt-in createCameraLoader, full-pose commands, quaternion snapshot and atomic hold; preserve equal-base configure updates | Review type compatibility, command ergonomics and React equal-value regression; reject changing configure into a transition API |
-| O3 | Opt-in six-digit sRGB, six preset role tables, application CSS opacity | Review production-rendered 24/48 px samples on relevant light/dark surfaces before choosing tone weights; do not infer accessibility contrast certification |
-| O4 | Pack an offline capability document generated/checked against existing authorities; no runtime export | Confirm static footprint, release tag/version identity and exception ownership |
-| O5 | Keep Core interpolation and projection; select ABI expansion only with bounded cost evidence | Adopt or refine numerical/test/performance budgets after independent review; disable the slice rather than lose the no-feature fast path |
+| O1 | Share the Host logical tick but not playback rate/direction; command pose is activation-local; snap to the endpoint under reduced/unknown motion | Do not persist command state across show; persistence is deferred. Qualify pending/hidden/suspended and first-submission distinctions. |
+| O2 | Opt-in createCameraLoader, full-pose commands, quaternion snapshot and atomic hold; preserve equal-base configure updates | Preserve legacy factory and immediate configure behavior; qualify type compatibility, command ergonomics and React equal-value regression. Document R1-01. |
+| O3 | Opt-in six-digit sRGB, six preset role tables, application CSS opacity | Role coefficients remain provisional until Owner review of production-rendered 24/48 px samples on relevant light/dark surfaces. No contrast certification is inferred. |
+| O4 | Pack an offline capability document generated/checked against existing authorities; no runtime export | Use the provisional 8 KiB minified uncompressed limit; verify actual footprint, version identity and exception ownership. |
+| O5 | Keep Core interpolation and projection; select ABI expansion only with bounded cost evidence | Accept M1 numerical tolerances and the qualification method. Runtime time/size budgets remain provisional pending representative pilot and explicit Owner approval; retain the no-feature fast path or defer the slice. |
 
 ## Review order
 
 1. [Camera, clock and lifecycle](camera-lifecycle.md) (8E-2).
 2. [Appearance](appearance.md) (8E-2), [API/configuration & DX](api-dx.md), [illustrative declarations](public-shape.d.ts) and [schema overlay](config-overlay.proposed.json) (8E-3).
-3. [Architecture and sequencing](architecture.md) (8E-4), [qualification matrix](qualification.md), and [draft ADR](../../decisions/ADR-0011-v020-contract-architecture.md).
+3. [Architecture and sequencing](architecture.md) (8E-4), [qualification matrix](qualification.md), and [accepted ADR](../../decisions/ADR-0011-v020-contract-architecture.md).
 
-Progress: fixed baseline verified; evidence reused; 8E-1–4 design candidate assembled; repository diff and artifact consistency checks are submission checks only. 8E-5, Owner adoption, 8F, production and release remain outside this candidate.
+Progress: 8E-1–4 design completed; independent 8E-5-Q-R1 passed G0–G9 and resolved F01–F06; 8E-6 Owner adoption recorded. Integration, separately authorized 8F, production qualification and release remain outstanding.
 
-R1: [finding crosswalk and independent evidence identities](r1-resolution.md). Independent differential qualification remains pending.
+R1: [finding crosswalk and independent evidence identities](r1-resolution.md). Historical remediation record; the independent differential verdict and artifact identities are recorded in ADR-0011.

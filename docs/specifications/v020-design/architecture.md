@@ -1,6 +1,6 @@
 # Architecture and implementation boundaries
 
-**Proposed.** Retain the [accepted renderer](../../decisions/ADR-0007-renderer-runtime-direction.md), [trusted integration profile](../../decisions/ADR-0008-public-api-integration-profile.md) and [embedded-Wasm/S-1 delivery](../../decisions/ADR-0009-package-wasm-delivery.md). No renderer abstraction, plugin system, new gesture owner, new dependency, standalone Wasm asset, import-side enrollment or resource sharing change.
+**Accepted design under ADR-0011; implementation not yet qualified.** Retain the [accepted renderer](../../decisions/ADR-0007-renderer-runtime-direction.md), [trusted integration profile](../../decisions/ADR-0008-public-api-integration-profile.md) and [embedded-Wasm/S-1 delivery](../../decisions/ADR-0009-package-wasm-delivery.md). No renderer abstraction, plugin system, new gesture owner, new dependency, standalone Wasm asset, import-side enrollment or resource sharing change.
 
 | Owner | Data, responsibility and seam |
 | --- | --- |

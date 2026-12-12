@@ -1,5 +1,5 @@
 {
-  "status": "Proposed; overlay instructions, not an independently published schema",
+  "status": "Accepted design reference; overlay instructions, not an independently published schema",
   "target": "packages/loadometry/schema/config.schema.json",
   "configVersion": 1,
   "normalized": "omit absent or empty appearance; uppercase nonempty baseColor",
