@@ -1,0 +1,22 @@
+{
+  "browser": "143.0.7499.0",
+  "view": [
+    780,
+    800
+  ],
+  "zoom": {
+    "initial": 0.75,
+    "wheel": 0.5899709,
+    "pinch": 1,
+    "reducedTransition": 0.92
+  },
+  "checks": [
+    "real mouse drag changes orientation",
+    "wheel captured only inside pad; outside wheel scrolls",
+    "CDP touch pinch increases zoom",
+    "reduced-motion transition snaps",
+    "disabled pad ignores mouse drag",
+    "damped and immediate diverge after nudge",
+    "no page errors"
+  ]
+}

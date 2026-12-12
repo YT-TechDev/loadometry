@@ -1,0 +1,47 @@
+{
+  "halfLifeSeconds": 0.12,
+  "fixed": [
+    {
+      "hz": 30,
+      "samples": 30,
+      "maxOrientationErrorRadians": 4.440892098500626e-16,
+      "maxZoomError": 1.1102230246251565e-16,
+      "maxNormError": 2.220446049250313e-16
+    },
+    {
+      "hz": 60,
+      "samples": 60,
+      "maxOrientationErrorRadians": 4.440892098500626e-16,
+      "maxZoomError": 1.1102230246251565e-16,
+      "maxNormError": 2.220446049250313e-16
+    },
+    {
+      "hz": 120,
+      "samples": 120,
+      "maxOrientationErrorRadians": 6.106226635438361e-16,
+      "maxZoomError": 1.1102230246251565e-16,
+      "maxNormError": 4.440892098500626e-16
+    }
+  ],
+  "moving": [
+    {
+      "hz": 30,
+      "orientationAt1sDegrees": 41.78231428393464
+    },
+    {
+      "hz": 60,
+      "orientationAt1sDegrees": 42.23130488072141
+    },
+    {
+      "hz": 120,
+      "orientationAt1sDegrees": 42.45065202524455
+    }
+  ],
+  "evaluated": [
+    "sign equivalence",
+    "manual takeover holds base and preserves independent periodic time",
+    "cancellation holds rendered base and drops pending target",
+    "reduced: no drift, discrete transition snap, bounded zoom",
+    "immediate response; nonfinite and backwards input rejected"
+  ]
+}

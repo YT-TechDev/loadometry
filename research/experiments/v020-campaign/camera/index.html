@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadometry 8B-4 · camera input</title>
+<style>
+body{font:1rem system-ui;max-width:54rem;margin:2rem auto;padding:0 1rem;background:#101420;color:#e9eaf5}
+fieldset{margin:1rem 0;line-height:2}button,input{font:inherit}
+#pad{border:2px dashed #adb7ff;padding:.75rem;background:#242c45;user-select:none;min-height:2.5rem}
+#pad.captured{touch-action:none}.pair{display:flex;flex-wrap:wrap;gap:1rem}
+figure{margin:.5rem 0}svg{display:block;background:#202438;border-radius:.5rem;margin:.4rem 0}
+output{font: .8rem monospace}
+</style>
+<h1>Camera input and damping</h1>
+<p>Both previews share the same pointer, touch, wheel and logical clock. The two cameras settle differently. This is an isolated orthographic SVG sketch, not Block or the shipping renderer.</p>
+<fieldset><legend>Application input</legend>
+<label><input id="enabled" type="checkbox" checked> Capture gestures inside pad</label>
+<label><input id="periodic" type="checkbox"> Periodic world orbit</label>
+<button id="transition">Start/reverse transition</button>
+<button id="cancel">Cancel and hold</button>
+<button id="nudge">Rotate right</button>
+</fieldset>
+<div id="pad">Drag to rotate; wheel or two-finger pinch to zoom. Outside the pad, normal page input is unchanged.</div>
+<label>Preview size <input id="size" type="range" min="24" max="320" value="160"></label>
+<div class="pair">
+<figure>Immediate<svg id="a" viewBox="-1 -1 2 2" aria-hidden="true"></svg><output id="oa"></output></figure>
+<figure>Damped · 120 ms half-life<svg id="b" viewBox="-1 -1 2 2" aria-hidden="true"></svg><output id="ob"></output></figure>
+</div>
+<script type="module" src="./preview.mjs"></script>
