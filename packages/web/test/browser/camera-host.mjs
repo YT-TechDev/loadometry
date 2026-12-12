@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { admitQuaternion } from "../../dist/src/camera-pose.js";
+import { spatialInset } from "../../dist/src/catalog.js";
 import { normalizeConfig } from "../../dist/src/config.js";
 import { runtimeLoader } from "../../dist/src/loader.js";
 import {
@@ -350,6 +351,293 @@ async function knownMatrix() {
   h.loader.destroy();
   legacy.loader.destroy();
   console.log("8F-2 Q1 known matrix case and swapped-order control passed");
+}
+
+// Q1 catalog coverage: an independent D3 world oracle written from the
+// closed forms of docs/specifications/preset-catalog-d3.md, the independent
+// rotation matrices above, view = transpose(R_motion R_base) * world, depth
+// sort and outward-face culling, against decoded catalog staging.
+const TAU = 2 * Math.PI;
+const rotX = (a) => [
+  [1, 0, 0],
+  [0, Math.cos(a), -Math.sin(a)],
+  [0, Math.sin(a), Math.cos(a)],
+];
+const rotY = (a) => [
+  [Math.cos(a), 0, Math.sin(a)],
+  [0, 1, 0],
+  [-Math.sin(a), 0, Math.cos(a)],
+];
+function seeded(seed, address) {
+  let x = (seed + Math.imul(address, 0x9e3779b9)) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 2 ** 32;
+}
+/** D3 world geometry at object traversal p. */
+function d3World({ preset, object: o }, p) {
+  const marks = (count, extent, at) => ({
+    extent,
+    marks: Array.from({ length: count }, (_, index) => ({
+      index,
+      ...at(index),
+    })),
+  });
+  if (preset === "helix") {
+    const B = Math.hypot(o.radius, o.height / 2);
+    return marks(o.count, 1.17 * B, (i) => {
+      const u = i / (o.count - 1);
+      const a = TAU * (o.turns * u + p) + Math.PI / 4;
+      const r = B * (0.132 + 0.038 * Math.cos(TAU * (u - p)));
+      const world = [o.radius * Math.cos(a), o.height * (u - 0.5), 0];
+      world[2] = o.radius * Math.sin(a);
+      return { world, radii: [r, r] };
+    });
+  }
+  if (preset === "wave") {
+    const m = o.amplitude / (0.5 + o.amplitude);
+    const extent =
+      Math.hypot(0.2 * (o.count - 1), o.amplitude) + 0.165 + 0.16 * m;
+    return marks(o.count, extent, (i) => {
+      const a = TAU * (i / o.wavelength - p) + Math.PI / 4;
+      return {
+        world: [
+          0.4 * (i - (o.count - 1) / 2),
+          o.amplitude * Math.sin(a),
+          0.42 * o.amplitude * Math.cos(a),
+        ],
+        radii: [0.146, 0.165 + 0.08 * m * (1 + Math.sin(a))],
+      };
+    });
+  }
+  if (preset === "particle") {
+    return marks(o.count, 1.11 * o.radius + 0.2, (i) => {
+      const d = [0, 1, 2, 3, 4].map((j) => seeded(o.seed, 5 * i + j + 1));
+      const y = 2 * d[0] - 1;
+      const h = Math.sqrt(1 - y * y);
+      const a = TAU * d[1] + 0.54 * Math.sin(TAU * p + TAU * d[3]);
+      const f =
+        (0.46 + 0.54 * Math.cbrt(d[2])) *
+        (0.84 + 0.16 * Math.cos(TAU * p - TAU * d[2] + Math.PI / 3));
+      const r = o.radius * (0.048 + 0.062 * d[4]);
+      return {
+        world: [o.radius * f * h * Math.cos(a), o.radius * f * y, 0].map(
+          (v, k) => (k === 2 ? o.radius * f * h * Math.sin(a) : v),
+        ),
+        radii: [r, r],
+      };
+    });
+  }
+  // Crystal: belt, upper and lower apices; active Ry(tau p) Rx(0.21); scale.
+  const orientation = multiply(rotY(TAU * p), rotX(0.21));
+  const scale = o.size * (1 + o.pulse * Math.sin(TAU * p));
+  const vertices = [
+    ...[0, 1, 2, 3, 4, 5].map((j) => [
+      0.77 * Math.cos((TAU * j) / 6),
+      -0.12,
+      0.77 * Math.sin((TAU * j) / 6),
+    ]),
+    [0, 1.29, 0],
+    [0, -1.02, 0],
+  ].map((v) => apply(orientation, v).map((x) => x * scale));
+  return { extent: 1.29 * (o.size + 0.25) * (1 + o.pulse), vertices };
+}
+/**
+ * Expected staging of a world geometry under the total camera rotation R
+ * (active) and zoom; `margin` is the smallest depth gap or face area that
+ * decides order or culling, which must exceed rounding.
+ */
+function d3Staging(world, R, zoom, view = (v) => apply(transpose(R), v)) {
+  const half = world.extent / (spatialInset * zoom);
+  if (world.marks) {
+    const marks = world.marks
+      .map(({ index, world: w, radii }) => ({ index, v: view(w), radii }))
+      .sort((a, b) => a.v[2] - b.v[2] || a.index - b.index);
+    let margin = Infinity;
+    for (let i = 1; i < marks.length; i++)
+      margin = Math.min(margin, marks[i].v[2] - marks[i - 1].v[2]);
+    return {
+      margin,
+      staging: [
+        half,
+        ...marks.map(({ index, v, radii }) => [index, v[0], -v[1], ...radii]),
+      ],
+    };
+  }
+  const p = world.vertices.map((w) => view(w));
+  const faces = [];
+  let margin = Infinity;
+  for (let j = 0; j < 6; j++) {
+    const k = (j + 1) % 6;
+    for (const [index, [a, b, c]] of [
+      [2 * j, [p[6], p[k], p[j]]],
+      [2 * j + 1, [p[7], p[j], p[k]]],
+    ]) {
+      const area =
+        (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      margin = Math.min(margin, Math.abs(area));
+      if (area > 0) faces.push([index, a[0], -a[1], b[0], -b[1], c[0], -c[1]]);
+    }
+  }
+  return { margin, staging: [half, ...faces] };
+}
+/** Largest aligned difference; Infinity when identities or shapes differ. */
+function stagingDeviation(actual, expected) {
+  if (actual.length !== expected.length) return Infinity;
+  let worst = Math.abs(actual[0] - expected[0]);
+  for (let i = 1; i < actual.length; i++) {
+    const [a, e] = [actual[i], expected[i]];
+    if (a.length !== e.length || a[0] !== e[0]) return Infinity;
+    for (let k = 1; k < a.length; k++)
+      worst = Math.max(worst, Math.abs(a[k] - e[k]));
+  }
+  return worst;
+}
+/** Fit envelope of decoded staging: every mark or vertex inside the extent. */
+function insideFit(staging, extent, label) {
+  const limit = extent * (1 + 2 ** -44);
+  for (const [, ...values] of staging.slice(1)) {
+    if (values.length === 4) {
+      const [x, y, rx, ry] = values;
+      assert.ok(Math.abs(x) + rx <= limit && Math.abs(y) + ry <= limit, label);
+    } else
+      assert.ok(
+        values.every((v) => Math.abs(v) <= limit),
+        `${label} vertex`,
+      );
+  }
+}
+
+async function catalogGeometry() {
+  const geometries = {
+    helix: { count: 7, turns: 1.3, radius: 0.8, height: 1.6 },
+    crystal: { size: 0.8, pulse: 0.2 },
+    wave: { count: 6, amplitude: 0.7, wavelength: 4.6 },
+    particle: { count: 9, radius: 1.2, seed: 7 },
+  };
+  const tolerance = 2 ** -40;
+  let frames = 0;
+  let worst = 0;
+  let weakest = Infinity;
+  // Compare one drawn frame with the oracle; returns the decoded staging.
+  const check = (commit, config, p, R, zoom, label) => {
+    const world = d3World(config, p);
+    const { margin, staging } = d3Staging(world, R, zoom);
+    assert.ok(margin > 2 ** -30, `${label}: order decided by geometry`);
+    const actual = JSON.parse(commit);
+    const deviation = stagingDeviation(actual, staging);
+    assert.ok(deviation <= tolerance, `${label}: deviation ${deviation}`);
+    worst = Math.max(worst, deviation);
+    assert.ok(
+      Math.abs(actual[0] * spatialInset * zoom - world.extent) <= tolerance,
+      `${label}: preset fit bound`,
+    );
+    insideFit(actual, world.extent, label);
+    frames++;
+    return { actual, world };
+  };
+  const distinct = (actual, world, R, zoom, view, label) => {
+    const wrong = stagingDeviation(
+      actual,
+      d3Staging(world, R, zoom, view).staging,
+    );
+    assert.ok(wrong > 0.01, `${label} control`);
+    weakest = Math.min(weakest, wrong);
+  };
+
+  for (const [preset, object] of Object.entries(geometries)) {
+    // Identity camera, paused at tick zero: the no-command path, with and
+    // without command support, draws the oracle world (view = world).
+    const still = {
+      preset,
+      object,
+      camera: { yawDeg: 0, pitchDeg: 0, rollDeg: 0, zoom: 0.5 },
+    };
+    const commits = [];
+    for (const commands of [false, true]) {
+      const h = harness(still, { commands });
+      h.loader.show();
+      h.loader.pause();
+      await settle();
+      commits.push(h.draw(0));
+      h.loader.destroy();
+    }
+    assert.equal(commits[1], commits[0], `${preset}: no-command path`);
+    check(commits[0], still, 0, rotX(0), 0.5, `${preset} identity`);
+
+    // Noncommuting composition: held base +90 deg about Y and periodic +90
+    // deg about X at object phase 1/8; the swapped order, the forward
+    // (non-inverse) rotation and double zoom are distinguished. The legacy
+    // Euler path agrees.
+    const composed = {
+      preset,
+      object: { ...object, phase: 0.125 },
+      camera: {
+        motion: { type: "orbit", axis: [1, 0, 0], angleDeg: 360, phase: 0.25 },
+      },
+    };
+    const h = harness(composed);
+    h.loader.show();
+    h.loader.pause();
+    await settle();
+    assert.equal(h.move(qY(90), 0.8, 0), true);
+    const R = multiply(rotX(Math.PI / 2), rotY(Math.PI / 2));
+    const label = `${preset} composition`;
+    const { actual, world } = check(h.draw(0), composed, 0.125, R, 0.8, label);
+    const swapped = multiply(rotY(Math.PI / 2), rotX(Math.PI / 2));
+    distinct(actual, world, swapped, 0.8, undefined, `${label} swapped`);
+    distinct(actual, world, R, 0.8, (v) => apply(R, v), `${label} forward`);
+    distinct(actual, world, R, 0.64, undefined, `${label} double zoom`);
+    const scaled = (v) => apply(transpose(R), v).map((x) => x * 0.8);
+    distinct(actual, world, R, 0.8, scaled, `${label} zoomed geometry`);
+    h.loader.destroy();
+    const legacy = harness(
+      {
+        ...composed,
+        camera: { ...composed.camera, yawDeg: 90, pitchDeg: 0, zoom: 0.8 },
+      },
+      { commands: false },
+    );
+    legacy.loader.show();
+    legacy.loader.pause();
+    await settle();
+    const legacyStaging = JSON.parse(legacy.draw(0));
+    assert.ok(
+      stagingDeviation(legacyStaging, actual) <= tolerance,
+      `${preset}: legacy Euler agreement`,
+    );
+    legacy.loader.destroy();
+
+    // A running transition with the object track: identity -> 180 deg about
+    // X and zoom 0.25 -> 1 over 600 ms, linear object traversal over
+    // 1200 ms. The sampled zoom is applied once, in the viewBox only.
+    const running = {
+      preset,
+      object: { ...object, durationMs: 1200, easing: "linear", loop: "repeat" },
+      camera: { yawDeg: 0, pitchDeg: 0, rollDeg: 0, zoom: 0.25 },
+    };
+    const t = await shown(running);
+    t.draw(0);
+    assert.equal(t.move([1, 0, 0, 0], 1, 600), true);
+    for (const ms of [150, 300, 450, 600]) {
+      const u = ms / 600;
+      const zoom = 0.25 + 0.75 * u;
+      const commit = t.draw(ms);
+      closePose(t.pose(), qX(180 * u), zoom, `${preset} ${ms} ms`);
+      const step = `${preset} running ${ms} ms`;
+      const R = rotX(Math.PI * u);
+      const drawn = check(commit, running, ms / 1200, R, zoom, step);
+      if (zoom !== 1) {
+        distinct(drawn.actual, drawn.world, R, zoom * zoom, undefined, step);
+        const scaled = (v) => apply(transpose(R), v).map((x) => x * zoom);
+        distinct(drawn.actual, drawn.world, R, zoom, scaled, `${step} scaled`);
+      }
+    }
+    t.loader.destroy();
+  }
+  console.log(
+    `8F-2-R1 Q1 catalog geometry: ${frames} Helix/Crystal/Wave/Particle frames (worst ${worst.toExponential(2)}, controls >= ${weakest.toFixed(3)}), composition, inverse projection, single zoom, fit, order and culling passed`,
+  );
 }
 
 async function sparseAndDense() {
@@ -1035,6 +1323,7 @@ export async function verifyCameraHost(path = runtimeWasm) {
   await clockAndZoom();
   await geodesicAndConvention();
   await knownMatrix();
+  await catalogGeometry();
   await sparseAndDense();
   await equalConfiguration();
   await retargetAndHold();
