@@ -107,6 +107,10 @@ reject() {
 "${release[@]}" preflight
 "${release[@]}" verify-build "$identity" "$archive"
 test ! -e "$MUTATIONS"
+for change in '.qualifiedRuntime = false' 'del(.qualifiedRuntime)'; do
+  jq "$change" "$identity" > "$scratch/identity.json"
+  reject 'qualified runtime' "${release[@]}" verify-build "$scratch/identity.json" "$archive"
+done
 reject 'Invalid staging mode' "${release[@]}" stage "$archive"
 reject 'Invalid finalization mode' "${release[@]}" finalize "$archive"
 reject 'canonical main' env GITHUB_REPOSITORY_ID=1 "${release[@]}" preflight
