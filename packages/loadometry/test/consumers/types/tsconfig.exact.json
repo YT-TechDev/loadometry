@@ -10,5 +10,5 @@
     "skipLibCheck": false,
     "types": []
   },
-  "files": ["common.ts", "exact.ts"]
+  "files": ["common.ts", "exact.ts", "camera.ts"]
 }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loadometry camera interaction</title>
+    <style>
+      #stage {
+        width: 320px;
+        height: 240px;
+        touch-action: none;
+        cursor: grab;
+      }
+    </style>
+    <!-- Map the bare specifier to an installed package, or use a bundler. -->
+    <script type="importmap">
+      { "imports": { "loadometry": "./node_modules/loadometry/dist/index.js" } }
+    </script>
+  </head>
+  <body>
+    <div id="stage" role="img" aria-label="Loading"></div>
+    <button id="stop" type="button">Done</button>
+    <script type="module">
+      import { createCameraLoader } from "loadometry";
+      import { attachCameraInteraction } from "./interaction.js";
+
+      const stage = document.getElementById("stage");
+      const loader = createCameraLoader({
+        container: stage,
+        config: { preset: "orbit" },
+      });
+      loader.show();
+      const detach = attachCameraInteraction(loader, stage);
+
+      // The application decides when its work is done: cleanup is
+      // synchronous and needs no animation to finish.
+      document.getElementById("stop").addEventListener("click", () => {
+        detach();
+        loader.destroy();
+      });
+    </script>
+  </body>
+</html>

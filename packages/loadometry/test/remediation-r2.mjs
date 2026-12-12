@@ -102,7 +102,12 @@ export async function importChecks(check, context, origin) {
         );
         expect(
           JSON.stringify(result.exports) ===
-            JSON.stringify(["LoaderError", "createLoader", "normalizeConfig"]),
+            JSON.stringify([
+              "LoaderError",
+              "createCameraLoader",
+              "createLoader",
+              "normalizeConfig",
+            ]),
           "exports",
           result.exports,
         );

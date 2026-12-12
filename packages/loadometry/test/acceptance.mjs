@@ -12,6 +12,7 @@
 // --r2-only runs only the Phase 5B-R2 groups of remediation-r2.mjs.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { cameraChecks } from "./camera.mjs";
 import { expect, open, presets, recorder, screenshotInk } from "./common.mjs";
 import { iframeItems } from "./iframe.mjs";
 import { extracted, requireWeb } from "./package.mjs";
@@ -48,7 +49,7 @@ const r1Only = args.includes("--r1-only") || r2Only;
 async function apiItems(check, context, origin) {
   await check(
     1,
-    "exactly three exports and the LoaderError model",
+    "exactly four exports (ADR-0011) and the LoaderError model",
     async () => {
       const page = await open(context, origin);
       const result = await page.evaluate(() => {
@@ -82,7 +83,12 @@ async function apiItems(check, context, origin) {
       });
       expect(
         JSON.stringify(result.exports) ===
-          JSON.stringify(["LoaderError", "createLoader", "normalizeConfig"]),
+          JSON.stringify([
+            "LoaderError",
+            "createCameraLoader",
+            "createLoader",
+            "normalizeConfig",
+          ]),
         "exports",
         result.exports,
       );
@@ -844,7 +850,10 @@ async function run() {
           viewport: { width: 1000, height: 700 },
         });
         if (items.has(1)) {
-          if (!r1Only) await apiItems(check, context, origin);
+          if (!r1Only) {
+            await apiItems(check, context, origin);
+            await cameraChecks(check, context, origin);
+          }
           if (!r2Only) await admissionChecks(check, context, origin);
         }
         if (items.has(2)) {
