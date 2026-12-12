@@ -26,7 +26,7 @@ type BlockExports = WebAssembly.Exports & {
   ): number;
 };
 
-type OrbitExports = WebAssembly.Exports & {
+export type OrbitExports = WebAssembly.Exports & {
   memory: WebAssembly.Memory;
   orbit_output_ptr(): number;
   orbit_timed(
@@ -58,7 +58,7 @@ type OrbitExports = WebAssembly.Exports & {
   ): number;
 };
 
-type CatalogExports = WebAssembly.Exports & {
+export type CatalogExports = WebAssembly.Exports & {
   memory: WebAssembly.Memory;
   catalog_output_ptr(): number;
   catalog_composed(
@@ -85,12 +85,12 @@ type CatalogExports = WebAssembly.Exports & {
   ): number;
 };
 
-const easingIds: Readonly<Record<Easing, number>> = freeze({
+export const easingIds: Readonly<Record<Easing, number>> = freeze({
   linear: 0,
   easeInOutSine: 1,
   easeInOutCubic: 2,
 });
-const pathIds: Readonly<Record<CameraPath, number>> = freeze({
+export const pathIds: Readonly<Record<CameraPath, number>> = freeze({
   fixed: 0,
   left: 1,
   right: 2,
@@ -138,7 +138,7 @@ export function wasmReaders(webAssembly: typeof WebAssembly): WasmReaders {
   });
 }
 
-function exportsOf(
+export function exportsOf(
   instance: WebAssembly.Instance,
   readers: WasmReaders,
 ): WebAssembly.Exports {
@@ -147,7 +147,7 @@ function exportsOf(
   return readers.exports(instance);
 }
 
-function reader(
+export function reader(
   memory: WebAssembly.Memory,
   output: () => number,
   readers: WasmReaders,
@@ -158,7 +158,7 @@ function reader(
   return (bytes: number) => new View(readBuffer(memory), output(), bytes);
 }
 
-function validTime(ticks: number, duration: number): boolean {
+export function validTime(ticks: number, duration: number): boolean {
   return (
     isSafeInteger(ticks) &&
     ticks >= 0 &&
@@ -341,7 +341,7 @@ export function bindOrbit(
   };
 }
 
-type WireGeometry = readonly [
+export type WireGeometry = readonly [
   kind: number,
   count: number,
   first: number,
@@ -350,7 +350,7 @@ type WireGeometry = readonly [
   seed: number,
 ];
 
-function wireGeometry(config: CatalogConfig): WireGeometry {
+export function wireGeometry(config: CatalogConfig): WireGeometry {
   switch (config.preset) {
     case "helix": {
       const { count, turns, radius, height } = config.object;

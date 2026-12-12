@@ -17,6 +17,8 @@ pub mod orbit;
 mod playback;
 mod point;
 mod pose;
+#[doc(hidden)]
+pub mod transition;
 
 pub use easing::{Curve, ease};
 pub use interpolation::{lerp, vlerp};

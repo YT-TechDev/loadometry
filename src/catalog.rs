@@ -2,8 +2,9 @@
 
 use crate::{
     Failure,
-    camera::{Camera, Rotation},
+    camera::{Camera, CommandCamera, Rotation},
     motion::CycleSample,
+    transition::CameraPose,
 };
 use std::f64::consts::{FRAC_PI_3, FRAC_PI_4, TAU};
 
@@ -107,13 +108,18 @@ impl Frame {
                 radii,
             };
         }
-        marks.sort_unstable_by(|a, b| {
-            a.center[2]
-                .total_cmp(&b.center[2])
-                .then_with(|| a.index.cmp(&b.index))
-        });
+        sort_far_to_near(marks);
         frame
     }
+}
+
+/// One non-generic depth sort shared by every mark geometry.
+fn sort_far_to_near(marks: &mut [Mark]) {
+    marks.sort_unstable_by(|a, b| {
+        a.center[2]
+            .total_cmp(&b.center[2])
+            .then_with(|| a.index.cmp(&b.index))
+    });
 }
 
 fn canonical_zero(value: f64) -> f64 {
@@ -122,9 +128,30 @@ fn canonical_zero(value: f64) -> f64 {
 
 /// Evaluate independent D2 samples without a clock or per-frame state.
 pub fn evaluate(geometry: Geometry, object: CycleSample, camera: Camera) -> Result<Frame, Failure> {
-    let traversal = object.traversal()?;
-    let phase = if traversal == 1.0 { 0.0 } else { traversal };
+    let phase = object_phase(object)?;
     let view = camera.centered_projection()?;
+    geometry_frame(geometry, phase, view)
+}
+
+/// Evaluate a command-path base pose or segment with the retained geometry.
+/// Returns the frame and the sampled base pose; the Host forwards the sampled
+/// zoom to preparation.
+pub fn evaluate_command(
+    geometry: Geometry,
+    object: CycleSample,
+    camera: CommandCamera,
+) -> Result<(Frame, CameraPose), Failure> {
+    let phase = object_phase(object)?;
+    let (view, pose) = camera.projection()?;
+    Ok((geometry_frame(geometry, phase, view)?, pose))
+}
+
+fn object_phase(object: CycleSample) -> Result<f64, Failure> {
+    let traversal = object.traversal()?;
+    Ok(if traversal == 1.0 { 0.0 } else { traversal })
+}
+
+fn geometry_frame(geometry: Geometry, phase: f64, view: Rotation) -> Result<Frame, Failure> {
     let frame = match geometry {
         Geometry::Helix {
             count,

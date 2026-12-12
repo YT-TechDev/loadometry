@@ -1,8 +1,10 @@
 //! Private ring of disjoint spheres with centered orthographic projection.
 
-pub use crate::camera::{Camera, CameraPath};
+pub use crate::camera::{Camera, CameraPath, CommandCamera};
 
-use crate::{Failure, camera::Rotation, motion::CycleSample, playback::Time};
+use crate::{
+    Failure, camera::Rotation, motion::CycleSample, playback::Time, transition::CameraPose,
+};
 use std::f64::consts::TAU;
 
 const MAX_COUNT: usize = 32;
@@ -90,11 +92,33 @@ pub fn evaluate_composed(
     radius: f64,
     size: f64,
 ) -> Result<Frame, Failure> {
-    let phase = match object {
-        ObjectSample::Legacy { elapsed, duration } => Time::new(elapsed, duration)?.repeat_phase(),
-        ObjectSample::Extended(sample) => sample.traversal()?,
-    };
-    project(phase, count, radius, size, view.projection()?)
+    project(object.phase()?, count, radius, size, view.projection()?)
+}
+
+/// Evaluate a command-path base pose or segment with the retained sphere
+/// geometry. Returns the frame and the sampled base pose; the Host applies
+/// the sampled zoom once when preparing the matching view.
+pub fn evaluate_command(
+    object: ObjectSample,
+    view: CommandCamera,
+    count: usize,
+    radius: f64,
+    size: f64,
+) -> Result<(Frame, CameraPose), Failure> {
+    let phase = object.phase()?;
+    let (rotation, pose) = view.projection()?;
+    Ok((project(phase, count, radius, size, Some(rotation))?, pose))
+}
+
+impl ObjectSample {
+    fn phase(self) -> Result<f64, Failure> {
+        match self {
+            ObjectSample::Legacy { elapsed, duration } => {
+                Ok(Time::new(elapsed, duration)?.repeat_phase())
+            }
+            ObjectSample::Extended(sample) => sample.traversal(),
+        }
+    }
 }
 
 fn project(

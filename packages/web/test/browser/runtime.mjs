@@ -10,6 +10,7 @@ import {
   bindTrack,
   wasmReaders,
 } from "../../dist/src/runtime-wasm.js";
+import { verifyCameraTransitionBinding } from "./camera-transition.mjs";
 import { captureCatalog, exerciseCatalog } from "./catalog-runtime.mjs";
 import { ordinaryWasm, runtimeWasm, startServer } from "./server.mjs";
 
@@ -475,6 +476,7 @@ async function exerciseComposition(page) {
 await verifyBlockBinding();
 await verifyOrbitBinding();
 await verifyTrackBinding();
+await verifyCameraTransitionBinding(runtimeWasm);
 const server = await startServer();
 try {
   for (const engine of [chromium, firefox, webkit]) {

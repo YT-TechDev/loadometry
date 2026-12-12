@@ -2,6 +2,13 @@
 // (ADR-0009 artifact identity, Phase 5B acceptance item 12).
 // Usage: node packages/loadometry/identity.mjs <checkoutA> <checkoutB>
 // Each checkout must have run the package builder in the same mode.
+//
+// Reproducibility failures (bytes, manifest, embedded Wasm, npm integrity,
+// file lists, toolchain) always fail. Whether the runtime equals the fixed
+// qualified record is reported separately as `qualifiedRuntime`; a candidate
+// runtime that differs is reported UNQUALIFIED, and release verification
+// (tools/release/release.sh verify-build) refuses any identity that is not
+// qualified. The historical record itself is never rewritten here.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -46,6 +53,7 @@ export async function compare(checkoutA, checkoutB) {
   if (a.root === b.root)
     throw new Error("the two checkouts must be at different paths");
   const problems = [];
+  const unqualified = new Set();
   const result = { paths: [a.root, b.root], artifacts: {} };
   for (const name of Object.keys(a.bytes)) {
     const hashes = [sha256(a.bytes[name]), sha256(b.bytes[name])];
@@ -68,7 +76,7 @@ export async function compare(checkoutA, checkoutB) {
       if (hash !== side.manifest[name].sha256)
         problems.push(`${side.root}: ${name} differs from its manifest`);
       if (hash !== development.sha256[name])
-        problems.push(`${side.root}: ${name} differs from the qualified runtime`);
+        unqualified.add(name);
     }
     if (sha256(side.bytes.tarball) !== side.manifest.tarball.sha256)
       problems.push(`${side.root}: tarball differs from its manifest`);
@@ -90,6 +98,14 @@ export async function compare(checkoutA, checkoutB) {
   result.embeddedWasmMatches = !problems.some((problem) =>
     problem.includes("embedded"),
   );
+  result.qualifiedRuntime = unqualified.size === 0;
+  result.qualification = {
+    record: "examples/playground/artifact.json",
+    baseline: development.baseline,
+    tree: development.tree,
+    version: development.version,
+    differs: [...unqualified].sort(),
+  };
   if (problems.length > 0)
     throw new Error(`identity check failed:\n- ${problems.join("\n- ")}`);
   return result;
@@ -99,5 +115,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [checkoutA, checkoutB] = process.argv.slice(2);
   if (!checkoutA || !checkoutB)
     throw new Error("usage: node identity.mjs <checkoutA> <checkoutB>");
-  console.log(JSON.stringify(await compare(checkoutA, checkoutB), null, 2));
+  const result = await compare(checkoutA, checkoutB);
+  if (!result.qualifiedRuntime)
+    console.error(
+      `UNQUALIFIED candidate runtime: ${result.qualification.differs.join(", ")} ` +
+        `differ from the qualified record (${result.qualification.record}). ` +
+        "Reproducible across both checkouts; not releasable without independent " +
+        "qualification and Owner approval.",
+    );
+  console.log(JSON.stringify(result, null, 2));
 }

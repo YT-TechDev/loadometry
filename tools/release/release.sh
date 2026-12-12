@@ -267,8 +267,9 @@ main() {
         .toolchain.node == "v24.22.3" and .toolchain.npm == "11.19.1" and
         (.toolchain.rustc | startswith("rustc 1.88.0 ")) and
         (.toolchain.cargo | startswith("cargo 1.88.0 ")) and .embeddedWasmMatches and
+        .qualifiedRuntime == true and
         .artifacts.tarball.sha256 == $digest and .artifacts.tarball.integrity == $integrity
-      ' "$identity" >/dev/null || fail "Independent build identity differs from the approval or locked toolchain"
+      ' "$identity" >/dev/null || fail "Independent build identity differs from the approval, the qualified runtime or locked toolchain"
       [[ ${archive##*/} == "$archive_name" ]] || fail "Unexpected archive filename"
       check_archive "$archive"
       ;;
