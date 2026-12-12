@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./style.css">
+<title>Loadometry Phase 8C appearance comparison</title>
+<main>
+  <h1>Appearance control · research only</h1>
+  <p>Held production pose, isolated appearance mirrors, and Creative Lab-derived geometry. Section labels identify the comparisons.</p>
+  <form id="controls">
+    <label>Slot size <select id="size"><option>24</option><option selected>48</option><option>96</option><option>160</option><option>288</option></select> CSS px</label>
+    <label>Background <select id="background"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Base <input type="color" value="#007da8" id="base"></label>
+    <label>Opacity <input type="range" min="0" max="1" step=".05" value=".55" id="opacity"></label>
+    <label>Shading <input type="range" min="0" max="1" step=".05" value=".4" id="shading"></label>
+    <label>Refinement phase <input type="range" min="0" max="1" step=".001" value=".25" id="phase"></label>
+  </form>
+  <p id="state" role="status"></p>
+  <div id="gallery"></div>
+</main>
+<script type="module" src="./preview.mjs"></script>
+</html>

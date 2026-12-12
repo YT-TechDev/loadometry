@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 16px; font: 15px system-ui, sans-serif; background: #e7eaf0; color: #152032; }
+h1 { margin: 0; font-size: 22px; }
+h2 { margin: 0 0 8px; font-size: 16px; }
+p { margin: 8px 0 12px; }
+form { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+label { display: flex; gap: 6px; align-items: center; }
+section { padding: 8px; margin: 8px 0; background: #f5f8fa; border-radius: 5px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+figure { margin: 0; }
+figcaption { font-size: 12px; color: #3d526a; }
+.slot { position: relative; width: var(--size, 48px); height: var(--size, 48px); background: #fff; overflow: clip; }
+.dark .slot { background: #151921; }
+#baseline { display: grid; grid-template-columns: repeat(6,max-content); gap: 4px; }
+.svg-check { position: relative; width: 40px; height: 40px; background: white; }
+h1 { line-height: 28px; }
+h2 { line-height: 22px; }
+p, label { line-height: 21px; }
+figcaption { line-height: 16px; }
+figure { width: max(90px, var(--size, 48px)); }

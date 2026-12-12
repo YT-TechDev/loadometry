@@ -1,0 +1,5 @@
+# Superseded Wave comparison (historical)
+
+[numerical-evidence-original.json](numerical-evidence-original.json) preserves the original bytes from [candidate bdbf87e, tree 15453fc](https://github.com/YT-TechDev/loadometry/blob/bdbf87e72c4b5146a391deba8e964eba6370cc34/research/experiments/v020-campaign/appearance/numerical-evidence.json). The corresponding original [oracle source](https://github.com/YT-TechDev/loadometry/blob/bdbf87e72c4b5146a391deba8e964eba6370cc34/research/experiments/v020-campaign/appearance/geometry.mjs) and [original interpretation](https://github.com/YT-TechDev/loadometry/blob/bdbf87e72c4b5146a391deba8e964eba6370cc34/research/experiments/v020-campaign/appearance/README.md) remain at that revision.
+
+The Wave depth fields are historical, not valid painter-order evidence. The prior 9,398 and 50,875 disagreement counts reproduce the wrong ray denominator (55 instead of 313.5) and signed infinite-plane heuristic. The corrected results and edge accounting are in [the current receipt](../numerical-evidence.json). The bounds fields are unaffected.

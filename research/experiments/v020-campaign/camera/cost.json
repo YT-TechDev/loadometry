@@ -1,0 +1,42 @@
+{
+  "node": "v24.24.0",
+  "os": "linux",
+  "arch": "x64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "count": 30000,
+  "pairs": [
+    {
+      "immediateMs": 5.784978999999993,
+      "dampedMs": 37.20517100000001
+    },
+    {
+      "immediateMs": 5.7066719999999975,
+      "dampedMs": 33.88477399999999
+    },
+    {
+      "immediateMs": 5.524948999999992,
+      "dampedMs": 39.32522499999999
+    },
+    {
+      "immediateMs": 6.005178999999998,
+      "dampedMs": 36.216065000000015
+    },
+    {
+      "immediateMs": 5.674904000000026,
+      "dampedMs": 31.482956
+    },
+    {
+      "immediateMs": 5.35608400000001,
+      "dampedMs": 31.898640999999998
+    },
+    {
+      "immediateMs": 5.411587999999995,
+      "dampedMs": 38.014317000000005
+    }
+  ],
+  "medianMs": {
+    "immediate": 5.674904000000026,
+    "damped": 36.216065000000015
+  },
+  "limitations": "one cloud host/process; allocation and GC included; no DOM/render/device presentation"
+}

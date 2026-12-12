@@ -1,0 +1,1126 @@
+{
+  "browser": "143.0.7499.0",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "captureDpr": 1,
+  "entrySha256": "00f9b890098aabdcc343b1046c1c3cef6702ee714d7815e78b14d8239f2de1ea",
+  "phase": 0.25,
+  "baselineStatus": [
+    {
+      "id": "source-24-block",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-24-orbit",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-24-helix",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-24-crystal",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-24-wave",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-24-particle",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-48-block",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-48-orbit",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-48-helix",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-48-crystal",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-48-wave",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-48-particle",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-96-block",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-96-orbit",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-96-helix",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-96-crystal",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-96-wave",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-96-particle",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-160-block",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-160-orbit",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-160-helix",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-160-crystal",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-160-wave",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-160-particle",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-288-block",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-288-orbit",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-288-helix",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-288-crystal",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-288-wave",
+      "status": "submitted",
+      "paused": true
+    },
+    {
+      "id": "source-288-particle",
+      "status": "submitted",
+      "paused": true
+    }
+  ],
+  "ownerVisualAcceptance": "NOT RUN",
+  "physicalPresentation": "NOT RUN",
+  "exactDefaultMatches": 25,
+  "results": [
+    {
+      "size": 24,
+      "preset": "block",
+      "defaultDiff": {
+        "nonwhite": 248,
+        "changed": 5,
+        "max": 7
+      },
+      "paletteDiff": {
+        "nonwhite": 248,
+        "changed": 251,
+        "max": 63
+      },
+      "directDiff": {
+        "nonwhite": 248,
+        "changed": 251,
+        "max": 111
+      },
+      "shadeDiff": {
+        "nonwhite": 247,
+        "changed": 209,
+        "max": 89
+      },
+      "opacityDiff": {
+        "nonwhite": 248,
+        "changed": 251,
+        "max": 105
+      }
+    },
+    {
+      "size": 24,
+      "preset": "orbit",
+      "defaultDiff": {
+        "nonwhite": 93,
+        "changed": 1,
+        "max": 1
+      },
+      "paletteDiff": {
+        "nonwhite": 93,
+        "changed": 99,
+        "max": 137
+      },
+      "directDiff": {
+        "nonwhite": 93,
+        "changed": 99,
+        "max": 86
+      },
+      "shadeDiff": {
+        "nonwhite": 96,
+        "changed": 93,
+        "max": 83
+      },
+      "opacityDiff": {
+        "nonwhite": 93,
+        "changed": 99,
+        "max": 81
+      }
+    },
+    {
+      "size": 24,
+      "preset": "helix",
+      "defaultDiff": {
+        "nonwhite": 109,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 112,
+        "changed": 117,
+        "max": 201
+      },
+      "directDiff": {
+        "nonwhite": 112,
+        "changed": 116,
+        "max": 91
+      },
+      "shadeDiff": {
+        "nonwhite": 113,
+        "changed": 98,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 112,
+        "changed": 117,
+        "max": 94
+      }
+    },
+    {
+      "size": 24,
+      "preset": "crystal",
+      "defaultDiff": {
+        "nonwhite": 94,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 94,
+        "changed": 96,
+        "max": 60
+      },
+      "directDiff": {
+        "nonwhite": 94,
+        "changed": 96,
+        "max": 152
+      },
+      "shadeDiff": {
+        "nonwhite": 94,
+        "changed": 84,
+        "max": 71
+      },
+      "opacityDiff": {
+        "nonwhite": 94,
+        "changed": 96,
+        "max": 111
+      }
+    },
+    {
+      "size": 24,
+      "preset": "wave",
+      "defaultDiff": {
+        "nonwhite": 63,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 63,
+        "changed": 63,
+        "max": 211
+      },
+      "directDiff": {
+        "nonwhite": 63,
+        "changed": 63,
+        "max": 134
+      },
+      "shadeDiff": {
+        "nonwhite": 62,
+        "changed": 53,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 63,
+        "changed": 63,
+        "max": 109
+      }
+    },
+    {
+      "size": 24,
+      "preset": "particle",
+      "defaultDiff": {
+        "nonwhite": 108,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 107,
+        "changed": 110,
+        "max": 162
+      },
+      "directDiff": {
+        "nonwhite": 107,
+        "changed": 110,
+        "max": 121
+      },
+      "shadeDiff": {
+        "nonwhite": 105,
+        "changed": 88,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 107,
+        "changed": 111,
+        "max": 102
+      }
+    },
+    {
+      "size": 48,
+      "preset": "block",
+      "defaultDiff": {
+        "nonwhite": 906,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 906,
+        "changed": 913,
+        "max": 63
+      },
+      "directDiff": {
+        "nonwhite": 906,
+        "changed": 913,
+        "max": 111
+      },
+      "shadeDiff": {
+        "nonwhite": 904,
+        "changed": 680,
+        "max": 89
+      },
+      "opacityDiff": {
+        "nonwhite": 906,
+        "changed": 913,
+        "max": 105
+      }
+    },
+    {
+      "size": 48,
+      "preset": "orbit",
+      "defaultDiff": {
+        "nonwhite": 284,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 284,
+        "changed": 303,
+        "max": 138
+      },
+      "directDiff": {
+        "nonwhite": 284,
+        "changed": 302,
+        "max": 86
+      },
+      "shadeDiff": {
+        "nonwhite": 292,
+        "changed": 290,
+        "max": 84
+      },
+      "opacityDiff": {
+        "nonwhite": 284,
+        "changed": 303,
+        "max": 86
+      }
+    },
+    {
+      "size": 48,
+      "preset": "helix",
+      "defaultDiff": {
+        "nonwhite": 310,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 316,
+        "changed": 334,
+        "max": 201
+      },
+      "directDiff": {
+        "nonwhite": 316,
+        "changed": 334,
+        "max": 91
+      },
+      "shadeDiff": {
+        "nonwhite": 321,
+        "changed": 283,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 316,
+        "changed": 335,
+        "max": 93
+      }
+    },
+    {
+      "size": 48,
+      "preset": "crystal",
+      "defaultDiff": {
+        "nonwhite": 337,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 337,
+        "changed": 339,
+        "max": 60
+      },
+      "directDiff": {
+        "nonwhite": 337,
+        "changed": 340,
+        "max": 152
+      },
+      "shadeDiff": {
+        "nonwhite": 337,
+        "changed": 282,
+        "max": 71
+      },
+      "opacityDiff": {
+        "nonwhite": 337,
+        "changed": 340,
+        "max": 111
+      }
+    },
+    {
+      "size": 48,
+      "preset": "wave",
+      "defaultDiff": {
+        "nonwhite": 173,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 172,
+        "changed": 176,
+        "max": 211
+      },
+      "directDiff": {
+        "nonwhite": 172,
+        "changed": 176,
+        "max": 134
+      },
+      "shadeDiff": {
+        "nonwhite": 172,
+        "changed": 145,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 172,
+        "changed": 182,
+        "max": 129
+      }
+    },
+    {
+      "size": 48,
+      "preset": "particle",
+      "defaultDiff": {
+        "nonwhite": 302,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 304,
+        "changed": 306,
+        "max": 162
+      },
+      "directDiff": {
+        "nonwhite": 304,
+        "changed": 306,
+        "max": 121
+      },
+      "shadeDiff": {
+        "nonwhite": 300,
+        "changed": 233,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 304,
+        "changed": 308,
+        "max": 130
+      }
+    },
+    {
+      "size": 96,
+      "preset": "block",
+      "defaultDiff": {
+        "nonwhite": 3416,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 3416,
+        "changed": 3429,
+        "max": 63
+      },
+      "directDiff": {
+        "nonwhite": 3416,
+        "changed": 3430,
+        "max": 111
+      },
+      "shadeDiff": {
+        "nonwhite": 3411,
+        "changed": 2382,
+        "max": 89
+      },
+      "opacityDiff": {
+        "nonwhite": 3416,
+        "changed": 3430,
+        "max": 105
+      }
+    },
+    {
+      "size": 96,
+      "preset": "orbit",
+      "defaultDiff": {
+        "nonwhite": 1018,
+        "changed": 7,
+        "max": 1
+      },
+      "paletteDiff": {
+        "nonwhite": 1018,
+        "changed": 1042,
+        "max": 139
+      },
+      "directDiff": {
+        "nonwhite": 1018,
+        "changed": 1042,
+        "max": 86
+      },
+      "shadeDiff": {
+        "nonwhite": 1024,
+        "changed": 1023,
+        "max": 87
+      },
+      "opacityDiff": {
+        "nonwhite": 1018,
+        "changed": 1043,
+        "max": 89
+      }
+    },
+    {
+      "size": 96,
+      "preset": "helix",
+      "defaultDiff": {
+        "nonwhite": 1079,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 1085,
+        "changed": 1116,
+        "max": 201
+      },
+      "directDiff": {
+        "nonwhite": 1085,
+        "changed": 1115,
+        "max": 91
+      },
+      "shadeDiff": {
+        "nonwhite": 1091,
+        "changed": 941,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 1085,
+        "changed": 1121,
+        "max": 92
+      }
+    },
+    {
+      "size": 96,
+      "preset": "crystal",
+      "defaultDiff": {
+        "nonwhite": 1269,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 1269,
+        "changed": 1276,
+        "max": 60
+      },
+      "directDiff": {
+        "nonwhite": 1269,
+        "changed": 1277,
+        "max": 152
+      },
+      "shadeDiff": {
+        "nonwhite": 1269,
+        "changed": 1017,
+        "max": 71
+      },
+      "opacityDiff": {
+        "nonwhite": 1269,
+        "changed": 1277,
+        "max": 111
+      }
+    },
+    {
+      "size": 96,
+      "preset": "wave",
+      "defaultDiff": {
+        "nonwhite": 565,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 565,
+        "changed": 576,
+        "max": 211
+      },
+      "directDiff": {
+        "nonwhite": 565,
+        "changed": 576,
+        "max": 134
+      },
+      "shadeDiff": {
+        "nonwhite": 557,
+        "changed": 467,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 565,
+        "changed": 579,
+        "max": 109
+      }
+    },
+    {
+      "size": 96,
+      "preset": "particle",
+      "defaultDiff": {
+        "nonwhite": 955,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 960,
+        "changed": 984,
+        "max": 162
+      },
+      "directDiff": {
+        "nonwhite": 960,
+        "changed": 984,
+        "max": 121
+      },
+      "shadeDiff": {
+        "nonwhite": 955,
+        "changed": 739,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 960,
+        "changed": 985,
+        "max": 115
+      }
+    },
+    {
+      "size": 160,
+      "preset": "block",
+      "defaultDiff": {
+        "nonwhite": 9373,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 9373,
+        "changed": 9384,
+        "max": 63
+      },
+      "directDiff": {
+        "nonwhite": 9373,
+        "changed": 9386,
+        "max": 111
+      },
+      "shadeDiff": {
+        "nonwhite": 9368,
+        "changed": 6404,
+        "max": 89
+      },
+      "opacityDiff": {
+        "nonwhite": 9373,
+        "changed": 9385,
+        "max": 105
+      }
+    },
+    {
+      "size": 160,
+      "preset": "orbit",
+      "defaultDiff": {
+        "nonwhite": 2967,
+        "changed": 3,
+        "max": 1
+      },
+      "paletteDiff": {
+        "nonwhite": 2967,
+        "changed": 3026,
+        "max": 139
+      },
+      "directDiff": {
+        "nonwhite": 2967,
+        "changed": 3026,
+        "max": 86
+      },
+      "shadeDiff": {
+        "nonwhite": 2991,
+        "changed": 2964,
+        "max": 87
+      },
+      "opacityDiff": {
+        "nonwhite": 2967,
+        "changed": 3024,
+        "max": 90
+      }
+    },
+    {
+      "size": 160,
+      "preset": "helix",
+      "defaultDiff": {
+        "nonwhite": 2806,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 2807,
+        "changed": 2850,
+        "max": 201
+      },
+      "directDiff": {
+        "nonwhite": 2807,
+        "changed": 2846,
+        "max": 91
+      },
+      "shadeDiff": {
+        "nonwhite": 2813,
+        "changed": 2416,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 2807,
+        "changed": 2854,
+        "max": 92
+      }
+    },
+    {
+      "size": 160,
+      "preset": "crystal",
+      "defaultDiff": {
+        "nonwhite": 3454,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 3454,
+        "changed": 3466,
+        "max": 60
+      },
+      "directDiff": {
+        "nonwhite": 3454,
+        "changed": 3466,
+        "max": 152
+      },
+      "shadeDiff": {
+        "nonwhite": 3454,
+        "changed": 2709,
+        "max": 71
+      },
+      "opacityDiff": {
+        "nonwhite": 3454,
+        "changed": 3466,
+        "max": 111
+      }
+    },
+    {
+      "size": 160,
+      "preset": "wave",
+      "defaultDiff": {
+        "nonwhite": 1400,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 1394,
+        "changed": 1416,
+        "max": 211
+      },
+      "directDiff": {
+        "nonwhite": 1394,
+        "changed": 1416,
+        "max": 134
+      },
+      "shadeDiff": {
+        "nonwhite": 1388,
+        "changed": 1144,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 1394,
+        "changed": 1421,
+        "max": 122
+      }
+    },
+    {
+      "size": 160,
+      "preset": "particle",
+      "defaultDiff": {
+        "nonwhite": 2384,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 2387,
+        "changed": 2427,
+        "max": 162
+      },
+      "directDiff": {
+        "nonwhite": 2387,
+        "changed": 2427,
+        "max": 121
+      },
+      "shadeDiff": {
+        "nonwhite": 2380,
+        "changed": 1804,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 2387,
+        "changed": 2438,
+        "max": 117
+      }
+    },
+    {
+      "size": 288,
+      "preset": "block",
+      "defaultDiff": {
+        "nonwhite": 30074,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 30074,
+        "changed": 30122,
+        "max": 63
+      },
+      "directDiff": {
+        "nonwhite": 30074,
+        "changed": 30124,
+        "max": 111
+      },
+      "shadeDiff": {
+        "nonwhite": 30066,
+        "changed": 20287,
+        "max": 89
+      },
+      "opacityDiff": {
+        "nonwhite": 30074,
+        "changed": 30126,
+        "max": 105
+      }
+    },
+    {
+      "size": 288,
+      "preset": "orbit",
+      "defaultDiff": {
+        "nonwhite": 8909,
+        "changed": 54,
+        "max": 1
+      },
+      "paletteDiff": {
+        "nonwhite": 8910,
+        "changed": 8974,
+        "max": 139
+      },
+      "directDiff": {
+        "nonwhite": 8910,
+        "changed": 8972,
+        "max": 87
+      },
+      "shadeDiff": {
+        "nonwhite": 8924,
+        "changed": 8825,
+        "max": 88
+      },
+      "opacityDiff": {
+        "nonwhite": 8910,
+        "changed": 8973,
+        "max": 91
+      }
+    },
+    {
+      "size": 288,
+      "preset": "helix",
+      "defaultDiff": {
+        "nonwhite": 8688,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 8682,
+        "changed": 8759,
+        "max": 201
+      },
+      "directDiff": {
+        "nonwhite": 8682,
+        "changed": 8755,
+        "max": 91
+      },
+      "shadeDiff": {
+        "nonwhite": 8698,
+        "changed": 7432,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 8682,
+        "changed": 8757,
+        "max": 93
+      }
+    },
+    {
+      "size": 288,
+      "preset": "crystal",
+      "defaultDiff": {
+        "nonwhite": 11079,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 11079,
+        "changed": 11095,
+        "max": 60
+      },
+      "directDiff": {
+        "nonwhite": 11079,
+        "changed": 11097,
+        "max": 152
+      },
+      "shadeDiff": {
+        "nonwhite": 11080,
+        "changed": 8554,
+        "max": 71
+      },
+      "opacityDiff": {
+        "nonwhite": 11079,
+        "changed": 11098,
+        "max": 111
+      }
+    },
+    {
+      "size": 288,
+      "preset": "wave",
+      "defaultDiff": {
+        "nonwhite": 4190,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 4197,
+        "changed": 4241,
+        "max": 211
+      },
+      "directDiff": {
+        "nonwhite": 4197,
+        "changed": 4241,
+        "max": 134
+      },
+      "shadeDiff": {
+        "nonwhite": 4182,
+        "changed": 3410,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 4197,
+        "changed": 4248,
+        "max": 114
+      }
+    },
+    {
+      "size": 288,
+      "preset": "particle",
+      "defaultDiff": {
+        "nonwhite": 7178,
+        "changed": 0,
+        "max": 0
+      },
+      "paletteDiff": {
+        "nonwhite": 7167,
+        "changed": 7236,
+        "max": 162
+      },
+      "directDiff": {
+        "nonwhite": 7167,
+        "changed": 7234,
+        "max": 121
+      },
+      "shadeDiff": {
+        "nonwhite": 7164,
+        "changed": 5374,
+        "max": 59
+      },
+      "opacityDiff": {
+        "nonwhite": 7167,
+        "changed": 7232,
+        "max": 102
+      }
+    }
+  ],
+  "childMutations": 0,
+  "preserved": true,
+  "staged": {
+    "helix": {
+      "mirror": {
+        "medianMs": 0.06499999999941793,
+        "p95Ms": 0.29500000000116416,
+        "batches": 30,
+        "iterationsPerBatch": 20
+      },
+      "refinement": {
+        "medianMs": 0.125,
+        "p95Ms": 0.28999999999941795,
+        "batches": 30,
+        "iterationsPerBatch": 20
+      }
+    },
+    "wave": {
+      "mirror": {
+        "medianMs": 0.08000000000174623,
+        "p95Ms": 0.13000000000174622,
+        "batches": 30,
+        "iterationsPerBatch": 20
+      },
+      "refinement": {
+        "medianMs": 0.3899999999994179,
+        "p95Ms": 0.5700000000011641,
+        "batches": 30,
+        "iterationsPerBatch": 20
+      }
+    }
+  },
+  "compositing": {
+    "group": {
+      "single": [
+        127,
+        127,
+        255,
+        255
+      ],
+      "overlap": [
+        127,
+        127,
+        255,
+        255
+      ]
+    },
+    "primitive": {
+      "single": [
+        127,
+        127,
+        255,
+        255
+      ],
+      "overlap": [
+        63,
+        63,
+        255,
+        255
+      ]
+    },
+    "dark-group": {
+      "single": [
+        0,
+        0,
+        128,
+        255
+      ],
+      "overlap": [
+        0,
+        0,
+        128,
+        255
+      ]
+    },
+    "dark-primitive": {
+      "single": [
+        0,
+        0,
+        128,
+        255
+      ],
+      "overlap": [
+        0,
+        0,
+        192,
+        255
+      ]
+    }
+  },
+  "pageErrors": [],
+  "cspErrors": []
+}
