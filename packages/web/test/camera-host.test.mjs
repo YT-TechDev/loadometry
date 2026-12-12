@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { configuredQuaternion } from "../dist/src/camera-pose.js";
 import { LoaderConfigError, normalizeConfig } from "../dist/src/config.js";
+import { ActivationHost } from "../dist/src/host.js";
 import { runtimeLoader } from "../dist/src/loader.js";
 import { fixture, settle } from "./fixture.mjs";
 
@@ -487,4 +488,94 @@ test("M2 camera state is transient: not in getConfig or getState, and reads retu
   assert.equal("transitionCamera" in legacy, false);
   legacy.destroy();
   h.loader.destroy();
+});
+
+/**
+ * R1-F01: the Host presentation receipt on a bare ActivationHost. Each frame
+ * result is a distinct object, so receipt identity names the published frame.
+ */
+function receiptHost() {
+  const f = fixture();
+  const results = [];
+  const hooks = {};
+  const host = new ActivationHost(f.platform, {
+    duration: 1,
+    still: true,
+    initialize: async () => ({}),
+    session: () => ({
+      evaluate(_sample, ticks) {
+        const result = { status: "success", running: false, ticks };
+        results.push(result);
+        hooks.evaluate?.();
+        return result;
+      },
+      admit: (result) => result,
+      prepare: () => "frame",
+    }),
+  });
+  const receipt = () => {
+    const value = host.transact((_t, _p, _pose, presented) => [presented]);
+    return typeof value === "object" ? value.value : value;
+  };
+  const commit = (outcome) => host.transact(() => [undefined, () => outcome]);
+  return { f, host, results, hooks, receipt, commit };
+}
+
+test("R1-F01 receipt: only the last published frame, current while undirtied", async () => {
+  const { f, host, results, hooks, receipt, commit } = receiptHost();
+  host.show();
+  await settle();
+  assert.equal(receipt(), undefined, "no receipt before the first publish");
+  f.frame(10);
+  assert.equal(receipt(), results.at(-1), "the published frame");
+  assert.equal(f.frames.size, 0);
+
+  // A quiet commit keeps the receipt and schedules nothing.
+  commit(false);
+  assert.equal(f.frames.size, 0, "quiet commit adds no frame");
+  assert.equal(receipt(), results.at(-1));
+  // Any other commit invalidates: no receipt until the next publish.
+  for (const outcome of [undefined, true, 0]) {
+    commit(outcome);
+    assert.equal(f.frames.size, 1, `commit ${outcome} redraws`);
+    assert.equal(receipt(), undefined, `commit ${outcome} voids the receipt`);
+    f.frame(20);
+    assert.equal(receipt(), results.at(-1));
+  }
+
+  // A quiet commit keeps pending dirty work.
+  host.theme("dark");
+  assert.equal(receipt(), undefined, "an invalidation voids the receipt");
+  commit(false);
+  assert.equal(f.frames.size, 1, "the theme redraw is kept");
+  f.frame(30);
+  assert.equal(receipt(), results.at(-1));
+
+  // Detached and frozen surfaces show nothing current.
+  f.notify({ visible: false });
+  assert.equal(receipt(), undefined, "a detached surface");
+  f.notify({ visible: true });
+  f.frame(40);
+  host.freeze();
+  assert.equal(receipt(), undefined, "a frozen surface");
+  host.thaw();
+  f.frame(50);
+  const published = results.at(-1);
+  assert.equal(receipt(), published);
+
+  // A superseded frame evaluates but never publishes, so it is no receipt.
+  f.notify({ width: 120 });
+  hooks.evaluate = () => {
+    hooks.evaluate = undefined;
+    host.theme("light");
+  };
+  f.frame(60);
+  const superseded = results.at(-1);
+  assert.equal(receipt(), undefined, "superseded frame");
+  f.frame(70);
+  assert.notEqual(receipt(), superseded);
+  assert.equal(receipt(), results.at(-1));
+  assert.notEqual(results.at(-1), published);
+  host.destroy();
+  assert.equal(receipt(), "inactive");
 });

@@ -23,6 +23,7 @@ import {
   type ActivationStatus,
   type Cancel,
   type CleanupDiagnostics,
+  type Commit,
   type Context,
   type DiagnosticSummary,
   type Platform,
@@ -143,7 +144,8 @@ const transact = uncurry(ActivationHost.prototype.transact) as <T>(
     ticks: number,
     preference: string | undefined,
     pose: SampleTransitionPose | undefined,
-  ) => readonly [T, (Cancel | undefined)?],
+    presented: Evaluated | undefined,
+  ) => readonly [T, (Commit | undefined)?],
 ) => Transaction<T>;
 const min = Math.min;
 const maxSafeInteger = Number.MAX_SAFE_INTEGER;
@@ -252,7 +254,13 @@ type Backend =
     >);
 
 type StageFrame = (context: Context) => string;
-type Evaluated = { status: "success"; running?: boolean; admit(): StageFrame };
+type Evaluated = {
+  status: "success";
+  running?: boolean;
+  /** The camera intent this frame shows at its final pose, if any. */
+  settled?: Intent | undefined;
+  admit(): StageFrame;
+};
 
 /**
  * Activation-local camera intent (M2): an exact held pose, or a finite
@@ -335,6 +343,11 @@ export function runtimeLoader(
       : intent;
   const unfinished = (ticks: number) =>
     intent?.kind === "segment" && ticks - intent.t0 < intent.durationUs;
+  // A frame either runs the segment or shows the intent's final pose.
+  const progress = (ticks: number) => {
+    const running = unfinished(ticks);
+    return { running, settled: running ? undefined : intent };
+  };
 
   const host = new ActivationHost<Backend, StageFrame, Evaluated>(
     { ...platform, surface: () => platform.surface(config) },
@@ -460,7 +473,7 @@ export function runtimeLoader(
                 view.zoom;
               return {
                 status: "success",
-                running: unfinished(ticks),
+                ...progress(ticks),
                 admit() {
                   const frame = ownCatalogFrame(result.frame, current);
                   return (context) => prepareCatalog(frame, zoom, context);
@@ -525,7 +538,7 @@ export function runtimeLoader(
             }
             return {
               status: "success",
-              running: unfinished(ticks),
+              ...progress(ticks),
               admit() {
                 const frame = ownOrbitFrame(result.frame, geometry);
                 return (context) => prepare(frame, context);
@@ -651,23 +664,33 @@ export function runtimeLoader(
       throw new NativeError("Camera pose evaluation failed");
     return result.pose;
   };
-  // Commits a hold unless the same exact pose is already held.
-  const hold = (pose: CameraPoseSnapshot): Cancel | undefined =>
-    intent?.kind === "held" && same(intent.pose, pose)
-      ? undefined
-      : () => {
-          intent = freeze({ kind: "held", pose });
-        };
+  // Commits a hold unless the same exact pose is already held. Holding the
+  // target of a finished segment whose final pose is presented clears the
+  // segment without a redraw; any other hold invalidates pending work.
+  const hold = (
+    pose: CameraPoseSnapshot,
+    presented: Evaluated | undefined,
+  ): Commit | undefined => {
+    if (intent?.kind === "held" && same(intent.pose, pose)) return undefined;
+    const shown =
+      intent?.kind === "segment" &&
+      presented?.settled === intent &&
+      same(intent.target, pose);
+    return () => {
+      intent = freeze({ kind: "held", pose });
+      return !shown;
+    };
+  };
   const commandHandle: CameraLoader = {
     ...handle,
     transitionCamera(input: unknown) {
       spatial();
       const { target, durationUs, easing } = admitCommand(input);
       const accepted = settle(
-        transact(host, (ticks, preference, pose) => {
+        transact(host, (ticks, preference, pose, presented) => {
           // M3 rows 2 and 3: the target applies now; no sample or deadline.
           if (!durationUs || (preference && preference !== "full"))
-            return [true, hold(target)];
+            return [true, hold(target, presented)];
           // Row 4: an exact scheduled duplicate keeps origin and deadline.
           if (
             intent?.kind === "segment" &&
@@ -679,7 +702,7 @@ export function runtimeLoader(
             return [true];
           const origin = sampleBase(ticks, pose);
           // Row 5: the target equals the complete current sample.
-          if (same(origin, target)) return [true, hold(origin)];
+          if (same(origin, target)) return [true, hold(origin, presented)];
           // Row 6: a new segment needs a representable deadline.
           if (durationUs > maxSafeInteger - ticks) return [undefined];
           return [
@@ -705,11 +728,11 @@ export function runtimeLoader(
     holdCamera() {
       spatial();
       const value = settle(
-        transact(host, (ticks, _, pose) => {
+        transact(host, (ticks, _, pose, presented) => {
           const sample = sampleBase(ticks, pose);
           return [
             sample,
-            intent?.kind === "segment" ? hold(sample) : undefined,
+            intent?.kind === "segment" ? hold(sample, presented) : undefined,
           ];
         }),
         null,

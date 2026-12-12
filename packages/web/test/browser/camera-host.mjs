@@ -600,6 +600,233 @@ async function deadlines() {
   console.log("8F-2 M3 row 6 deadline overflow and boundary bypasses passed");
 }
 
+// R1-F01: a hold of a finished segment distinguishes logical completion (the
+// deadline passed) from presentation completion (a published frame shows the
+// exact target). A presented terminal is held without any redraw; an
+// unpresented one is drawn exactly once; pending work is kept.
+async function terminalHold() {
+  const target = [1, 0, 0, 0];
+  const other = [identity, 0.5];
+  // A still preset presents the terminal, then has nothing scheduled.
+  const presented = async () => {
+    const h = await shown(staticWave);
+    h.draw(0);
+    h.move(target, 1, 300);
+    for (let ms = 100; h.f.frames.size; ms += 100) h.draw(ms);
+    return h;
+  };
+  // An operation that keeps the presented pose: no wake, timer, commit or
+  // Wasm call; one guarded clock read each for it and the check.
+  const quietly = (h, operation, label, [orientation, zoom] = [target, 1]) => {
+    const mark = h.record.log.length;
+    const commits = h.f.commits.length;
+    const reads = h.f.clockReads.length;
+    const value = operation();
+    exactPose(h.pose(), orientation, zoom, `${label}: exact pose`);
+    assert.equal(h.f.frames.size, 0, `${label}: no redraw`);
+    assert.equal(h.f.timers.size, 0, `${label}: no timer`);
+    assert.equal(h.f.commits.length, commits, `${label}: nothing published`);
+    assert.equal(evaluating(h.record.log.slice(mark)).length, 0, label);
+    assert.equal(h.f.clockReads.length - reads, 2, `${label}: guarded reads`);
+    return value;
+  };
+  const hold = (h, label, pose) =>
+    quietly(h, () => h.loader.holdCamera(), label, pose);
+  // Exactly one frame is pending; it draws `expected` and nothing follows.
+  const drawsOnce = (h, ms, expected, label) => {
+    assert.equal(h.f.frames.size, 1, `${label}: one pending frame`);
+    assert.equal(h.draw(ms), expected, `${label}: drawn`);
+    assert.equal(h.f.frames.size, 0, `${label}: nothing follows`);
+  };
+  // Independent reference stagings of the two exact poses.
+  const reference = async (orientation, zoom, width = 160) => {
+    const r = await shown(staticWave);
+    r.draw(0);
+    if (width !== 160) {
+      r.f.notify({ width });
+      r.draw(50);
+    }
+    r.move(orientation, zoom, 0);
+    const commit = r.draw(100);
+    r.loader.destroy();
+    return commit;
+  };
+  const terminal = await reference(target, 1);
+  const otherCommit = await reference(...other);
+  const narrow = await reference(target, 1, 120);
+
+  // Completed and presented: exact identity, repeated holds, later reads and
+  // the next finite origin.
+  let h = await presented();
+  assert.equal(h.f.commits.at(-1), terminal, "terminal presented");
+  const held = hold(h, "presented");
+  exactPose(held, target, 1, "returned terminal");
+  held.orientation[0] = 7;
+  hold(h, "repeated hold");
+  hold(h, "repeated hold twice");
+  h.f.time(60_000);
+  hold(h, "much later");
+  assert.equal(h.move(qX(90), 1, 300), true);
+  h.f.time(60_150);
+  closePose(h.pose(), qX(135), 1, "next origin is the held terminal");
+  h.loader.destroy();
+
+  // Rows 2 and 5 at the presented target share the receipt; a different
+  // immediate target is drawn once.
+  h = await presented();
+  quietly(h, () => h.move(target, 1, 300), "row 5 at the presented target");
+  quietly(h, () => h.move(target, 1, 0), "row 2 at the presented target");
+  h.loader.destroy();
+  h = await presented();
+  assert.equal(h.move(...other, 0), true);
+  drawsOnce(h, 400, otherCommit, "different immediate target");
+  hold(h, "held immediate target", other);
+  h.loader.destroy();
+
+  // Pending dirty work is kept: a resize before the hold still draws once.
+  h = await presented();
+  h.f.notify({ width: 120 });
+  h.loader.holdCamera();
+  drawsOnce(h, 400, narrow, "resize pending at the hold");
+  hold(h, "after the resize");
+  h.loader.destroy();
+
+  // Completed but not presented: the deadline passed with the running wake
+  // pending; holds keep that single wake, which draws the exact terminal.
+  h = await shown(staticWave);
+  h.draw(0);
+  h.move(target, 1, 300);
+  h.draw(100);
+  h.f.time(400);
+  exactPose(h.loader.holdCamera(), target, 1, "unpresented terminal");
+  exactPose(h.loader.holdCamera(), target, 1, "repeated unpresented hold");
+  drawsOnce(h, 400, terminal, "unpresented terminal");
+  hold(h, "presented after the hold");
+  h.loader.destroy();
+
+  // Superseded presentation: the receipt of segment A cannot satisfy a
+  // newer segment B that finished without a frame.
+  h = await presented();
+  assert.equal(h.move(...other, 300), true);
+  h.f.time(1_000);
+  exactPose(h.loader.holdCamera(), ...other, "superseding terminal");
+  drawsOnce(h, 1_000, otherCommit, "superseding terminal");
+  hold(h, "superseding terminal presented", other);
+  h.loader.destroy();
+
+  // Hidden document: the detached surface is redrawn once on restore.
+  h = await presented();
+  h.f.notify({ visible: false });
+  assert.equal(h.loader.getState().status, "suspended");
+  exactPose(h.loader.holdCamera(), target, 1, "hidden hold");
+  assert.equal(h.f.frames.size, 0, "hidden: nothing scheduled");
+  h.f.notify({ visible: true });
+  drawsOnce(h, 500, terminal, "visible again");
+  hold(h, "after the hidden restore");
+  h.loader.destroy();
+
+  // Zero size: the deadline passes without any frame; restore draws once.
+  h = await shown(staticWave);
+  h.draw(0);
+  h.move(target, 1, 300);
+  h.draw(100);
+  h.f.notify({ width: 0 });
+  h.f.time(900);
+  exactPose(h.loader.holdCamera(), target, 1, "zero-size hold");
+  assert.equal(h.f.frames.size, 0, "zero size: nothing scheduled");
+  h.f.notify({ width: 160 });
+  drawsOnce(h, 1_000, terminal, "zero-size restore");
+  hold(h, "after the zero-size restore");
+  h.loader.destroy();
+
+  // Paused: the pause redraw presents the terminal, then a hold is quiet; an
+  // interior paused hold is drawn once and resume adds one frame only.
+  h = await presented();
+  h.loader.pause();
+  drawsOnce(h, 500, terminal, "pause redraw");
+  hold(h, "paused presented");
+  h.loader.resume();
+  drawsOnce(h, 600, terminal, "resume redraw");
+  h.loader.destroy();
+  h = await shown(staticWave);
+  h.draw(0);
+  h.move(target, 1, 300);
+  h.draw(100);
+  h.loader.pause();
+  const paused = h.draw(150);
+  const interior = h.pose();
+  assert.ok(samePose(h.loader.holdCamera(), interior), "paused interior hold");
+  assert.equal(h.f.frames.size, 1, "interior hold draws");
+  assert.equal(h.draw(200), paused, "interior hold staging");
+  assert.equal(h.f.frames.size, 0);
+  assert.ok(samePose(h.loader.holdCamera(), interior));
+  assert.equal(h.f.frames.size, 0, "repeated paused hold");
+  h.loader.resume();
+  assert.equal(h.draw(5_000), paused, "resume keeps the hold");
+  assert.equal(h.f.frames.size, 0);
+  h.loader.destroy();
+
+  // BFCache: a frozen hold schedules nothing; thaw redraws once; a deadline
+  // passing after restore is drawn by the single pending wake.
+  h = await presented();
+  h.hooks().freeze();
+  exactPose(h.loader.holdCamera(), target, 1, "frozen hold");
+  assert.equal(h.f.frames.size, 0, "frozen: nothing scheduled");
+  h.f.time(30_000);
+  h.hooks().thaw();
+  drawsOnce(h, 30_000, terminal, "thaw redraw");
+  hold(h, "after restore");
+  h.loader.destroy();
+  h = await shown(staticWave);
+  h.draw(0);
+  h.move(target, 1, 300);
+  h.draw(100);
+  h.hooks().freeze();
+  h.f.time(30_000);
+  h.hooks().thaw();
+  h.f.time(30_400);
+  exactPose(h.loader.holdCamera(), target, 1, "restored unpresented");
+  drawsOnce(h, 30_400, terminal, "restored terminal");
+  hold(h, "restored terminal presented");
+  h.loader.destroy();
+
+  // Independent object and periodic camera motion: a quiet hold leaves every
+  // later frame bit-identical, with one wake and one evaluating call per
+  // frame; only the base argument changes, from the finished segment to the
+  // held pose, so the segment is cleared.
+  const animated = {
+    preset: "crystal",
+    camera: {
+      yawDeg: 0,
+      pitchDeg: 0,
+      rollDeg: 0,
+      motion: { type: "orbit", axis: [0, 1, 0] },
+    },
+  };
+  const runs = [];
+  for (const holding of [false, true]) {
+    const a = await shown(animated);
+    a.draw(0);
+    a.move(target, 1, 200);
+    for (let ms = 50; ms <= 800; ms += 50) {
+      if (holding && ms === 400) {
+        exactPose(a.loader.holdCamera(), target, 1, "animated hold");
+        assert.equal(a.f.frames.size, 1, "one recurring wake");
+      }
+      a.draw(ms);
+    }
+    runs.push({ commits: a.f.commits, log: evaluating(a.record.log) });
+    a.loader.destroy();
+  }
+  assert.deepEqual(runs[1].commits, runs[0].commits, "animated frames");
+  const names = ({ log }) => log.map(([name]) => name);
+  assert.deepEqual(names(runs[1]), names(runs[0]), "animated Wasm calls");
+  assert.notDeepEqual(runs[1].log, runs[0].log, "the held base replaced it");
+  console.log(
+    "8F-2-R1 F01 terminal hold: presented, unpresented, repeated, superseded, suspended, paused, BFCache and motion passed",
+  );
+}
+
 async function lifecycle() {
   // Hidden and failed reads use the configured adapter without clock or Wasm.
   const config = {
@@ -813,6 +1040,7 @@ export async function verifyCameraHost(path = runtimeWasm) {
   await retargetAndHold();
   await playbackIndependence();
   await deadlines();
+  await terminalHold();
   await lifecycle();
   await preference();
   await bfcache();

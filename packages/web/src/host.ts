@@ -190,6 +190,12 @@ export type Transaction<T> =
   | "clock"
   | "evaluation";
 
+/**
+ * A camera intent change. `false` reports that the published frame already
+ * shows its result, so pending work is neither invalidated nor added.
+ */
+export type Commit = () => unknown;
+
 interface Generation<Frame, Success> {
   readonly id: symbol;
   readonly receipt: Request;
@@ -206,6 +212,8 @@ interface Generation<Frame, Success> {
   received: boolean;
   /** An unfinished camera transition at the last published frame. */
   running: boolean;
+  /** The result of the last published frame; current while not dirty. */
+  presented: Success | undefined;
   requestedAt: number | undefined;
   frame: Token | undefined;
   timer: Token | undefined;
@@ -398,6 +406,7 @@ export class ActivationHost<
       submitted: false,
       received: false,
       running: false,
+      presented: undefined,
       requestedAt: undefined,
       frame: undefined,
       timer: undefined,
@@ -457,17 +466,20 @@ export class ActivationHost<
   /**
    * F03: one bounded synchronous camera transaction or read. `run` computes
    * from one guarded tick (zero before the first submission, without a clock
-   * read), the observed preference and the established pose sampler, and
-   * returns its value with an optional commit; it never acts itself. Currency
-   * is rechecked after the clock and evaluator calls, before any commit or
-   * failure. Only a commit invalidates pending work.
+   * read), the observed preference, the established pose sampler and the
+   * presentation receipt: the result of the last published frame while the
+   * surface still shows it, with no invalidation since. It returns its value
+   * with an optional commit and never acts itself. Currency is rechecked
+   * after the clock and evaluator calls, before any commit or failure. Only
+   * a commit that changes presentation invalidates pending work.
    */
   transact<T>(
     run: (
       ticks: number,
       preference: Signals["preference"] | undefined,
       pose: SampleTransitionPose | undefined,
-    ) => readonly [T, (Cancel | undefined)?],
+      presented: Success | undefined,
+    ) => readonly [T, (Commit | undefined)?],
   ): Transaction<T> {
     const platform = this.#platform;
     const g = this.#active;
@@ -475,7 +487,7 @@ export class ActivationHost<
     const revision = g.revision;
     const current = () => this.#active === g && g.revision === revision;
     let clock = true;
-    let result: readonly [T, (Cancel | undefined)?];
+    let result: readonly [T, (Commit | undefined)?];
     try {
       const ticks = g.timeline.established
         ? g.timeline.tick(this.#now(platform))
@@ -486,6 +498,7 @@ export class ActivationHost<
         ticks,
         g.received ? g.signals.preference : undefined,
         g.session?.pose,
+        g.submitted && !g.dirty ? g.presented : undefined,
       );
     } catch (cause) {
       if (!current()) return "stale";
@@ -499,10 +512,7 @@ export class ActivationHost<
     }
     if (!current()) return "stale";
     const commit = result[1];
-    if (commit) {
-      commit();
-      this.#invalidate(g);
-    }
+    if (commit && commit() !== false) this.#invalidate(g);
     return { value: result[0] };
   }
 
@@ -910,6 +920,7 @@ export class ActivationHost<
           owned.publish(staging);
           g.submitted = true;
           g.running = result.running === true;
+          g.presented = result;
           commitTimeline(g.timeline, now);
           g.dirty = false;
         } finally {
