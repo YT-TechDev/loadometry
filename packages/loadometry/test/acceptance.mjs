@@ -13,6 +13,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { cameraChecks } from "./camera.mjs";
+import { cameraLifecycleChecks } from "./camera-lifecycle.mjs";
 import { expect, open, presets, recorder, screenshotInk } from "./common.mjs";
 import { iframeItems } from "./iframe.mjs";
 import { extracted, requireWeb } from "./package.mjs";
@@ -862,6 +863,7 @@ async function run() {
             await capabilityChecks(check, context, origin);
             await revocationChecks(check, context, origin);
           }
+          if (!r1Only) await cameraLifecycleChecks(check, context, origin);
           await importChecks(check, context, origin);
           await wakeRevocationChecks(check, context, origin);
         }
