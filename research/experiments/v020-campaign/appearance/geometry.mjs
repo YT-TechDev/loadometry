@@ -1,6 +1,6 @@
 import {defaultsFor, spatialFrame} from "../../creative-lab/dist/geometry.mjs";
-const view = 200, focal = 55, cameraZ = 5.7;
-function project([x,y,z]) {
+export const view = 200, focal = 55, cameraZ = 5.7;
+export function project([x,y,z]) {
   const factor = focal * cameraZ / (cameraZ - z);
   return [view/2 + x*factor, view/2 - y*factor, factor];
 }
@@ -20,8 +20,9 @@ export function labFrame(preset, phase, size) {
   const settings = defaultsFor(preset);
   return spatialFrame(preset, {progress:phase}, settings, settings, size <= 48);
 }
-function waveFaces(frame) {
-  return frame.faces.filter(face => dot(face.normal, [-face.center[0],-face.center[1],cameraZ-face.center[2]]) > 0)
+export function waveFaces(frame) {
+  return frame.faces.map((face,id) => ({...face,id}))
+    .filter(face => dot(face.normal, [-face.center[0],-face.center[1],cameraZ-face.center[2]]) > 0)
     .map(face => ({...face, projected:face.points.map(project)}))
     .sort((a,b) => a.center[2] - b.center[2]);
 }
@@ -48,35 +49,6 @@ export function renderRefinement(preset, parent, phase, size) {
   }
   parent.replaceChildren(root);
   return root;
-}
-function strictlyInside(points,x,y) {
-  const edges = points.map(([a,b],i) => {
-    const [c,d] = points[(i+1)%points.length];
-    return ((c-a)*(y-b)-(d-b)*(x-a))/Math.hypot(c-a,d-b);
-  });
-  // Exclude edges to avoid antialias and tie claims.
-  return edges.every(v=>v>0.01)||edges.every(v=>v< -0.01);
-}
-export function inspectWave(phase,size) {
-  const frame = labFrame("wave",phase,size);
-  const faces = waveFaces(frame);
-  let overlap = 0, mismatch = 0, reversedMismatch = 0;
-  for (let row=0; row<size; row++) for (let column=0; column<size; column++) {
-    const x=(column+0.5)*view/size, y=(row+0.5)*view/size;
-    const hit=faces.flatMap((face,id) => {
-      if (!strictlyInside(face.projected,x,y)) return [];
-      const ray=[(x-view/2)/focal,-(y-view/2)/focal,-1];
-      const t=dot(face.normal,[face.center[0],face.center[1],face.center[2]-cameraZ])/dot(face.normal,ray);
-      return [{id,t}];
-    });
-    if (hit.length<2) continue;
-    const sorted=[...hit].sort((a,b)=>a.t-b.t);
-    if (sorted[1].t-sorted[0].t<1e-9) continue;
-    overlap++;
-    mismatch += Number(sorted[0].id!==hit.at(-1).id);
-    reversedMismatch += Number(sorted[0].id!==hit[0].id);
-  }
-  return {phase,size,boxes:frame.faces.length/6,faces:faces.length,overlap,mismatch,reversedMismatch};
 }
 export function geometryBounds() {
   const result=[];

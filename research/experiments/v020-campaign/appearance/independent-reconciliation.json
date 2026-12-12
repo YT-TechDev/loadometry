@@ -1,0 +1,19 @@
+{
+  "independentArchiveSHA256": "6643f12bcf8c12bd4fe65efe5acc7f28a8ce43af12740acee2d3f8da71eb3e14",
+  "independentMarkdownSHA256": "a5d3b0dfcac6a91636315f07c0859e5da7f08691215add255212c6d607feab41",
+  "independentResultsSHA256": "6c5b3a72830a4b44c51c4aa4f219ebeecc43e3a98847ad0336d7e4a552dabff6",
+  "independentConditionsMatched": 40,
+  "priorDepthRowsMatched": 40,
+  "unaffectedBoundsRowsMatched": 10,
+  "matchedRawOverlapSamples": 59688,
+  "maxRayParameterAbsoluteDifference": 9.769962616701378e-15,
+  "maxOuterEdgeMarginAbsoluteDifference": 2.8380076066980564e-14,
+  "independentRoundedPathCheck": {
+    "edgeOverlap": 29,
+    "roundedDiff": 12,
+    "cleanDiff": 0,
+    "fullDiff": 0,
+    "fullRoundedDiff": 0
+  },
+  "independentExecutableNotRun": true
+}
