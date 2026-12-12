@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {derive,mix,sizes} from "./appearance.mjs";
+import {geometryBounds,inspectWave} from "./geometry.mjs";
+assert.deepEqual(derive("#007DA8",1),["#007da8"]);
+assert.deepEqual(derive("#808080",3),["#434343","#808080","#cacaca"]);
+assert.throws(()=>derive("transparent",3),TypeError);
+assert.throws(()=>derive("#abcd0000",3),TypeError);
+assert.equal(mix("#000000","#ffffff",0.5),"#808080");
+assert.throws(()=>mix("#000000","#ffffff",NaN),RangeError);
+const bounds=geometryBounds();
+for(const row of bounds) assert(row.min>0&&row.max<200,JSON.stringify(row));
+const depth=sizes.flatMap(size=>[0,0.125,0.25,0.375,0.5,0.625,0.75,0.875].map(phase=>inspectWave(phase,size)));
+assert(depth.some(row=>row.reversedMismatch>0),"Negative order control must detect differences");
+console.log(JSON.stringify({bounds,depth},null,2));
