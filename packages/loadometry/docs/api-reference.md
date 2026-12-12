@@ -4,10 +4,11 @@ Public API of the installed [Loadometry package](../package.json). [Exact TypeSc
 
 ## Module and options
 
-The three named runtime exports have these declarations:
+The four named runtime exports have these declarations:
 
 ```ts
 function createLoader(options: LoaderOptions): Loader;
+function createCameraLoader(options: LoaderOptions): CameraLoader;
 function normalizeConfig(config: unknown): NormalizedMotionConfig;
 class LoaderError extends Error {
   constructor(code: LoaderErrorCode, message: string);
@@ -46,6 +47,20 @@ A different preset or a different `count` for Orbit, Helix, Wave or Particle is 
 
 Call `destroy()` on teardown. A disconnected container retires its handle. Document identity loss or unloading without entering the back/forward cache revokes the enrollment. After destruction or revocation, the three getters, `hide()` and `destroy()` remain usable. The other methods throw `destroyed`. The application owns the container, layout and accessible meaning. The loader owns its decorative closed-shadow mount and activation resources.
 
+## Camera commands
+
+`createCameraLoader` takes the same options, runs the same checks and returns a frozen `CameraLoader`: every `Loader` method plus three camera methods. `createLoader` is unchanged; switch only callers that need camera control.
+
+| Signature | Behavior |
+| --- | --- |
+| `transitionCamera(command: CameraTransition): boolean` | `command` is `{ target: { orientation, zoom }, durationMs, easing? }`. `orientation` is a nonzero XYZW quaternion (normalized on admission), `zoom` is in [0.25, 1], `durationMs` is an integer in [0, 60000] and `easing` defaults to `linear`. `0` applies the target immediately; otherwise the camera moves from its current base pose and a new command retargets. Returns `true` when accepted and `false` when hidden, failed or superseded |
+| `holdCamera(): CameraPose \| null` | Stops a transition at the current pose and returns that pose; `null` when hidden, failed or superseded |
+| `getCameraPose(): CameraPose` | Current base pose. Hidden and failed loaders return the configured camera as a quaternion without starting any work |
+
+Camera state belongs to the current activation and is not configuration: `getConfig()` and `getState()` never contain it. `hide()`, a change of `yawDeg`, `pitchDeg`, `rollDeg` or `zoom`, a structural update, failure and `destroy()` discard it; an equal-value `configure()` (for example a fresh React object) keeps it. With reduced or unknown motion preference a finite transition applies its target at once. Object and periodic camera motion continue during commands. Block rejects camera methods with `unsupported-config`.
+
+Returned poses are detached copies. A returned orientation is valid input, but a new command normalizes it again and may not reproduce its exact bits; near a half-turn it can choose the other rotation branch. Use `holdCamera()` to keep the exact current pose. The library provides no gestures or inertia: map input in the application, for example hold on drag start and send `durationMs: 0` poses while dragging.
+
 ## State and errors
 
 `LoaderState` contains `status: LoaderStatus`, `paused: boolean` and optional `error: { code: LoaderFailureCode; message: string }`.
@@ -63,12 +78,12 @@ Read `getState()` to observe activation failures. `LoaderFailureCode` is `invali
 
 | `LoaderErrorCode` | Where to look |
 | --- | --- |
-| `invalid-config` | Shape, unknown key, wrong type or numeric domain, including Orbit spacing |
-| `unsupported-config` | Unsupported preset or configuration version, Block camera, material override, unsupported camera path or non-closing repeat |
+| `invalid-config` | Shape, unknown key, wrong type or numeric domain, including Orbit spacing and camera commands |
+| `unsupported-config` | Unsupported preset or configuration version, Block camera or camera command, material override, unsupported camera path or non-closing repeat |
 | `unsupported-environment` | Creation outside the browser, missing capability, or failed/revoked enrollment |
 | `invalid-container` | Invalid, foreign or already-owned element at creation, or loss reported in state |
 | `initialization` | Unexpected creation failure or activation initialization failure (including Wasm blocked by CSP) |
-| `evaluation`, `presentation`, `clock` | Activation failure reported in state |
+| `evaluation`, `presentation`, `clock` | Activation failure reported in state. Camera methods also throw `clock` or `evaluation` for the fault that fails the activation, `clock` for an unrepresentable transition deadline, and `evaluation` from `getCameraPose()` when superseded during the call |
 | `destroyed` | Operation that requires a live handle |
 
 Direct construction takes `new LoaderError(code, message)` with a listed `LoaderErrorCode` and a primitive string. It sets `name` to `"LoaderError"`, preserves the supplied `message` and exposes `code` as an enumerable, non-writable, non-configurable own property. A missing or invalid argument throws a native `TypeError` without coercion. The inherited Error-style constructor is no longer supported.
