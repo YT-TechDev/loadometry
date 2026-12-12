@@ -292,6 +292,111 @@ test("Wasm failures map to categories and malformed results throw", () => {
   );
 });
 
+/**
+ * The common result path of all three binders: run `base` against a fake
+ * module returning `pose`. Held bases have no pose-only sampler.
+ */
+function bindings(base, pose) {
+  const view = { base, motion: fixed, raw: 0n };
+  const runs = [
+    () =>
+      bindOrbitTransition({}, fake({ pose, frame: [0, 0, 1] }).readers)(
+        { count: 1, radius: 1, size: 0.25 },
+        { kind: "direct", phase: 0 },
+        view,
+      ),
+    () =>
+      bindCatalogTransition(
+        {},
+        fake({ pose, frame: [2, 1, 0, 0.1, 0.2, 0.3, 0.04, 0.05] }).readers,
+      )(
+        { preset: "wave", object: { count: 2, amplitude: 1, wavelength: 4 } },
+        { kind: "direct", phase: 0 },
+        view,
+      ),
+  ];
+  if (base.kind === "segment")
+    runs.push(() => bindTransitionPose({}, fake({ pose }).readers)(base));
+  return runs;
+}
+
+const accepts = (base, pose) => {
+  for (const run of bindings(base, pose)) {
+    const result = run();
+    assert.equal(result.status, "success");
+    assert.ok(sameBits([...result.pose.orientation, result.pose.zoom], pose));
+  }
+};
+const rejects = (base, pose, pattern) => {
+  for (const run of bindings(base, pose)) assert.throws(run, pattern);
+};
+
+test("pose results satisfy the M1 unit, canonical and signed-zero invariants", () => {
+  // Interior sample: no exact-copy obligation, only the pose invariants.
+  const bound = 2 ** -46;
+  for (const pose of [
+    [0.5, 0.5, 0.5, 0.5, 0.625],
+    [1, 0, 0, 0, 0.5],
+    [0, 0.6, 0.8, 0, 0.5],
+    [0, 0, 1, 0, 0.5],
+    [0, 0, 0, 1 - bound, 0.5],
+    [2 ** -23, 0, 0, 1, 0.5],
+  ])
+    accepts(segment, pose);
+  for (const pose of [
+    [0.5, 0, 0, 0, 0.5],
+    [0, 0, 0, 0.5, 0.5],
+    [0, 0, 0, 1 - bound - 2 ** -53, 0.5],
+    [2 ** -22, 0, 0, 1, 0.5],
+    [0, 0, 0, -1, 0.5],
+    [-1, 0, 0, 0, 0.5],
+    [0, -0.6, 0.8, 0, 0.5],
+    [0, 0, -1, 0, 0.5],
+    [-0, 0, 0, 1, 0.5],
+    [0, -0, 0, 1, 0.5],
+    [0, 0, -0, 1, 0.5],
+    [1, 0, 0, -0, 0.5],
+  ])
+    rejects(segment, pose, /camera pose result/);
+});
+
+test("stored poses come back as exact component copies", () => {
+  const start = { orientation: [0, 0.6, 0, 0.8], zoom: 0.75 };
+  const target = { orientation: [1, 0, 0, 0], zoom: 0.25 };
+  const ends = { ...segment, start, target, durationUs: 1000 };
+  const copy = ({ orientation, zoom }) => [...orientation, zoom];
+
+  const held = { kind: "held", pose: start };
+  accepts(held, copy(start));
+  for (const pose of [copy(target), [0, 0.6, 0, 0.8, 0.5]])
+    rejects(held, pose, /held pose result/);
+  // Numeric equality would accept +0 for a stored -0.
+  rejects(
+    { kind: "held", pose: { orientation: [-0, 0, 0, 1], zoom: 1 } },
+    [0, 0, 0, 1, 1],
+    /held pose result/,
+  );
+
+  const first = { ...ends, elapsedUs: 0 };
+  accepts(first, copy(start));
+  for (const pose of [copy(target), [0, 0.6, 0, 0.8, 0.5]])
+    rejects(first, pose, /endpoint pose result/);
+  for (const elapsedUs of [1000, 5000]) {
+    const last = { ...ends, elapsedUs };
+    accepts(last, copy(target));
+    for (const pose of [copy(start), [1, 0, 0, 0, 0.5]])
+      rejects(last, pose, /endpoint pose result/);
+  }
+  // Zero duration has no interior: elapsed 0 already returns the target.
+  for (const elapsedUs of [0, 7]) {
+    const zero = { ...ends, durationUs: 0, elapsedUs };
+    accepts(zero, copy(target));
+    rejects(zero, copy(start), /endpoint pose result/);
+  }
+  // A running interior may return any valid pose, including either endpoint.
+  accepts({ ...ends, elapsedUs: 500 }, copy(start));
+});
+
 test("binders require their private exports", () => {
   const { exports, readers } = fake();
   delete exports.orbit_transition;

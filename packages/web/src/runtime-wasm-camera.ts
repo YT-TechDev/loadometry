@@ -37,6 +37,7 @@ const toBigInt = BigInt;
 const isInteger = Number.isInteger;
 const isSafeInteger = Number.isSafeInteger;
 const finite = Number.isFinite;
+const sqrt = Math.sqrt;
 const applyFunction = Reflect.apply;
 
 /** Pose and segment scalars shared by the private command-path exports. */
@@ -269,13 +270,31 @@ function argumentList(
   return list;
 }
 
+/** Finite, in [-1, 1] and not negative zero. */
 const unitComponent = (value: number) =>
-  finite(value) && value >= -1 && value <= 1;
+  finite(value) && value >= -1 && value <= 1 && (value !== 0 || 1 / value > 0);
 
-/** Copies and validates the sampled pose record; corrupted output throws. */
+/** SameValue for finite numbers: identical binary64 bits, signed zero included. */
+const same = (a: number, b: number) => a === b && (a !== 0 || 1 / a === 1 / b);
+
+/** The accepted M1 unit-norm qualification bound, |‖q‖ − 1| ≤ 2^-46. */
+const normBound = 2 ** -46;
+
+/** The stored pose Core must return as an exact copy, if any. */
+function storedPose(base: BaseSample): CameraPoseSnapshot | undefined {
+  if (base.kind === "held") return base.pose;
+  // Zero duration has no interior and also returns the target at elapsed 0.
+  if (base.elapsedUs >= base.durationUs) return base.target;
+  return base.elapsedUs === 0 ? base.start : undefined;
+}
+
+/**
+ * Copies and validates the sampled pose record against the M1 pose
+ * invariants; corrupted output throws and is never repaired.
+ */
 function readPose(
   viewPose: (bytes: number) => DataView,
-  base: BaseSample | undefined,
+  base: BaseSample,
 ): CameraPoseSnapshot {
   const buffer = viewPose(40);
   const x = read(buffer, 0, true);
@@ -283,28 +302,40 @@ function readPose(
   const z = read(buffer, 16, true);
   const w = read(buffer, 24, true);
   const zoom = read(buffer, 32, true);
+  // Ordered binary64 sum as in Core; 1 ± 2^-46 are exact, so the range test
+  // is exactly |norm − 1| ≤ 2^-46 for the computed norm.
+  const norm = sqrt(x * x + y * y + z * z + w * w);
   if (
     !unitComponent(x) ||
     !unitComponent(y) ||
     !unitComponent(z) ||
     !unitComponent(w) ||
-    (x === 0 && y === 0 && z === 0 && w === 0) ||
+    !(norm >= 1 - normBound && norm <= 1 + normBound) ||
+    // Canonical: the first nonzero of (w, x, y, z) is positive.
+    !(
+      w > 0 ||
+      (w === 0 && (x > 0 || (x === 0 && (y > 0 || (y === 0 && z > 0)))))
+    ) ||
     !finite(zoom) ||
     zoom < 0.25 ||
     zoom > 1
   )
     throw new NativeError("Invalid private camera pose result");
-  if (base?.kind === "held") {
-    // A held pose is returned as the exact stored copy.
-    const q = base.pose.orientation;
+  const stored = storedPose(base);
+  if (stored) {
+    const q = stored.orientation;
     if (
-      x !== q[0] ||
-      y !== q[1] ||
-      z !== q[2] ||
-      w !== q[3] ||
-      zoom !== base.pose.zoom
+      !same(x, q[0]) ||
+      !same(y, q[1]) ||
+      !same(z, q[2]) ||
+      !same(w, q[3]) ||
+      !same(zoom, stored.zoom)
     )
-      throw new NativeError("Invalid private held pose result");
+      throw new NativeError(
+        base.kind === "held"
+          ? "Invalid private held pose result"
+          : "Invalid private endpoint pose result",
+      );
   }
   return freeze({ orientation: freeze([x, y, z, w] as const), zoom });
 }
