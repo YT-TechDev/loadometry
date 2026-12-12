@@ -21,6 +21,27 @@ Phase 7B pins the [Playground](playground.md) to published `loadometry@0.1.0` an
 
 The Phase 7C baseline is main `7eb0fbf5f6260a7008049edbfd72be5b213ff841`, tree `fdd8296e9a561118c17820ed7434a0806f74a893`. [Main CI 48830233831](https://github.com/YT-TechDev/loadometry/actions/runs/48830233831) succeeded. Subsequent patch releases follow the [Trusted Publishing procedure](publication-checklist.md#trusted-publishing-for-subsequent-patches) with separate Owner authorizations.
 
+## v0.2.0 — Motion & Customization
+
+The Owner approved the v0.2.0 product direction and responsibility boundaries on 2026-12-12 JST. See [ADR-0010](decisions/ADR-0010-v020-motion-and-customization.md) for the authoritative scope. The milestone emphasizes common capabilities and expressive control rather than expanding the preset catalog. The planning baseline is main `01624057c3693f7d2afcf2a1f3916acba53807bc`, tree `6b3de62b14a0631028ed7f15cb3efd203f6f7a9b`, after [PR #31](https://github.com/YT-TechDev/loadometry/pull/31).
+
+The three pillars are **Motion Control**, **Appearance Control**, and **Developer Experience** (human- and AI-friendly). The existing six presets, SVG/CSS renderer, and zero-runtime-dependency direction remain. New geometries, alternate production renderers, and Native/Mobile implementations are deferred.
+
+### Phase 8 working plan
+
+| Phase | Scope and intended outcome |
+| --- | --- |
+| 8A · Capability Baseline | Record the approved direction; map current public capabilities, gaps, candidate improvements, dependencies and validation cost. Recover relevant Creative Lab assets where available. |
+| 8B · Motion Control | Prototype camera transitions, interpolation and interaction candidates on the existing mathematical foundation. Compare usability and continuity before selecting features. |
+| 8C · Appearance Control | Prototype palette, opacity and shading options within renderer capabilities; assess visual quality and existing-preset refinements. |
+| 8D · Developer Experience | Explore a consistent declarative configuration, typed and machine-readable capabilities, and concise executable integration examples. |
+| 8E · Contract & Architecture | Select features and define mathematical, configuration, compatibility and lifecycle contracts; obtain Owner approval for required amendments. |
+| 8F · Implementation | Implement approved features in small production increments with targeted tests. |
+| 8G · Qualification | Evaluate changed contracts, integration, accessibility, visual quality and performance regressions against the existing measurement foundation. |
+| 8H · Release | Prepare and publish v0.2.0 only with separate Owner authorization under the existing release procedure. |
+
+This is the agreed planning direction, not blanket authorization to execute later phases. Phase boundaries and feature selection remain adjustable based on evidence and Owner decisions. No Phase 8 implementation or qualification is completed by this planning record. The next work item is the 8A capability matrix; historical release and qualification records below remain unchanged.
+
 ## Historical qualification and decisions
 
 **Phase 6C** starts from fixed main `fbb1501fd810eebe1daf6790c0ef5279cfdc9238`, tree `9a110a1f7aaa6e1acef80ad7c6a4adc47f896f8e`. The Owner approved the requirement-level scope when [PR #23](https://github.com/YT-TechDev/loadometry/pull/23) integrated. [Fixed main CI](https://github.com/YT-TechDev/loadometry/actions/runs/48723657275) succeeded. The [qualification report](phase-6c-qualification.md) records controlled-host Strict CSP, two-path reproduction of the private Phase 5E artifact, the mandatory gate dispositions and open decisions. At that stage, production and release were **NOT QUALIFIED** pending the separate release decision and final archive verification.
