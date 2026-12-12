@@ -13,3 +13,5 @@ Read only the applicable contract. Original accepted specifications remain autho
 - [Adoption and development gates](../../research/architecture/adoption-and-development-gates.md): adopted sequencing and historical gates.
 
 The original suffixes and historical status statements are retained. Use the [roadmap](../roadmap.md) for current progress. New contracts and approved amendments belong here. The [API and configuration foundation](../api.md) is Proposed and does not replace these specifications.
+
+- [v0.2.0 contract and architecture](v020-design/README.md): Accepted design under ADR-0011, including camera commands, lifecycle, appearance, API/DX and qualification plan. Active implementation and published contracts remain subject to the approved implementation and qualification gates.

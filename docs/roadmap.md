@@ -35,7 +35,7 @@ The three pillars are **Motion Control**, **Appearance Control**, and **Develope
 | 8B · Motion Control | Prototype camera transitions, interpolation and interaction candidates on the existing mathematical foundation. Compare usability and continuity before selecting features. |
 | 8C · Appearance Control | Prototype palette, opacity and shading options within renderer capabilities; assess visual quality and existing-preset refinements. |
 | 8D · Developer Experience | Explore a consistent declarative configuration, typed and machine-readable capabilities, and concise executable integration examples. |
-| 8E · Contract & Architecture | Select features and define mathematical, configuration, compatibility and lifecycle contracts; obtain Owner approval for required amendments. |
+| 8E · Contract & Architecture | Design qualification complete (8E-5-Q-R1); Owner adopted [ADR-0011](decisions/ADR-0011-v020-contract-architecture.md) on 2026-12-13 JST. Effective upon integration of PR #35. Visual parameters and performance allowances retain their conditional gates. |
 | 8F · Implementation | Implement approved features in small production increments with targeted tests. |
 | 8G · Qualification | Evaluate changed contracts, integration, accessibility, visual quality and performance regressions against the existing measurement foundation. |
 | 8H · Release | Prepare and publish v0.2.0 only with separate Owner authorization under the existing release procedure. |
