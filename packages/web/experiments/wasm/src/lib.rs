@@ -66,9 +66,16 @@ pub extern "C" fn timed(t: i64, d: i64, h: f64, g: f64, easing: u32) -> u32 {
 mod orbit {
     use super::{Failure, RefCell, result, store_pose};
     use loadometry_core::{
-        catalog::{Frame as CatalogFrame, Geometry, evaluate as evaluate_catalog},
+        catalog::{
+            Frame as CatalogFrame, Geometry, evaluate as evaluate_catalog,
+            evaluate_command as evaluate_catalog_command,
+        },
         motion::{CycleSample, Easing, block_pose, track_position as reduce_track},
-        orbit::{Camera, CameraPath, Frame, ObjectSample, evaluate, evaluate_composed},
+        orbit::{
+            Camera, CameraPath, CommandCamera, Frame, ObjectSample, evaluate, evaluate_command,
+            evaluate_composed,
+        },
+        transition::{BasePose, CameraPose, Segment},
     };
 
     thread_local! {
@@ -76,6 +83,9 @@ mod orbit {
         // Two header fields followed by at most 64 six-value mark records
         // or 12 seven-value facet records. No references cross the binding.
         static CATALOG_OUTPUT: RefCell<[f64; 2 + 64 * 6]> = const { RefCell::new([0.0; 2 + 64 * 6]) };
+        // The sampled base pose of the last successful command-path call:
+        // orientation XYZW followed by zoom.
+        static POSE_OUTPUT: RefCell<[f64; 5]> = const { RefCell::new([0.0; 5]) };
     }
 
     fn sample(raw: u64, ping_pong: u32, easing: u32) -> Result<CycleSample, Failure> {
@@ -84,17 +94,121 @@ mod orbit {
             1 => true,
             _ => return Err(Failure::InvalidInput),
         };
-        let easing = match easing {
-            0 => Easing::Linear,
-            1 => Easing::EaseInOutSine,
-            2 => Easing::EaseInOutCubic,
-            _ => return Err(Failure::InvalidInput),
-        };
         Ok(CycleSample {
             raw,
             ping_pong,
-            easing,
+            easing: easing_id(easing)?,
         })
+    }
+
+    fn easing_id(easing: u32) -> Result<Easing, Failure> {
+        match easing {
+            0 => Ok(Easing::Linear),
+            1 => Ok(Easing::EaseInOutSine),
+            2 => Ok(Easing::EaseInOutCubic),
+            _ => Err(Failure::InvalidInput),
+        }
+    }
+
+    fn path(path_id: u32, axis: [f64; 3], angle_deg: f64) -> Result<CameraPath, Failure> {
+        Ok(match path_id {
+            0 => CameraPath::Fixed,
+            1 => CameraPath::Left,
+            2 => CameraPath::Right,
+            3 => CameraPath::Up,
+            4 => CameraPath::Down,
+            5 => CameraPath::DiagonalRight,
+            6 => CameraPath::DiagonalLeft,
+            7 => CameraPath::Swing,
+            8 => CameraPath::Orbit { axis, angle_deg },
+            _ => return Err(Failure::InvalidInput),
+        })
+    }
+
+    /// Tag 0 is a held pose: the target, duration, elapsed and easing fields
+    /// must be zero. Tag 1 is a segment. Endpoints are stored admitted values,
+    /// validated but never normalized again.
+    #[allow(clippy::too_many_arguments)]
+    fn base_pose(
+        tag: u32,
+        start: [f64; 4],
+        start_zoom: f64,
+        target: [f64; 4],
+        target_zoom: f64,
+        duration_us: i64,
+        elapsed_us: i64,
+        easing: u32,
+    ) -> Result<BasePose, Failure> {
+        let start = CameraPose {
+            orientation: start,
+            zoom: start_zoom,
+        };
+        match tag {
+            0 if target
+                .iter()
+                .chain([&target_zoom])
+                .all(|v| v.to_bits() == 0)
+                && duration_us == 0
+                && elapsed_us == 0
+                && easing == 0 =>
+            {
+                Ok(BasePose::Held(start))
+            }
+            1 => Ok(BasePose::Segment(Segment {
+                start,
+                target: CameraPose {
+                    orientation: target,
+                    zoom: target_zoom,
+                },
+                duration_us,
+                elapsed_us,
+                easing: easing_id(easing)?,
+            })),
+            _ => Err(Failure::InvalidInput),
+        }
+    }
+
+    fn store_pose_sample(pose: CameraPose) {
+        POSE_OUTPUT.with_borrow_mut(|output| {
+            let [x, y, z, w] = pose.orientation;
+            *output = [x, y, z, w, pose.zoom];
+        });
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn pose_output_ptr() -> usize {
+        POSE_OUTPUT.with_borrow(|output| output.as_ptr() as usize)
+    }
+
+    /// Private synchronous pose-only sampler of a finite segment.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn transition_pose(
+        start_x: f64,
+        start_y: f64,
+        start_z: f64,
+        start_w: f64,
+        start_zoom: f64,
+        target_x: f64,
+        target_y: f64,
+        target_z: f64,
+        target_w: f64,
+        target_zoom: f64,
+        duration_us: i64,
+        elapsed_us: i64,
+        easing: u32,
+    ) -> u32 {
+        let pose = base_pose(
+            1,
+            [start_x, start_y, start_z, start_w],
+            start_zoom,
+            [target_x, target_y, target_z, target_w],
+            target_zoom,
+            duration_us,
+            elapsed_us,
+            easing,
+        )
+        .and_then(BasePose::sample);
+        result(pose, store_pose_sample)
     }
 
     fn camera(
@@ -122,6 +236,92 @@ mod orbit {
             roll_deg,
             path,
             sample,
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn command_camera(
+        tag: u32,
+        start: [f64; 4],
+        start_zoom: f64,
+        target: [f64; 4],
+        target_zoom: f64,
+        duration_us: i64,
+        elapsed_us: i64,
+        transition_easing: u32,
+        path_id: u32,
+        axis: [f64; 3],
+        angle_deg: f64,
+        sample: CycleSample,
+    ) -> Result<CommandCamera, Failure> {
+        Ok(CommandCamera {
+            base: base_pose(
+                tag,
+                start,
+                start_zoom,
+                target,
+                target_zoom,
+                duration_us,
+                elapsed_us,
+                transition_easing,
+            )?,
+            path: path(path_id, axis, angle_deg)?,
+            sample,
+        })
+    }
+
+    fn orbit_object(
+        tick_or_raw: i64,
+        duration: i64,
+        ping_pong: u32,
+        easing: u32,
+    ) -> Result<ObjectSample, Failure> {
+        if duration == 0 {
+            Ok(ObjectSample::Extended(sample(
+                tick_or_raw as u64,
+                ping_pong,
+                easing,
+            )?))
+        } else if ping_pong == 0 && easing == 0 {
+            Ok(ObjectSample::Legacy {
+                elapsed: tick_or_raw,
+                duration,
+            })
+        } else {
+            Err(Failure::InvalidInput)
+        }
+    }
+
+    fn catalog_geometry(
+        kind: u32,
+        count: usize,
+        first: f64,
+        second: f64,
+        third: f64,
+        seed: u32,
+    ) -> Result<Geometry, Failure> {
+        Ok(match kind {
+            0 => Geometry::Helix {
+                count,
+                turns: first,
+                radius: second,
+                height: third,
+            },
+            1 => Geometry::Crystal {
+                size: first,
+                pulse: second,
+            },
+            2 => Geometry::Wave {
+                count,
+                amplitude: first,
+                wavelength: second,
+            },
+            3 => Geometry::Particle {
+                count,
+                radius: first,
+                seed,
+            },
+            _ => return Err(Failure::InvalidInput),
         })
     }
 
@@ -202,6 +402,69 @@ mod orbit {
             evaluate_composed(object, view, count, radius, size)
         })();
         result(frame, store_frame)
+    }
+
+    /// Command-path Orbit evaluation: one call per frame writes the projected
+    /// frame and the sampled base pose. The legacy exports are unchanged.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn orbit_transition(
+        count: usize,
+        radius: f64,
+        size: f64,
+        object_tick_or_raw: i64,
+        object_duration: i64,
+        object_ping_pong: u32,
+        object_easing: u32,
+        tag: u32,
+        start_x: f64,
+        start_y: f64,
+        start_z: f64,
+        start_w: f64,
+        start_zoom: f64,
+        target_x: f64,
+        target_y: f64,
+        target_z: f64,
+        target_w: f64,
+        target_zoom: f64,
+        duration_us: i64,
+        elapsed_us: i64,
+        transition_easing: u32,
+        camera_path: u32,
+        axis_x: f64,
+        axis_y: f64,
+        axis_z: f64,
+        angle_deg: f64,
+        camera_raw: u64,
+        camera_ping_pong: u32,
+        camera_easing: u32,
+    ) -> u32 {
+        let evaluation = (|| {
+            let object = orbit_object(
+                object_tick_or_raw,
+                object_duration,
+                object_ping_pong,
+                object_easing,
+            )?;
+            let view = command_camera(
+                tag,
+                [start_x, start_y, start_z, start_w],
+                start_zoom,
+                [target_x, target_y, target_z, target_w],
+                target_zoom,
+                duration_us,
+                elapsed_us,
+                transition_easing,
+                camera_path,
+                [axis_x, axis_y, axis_z],
+                angle_deg,
+                sample(camera_raw, camera_ping_pong, camera_easing)?,
+            )?;
+            evaluate_command(object, view, count, radius, size)
+        })();
+        result(evaluation, |(frame, pose)| {
+            store_frame(frame);
+            store_pose_sample(pose);
+        })
     }
 
     #[unsafe(no_mangle)]
@@ -285,6 +548,67 @@ mod orbit {
             evaluate_catalog(geometry, object, view)
         })();
         result(frame, store_catalog)
+    }
+
+    /// Command-path catalog evaluation: one call per frame writes the
+    /// bounded frame records and the sampled base pose.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn catalog_transition(
+        kind: u32,
+        count: usize,
+        first: f64,
+        second: f64,
+        third: f64,
+        seed: u32,
+        object_raw: u64,
+        object_ping_pong: u32,
+        object_easing: u32,
+        tag: u32,
+        start_x: f64,
+        start_y: f64,
+        start_z: f64,
+        start_w: f64,
+        start_zoom: f64,
+        target_x: f64,
+        target_y: f64,
+        target_z: f64,
+        target_w: f64,
+        target_zoom: f64,
+        duration_us: i64,
+        elapsed_us: i64,
+        transition_easing: u32,
+        camera_path: u32,
+        axis_x: f64,
+        axis_y: f64,
+        axis_z: f64,
+        angle_deg: f64,
+        camera_raw: u64,
+        camera_ping_pong: u32,
+        camera_easing: u32,
+    ) -> u32 {
+        let evaluation = (|| {
+            let geometry = catalog_geometry(kind, count, first, second, third, seed)?;
+            let object = sample(object_raw, object_ping_pong, object_easing)?;
+            let view = command_camera(
+                tag,
+                [start_x, start_y, start_z, start_w],
+                start_zoom,
+                [target_x, target_y, target_z, target_w],
+                target_zoom,
+                duration_us,
+                elapsed_us,
+                transition_easing,
+                camera_path,
+                [axis_x, axis_y, axis_z],
+                angle_deg,
+                sample(camera_raw, camera_ping_pong, camera_easing)?,
+            )?;
+            evaluate_catalog_command(geometry, object, view)
+        })();
+        result(evaluation, |(frame, pose)| {
+            store_catalog(frame);
+            store_pose_sample(pose);
+        })
     }
 }
 

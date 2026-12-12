@@ -59,7 +59,14 @@ impl CycleSample {
             self.raw
         };
         let phase = folded as f64 / CYCLE_UNITS as f64;
-        match self.easing {
+        self.easing.apply(phase)
+    }
+}
+
+impl Easing {
+    /// Apply the shared D2 easing definition to a progress in [0, 1].
+    pub(crate) fn apply(self, phase: f64) -> Result<f64, Failure> {
+        match self {
             Easing::Linear => Ok(phase),
             Easing::EaseInOutSine => ease(phase, Curve::EaseInOutSine),
             Easing::EaseInOutCubic => {

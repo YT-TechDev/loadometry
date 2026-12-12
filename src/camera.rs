@@ -1,6 +1,10 @@
 //! Rotations for the private centered orthographic camera.
 
-use crate::{Failure, motion::CycleSample};
+use crate::{
+    Failure,
+    motion::CycleSample,
+    transition::{BasePose, CameraPose},
+};
 
 #[derive(Clone, Copy, Debug)]
 pub enum CameraPath {
@@ -122,46 +126,7 @@ impl Camera {
         {
             return Err(Failure::InvalidInput);
         }
-        let phase = self.sample.traversal()?;
-        let full_turn = phase * 360.0;
-        let (axis, degrees) = match self.path {
-            CameraPath::Fixed => (Y, 0.0),
-            CameraPath::Left => (Y, -full_turn),
-            CameraPath::Right => (Y, full_turn),
-            CameraPath::Up => (X, full_turn),
-            CameraPath::Down => (X, -full_turn),
-            CameraPath::DiagonalRight => (
-                [
-                    -std::f64::consts::FRAC_1_SQRT_2,
-                    std::f64::consts::FRAC_1_SQRT_2,
-                    0.0,
-                ],
-                full_turn,
-            ),
-            CameraPath::DiagonalLeft => (
-                [
-                    -std::f64::consts::FRAC_1_SQRT_2,
-                    -std::f64::consts::FRAC_1_SQRT_2,
-                    0.0,
-                ],
-                full_turn,
-            ),
-            CameraPath::Swing => {
-                if !self.sample.ping_pong {
-                    return Err(Failure::InvalidInput);
-                }
-                (Y, 60.0 * phase - 30.0)
-            }
-            CameraPath::Orbit { axis, angle_deg } => {
-                if !(0.0..=360.0).contains(&angle_deg)
-                    || (!self.sample.ping_pong && !matches!(angle_deg, 0.0 | 360.0))
-                {
-                    return Err(Failure::InvalidInput);
-                }
-                (unit_axis(axis)?, angle_deg * phase)
-            }
-        };
-        let motion = Rotation::axis_angle(axis, degrees);
+        let motion = motion_rotation(self.path, self.sample)?;
         if motion == Rotation::IDENTITY
             && [self.yaw_deg, self.pitch_deg, self.roll_deg] == [20.0, 25.0, 0.0]
         {
@@ -169,4 +134,72 @@ impl Camera {
         }
         Ok(Some(motion.compose(self.base_rotation()).normalized()))
     }
+}
+
+/// A command-path camera: an explicit quaternion base pose or segment with the
+/// unchanged D2 periodic motion composed on world axes. It never takes the D1
+/// default-view shortcut and never derives a base from Euler angles.
+#[derive(Clone, Copy, Debug)]
+pub struct CommandCamera {
+    pub base: BasePose,
+    pub path: CameraPath,
+    pub sample: CycleSample,
+}
+
+impl CommandCamera {
+    /// The view rotation unit(qMotion * qBase) and the sampled base pose.
+    pub(crate) fn projection(self) -> Result<(Rotation, CameraPose), Failure> {
+        let pose = self.base.sample()?;
+        let motion = motion_rotation(self.path, self.sample)?;
+        let [x, y, z, w] = pose.orientation;
+        let base = Rotation {
+            scalar: w,
+            vector: [x, y, z],
+        };
+        Ok((motion.compose(base).normalized(), pose))
+    }
+}
+
+/// The D2 periodic camera rotation for one path sample.
+fn motion_rotation(path: CameraPath, sample: CycleSample) -> Result<Rotation, Failure> {
+    let phase = sample.traversal()?;
+    let full_turn = phase * 360.0;
+    let (axis, degrees) = match path {
+        CameraPath::Fixed => (Y, 0.0),
+        CameraPath::Left => (Y, -full_turn),
+        CameraPath::Right => (Y, full_turn),
+        CameraPath::Up => (X, full_turn),
+        CameraPath::Down => (X, -full_turn),
+        CameraPath::DiagonalRight => (
+            [
+                -std::f64::consts::FRAC_1_SQRT_2,
+                std::f64::consts::FRAC_1_SQRT_2,
+                0.0,
+            ],
+            full_turn,
+        ),
+        CameraPath::DiagonalLeft => (
+            [
+                -std::f64::consts::FRAC_1_SQRT_2,
+                -std::f64::consts::FRAC_1_SQRT_2,
+                0.0,
+            ],
+            full_turn,
+        ),
+        CameraPath::Swing => {
+            if !sample.ping_pong {
+                return Err(Failure::InvalidInput);
+            }
+            (Y, 60.0 * phase - 30.0)
+        }
+        CameraPath::Orbit { axis, angle_deg } => {
+            if !(0.0..=360.0).contains(&angle_deg)
+                || (!sample.ping_pong && !matches!(angle_deg, 0.0 | 360.0))
+            {
+                return Err(Failure::InvalidInput);
+            }
+            (unit_axis(axis)?, angle_deg * phase)
+        }
+    };
+    Ok(Rotation::axis_angle(axis, degrees))
 }
