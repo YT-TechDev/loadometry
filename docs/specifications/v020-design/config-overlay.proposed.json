@@ -1,0 +1,30 @@
+{
+  "status": "Proposed; overlay instructions, not an independently published schema",
+  "target": "packages/loadometry/schema/config.schema.json",
+  "configVersion": 1,
+  "normalized": "omit absent or empty appearance; uppercase nonempty baseColor",
+  "excluded": [
+    "camera commands",
+    "material",
+    "group opacity",
+    "custom palette",
+    "CSS values"
+  ],
+  "schemaAdditions": {
+    "/$defs/appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baseColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9A-Fa-f]{6}(?![\\s\\S])"
+        }
+      }
+    },
+    "/properties/appearance": {
+      "$ref": "#/$defs/appearance"
+    }
+  }
+}

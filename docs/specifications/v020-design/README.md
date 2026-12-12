@@ -1,0 +1,42 @@
+# Phase 8E-1–4: v0.2.0 contract and architecture candidate
+
+**Proposed.** Not adopted, implemented, or independently qualified. Next gate: independent Business Work Phase 8E-5, followed by separate Owner decisions. This directory is the compact design progress record.
+
+| Receipt | Fixed evidence |
+| --- | --- |
+| Repository | YT-TechDev/loadometry, ID 1485638285 |
+| Integrated research | PR #34, merged as `d4f254e5d40c31e52bc2045014f2dba4d105af4e`, tree `d2aa3e96bffa8d90dc3e5c32037603dd797eb726` |
+| Baseline CI | [48981172392](https://github.com/YT-TechDev/loadometry/actions/runs/48981172392), push for fixed main; core, web and package passed |
+| Evidence reused | [Campaign selection matrix](../../../research/evidence/v020-campaign/README.md), including the corrected Wave oracle; [camera](../../../research/experiments/v020-campaign/camera/README.md), [appearance](../../../research/experiments/v020-campaign/appearance/README.md), [DX](../../../research/experiments/v020-campaign/dx/README.md) |
+| Applicable authority | [ADR-0010](../../decisions/ADR-0010-v020-motion-and-customization.md), [D2](../motion-d2.md), [D3](../preset-catalog-d3.md), [public API 5A](../public-api-5a.md) and [public reference](../../reference/public-api.md); directional scope in [roadmap](../../roadmap.md). Accepted contracts govern until explicitly amended. |
+
+## Selection
+
+| Class | Scope | Why this boundary |
+| --- | --- | --- |
+| Inherited | Six presets, analytic fixed-view Block, D2 world-axis periodic camera and independent object/camera anchors, shared easing, orthographic fit, SVG/CSS, zero runtime dependencies | Preserve the known contract; no new geometry, projection, renderer or delivery profile |
+| Selected candidate | Explicit finite camera transitions on spatial presets, shortest-path SLERP and eased zoom, C0 retarget/hold, application-owned immediate camera interaction | Bounded 8B comparisons support the simpler path. No gesture ownership or velocity continuity |
+| Selected candidate | One opaque base color, preset-owned derived roles, unchanged path when omitted | The 8C mirror was not pixel-exact across all cases. Exact default equivalence must be established against the real production path, not copied from the mirror |
+| Selected candidate | Offline static capability index, targeted consistency checks, executable vanilla TS and framework examples, fix guide/version drift | Reuse current authorities rather than create runtime discovery or a second validator |
+| Conditional; omit in first slice | Owned-group opacity | An application can already apply opacity to a dedicated wrapper. Library ownership would isolate a loader from sibling content within a shared wrapper but there is no demonstrated case requiring that trade-off. Reopen only with a concrete use case and strict-CSP/compositing evidence. Never use primitive alpha for this purpose |
+| Deferred | C1/C2 retarget, damping, library gestures, custom ramps, scalar shading/lighting, Helix and Wave refinements, public structured diagnostics, runtime discovery, new geometries, renderer migration, Native/Mobile | No claim against potential value; each expands validation or maintenance scope |
+
+**Wave:** PASS FOR TESTED SAMPLES only. 965,120 samples evaluated, 59,688 admitted overlaps, zero disagreements; excluding all 29 edge-affected overlaps leaves zero in 59,659. The 9,398 result is superseded, not evidence against Wave. Fixed perspective sample results give no arbitrary-view, continuous-phase, physical-raster or shipping-orthographic guarantee. No campaign rerun.
+
+## Owner decisions after 8E-5
+
+| ID | Recommended default | Review before deciding |
+| --- | --- | --- |
+| O1 | Share the Host logical tick but not playback rate/direction; command pose is activation-local; snap to the endpoint under reduced/unknown motion | Decide whether persist-across-show is materially needed; if so, require a separate persistence contract, not a hidden change to configuration serialization. Review pending/hidden/suspended and first-submission distinctions |
+| O2 | Explicit full-pose commands, quaternion snapshot and atomic hold; preserve equal-base configure updates | Review type compatibility, command ergonomics and React equal-value regression; reject changing configure into a transition API |
+| O3 | Opt-in six-digit sRGB, six preset role tables, application CSS opacity | Review production-rendered 24/48 px samples on relevant light/dark surfaces before choosing tone weights; do not infer accessibility contrast certification |
+| O4 | Pack an offline capability document generated/checked against existing authorities; no runtime export | Confirm static footprint, release tag/version identity and exception ownership |
+| O5 | Keep Core interpolation and projection; select ABI expansion only with bounded cost evidence | Adopt or refine numerical/test/performance budgets after independent review; disable the slice rather than lose the no-feature fast path |
+
+## Review order
+
+1. [Camera, clock and lifecycle](camera-lifecycle.md) (8E-2).
+2. [Appearance](appearance.md) (8E-2), [API/configuration & DX](api-dx.md), [illustrative declarations](public-shape.d.ts) and [schema overlay](config-overlay.proposed.json) (8E-3).
+3. [Architecture and sequencing](architecture.md) (8E-4), [qualification matrix](qualification.md), and [draft ADR](../../decisions/ADR-0011-v020-contract-architecture.md).
+
+Progress: fixed baseline verified; evidence reused; 8E-1–4 design candidate assembled; repository diff and artifact consistency checks are submission checks only. 8E-5, Owner adoption, 8F, production and release remain outside this candidate.
