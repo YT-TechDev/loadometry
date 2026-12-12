@@ -13,10 +13,18 @@ export type PublicEntryConformance = [
   Assert<
     Equal<
       keyof typeof Implemented,
-      "createLoader" | "normalizeConfig" | "LoaderError"
+      "createLoader" | "createCameraLoader" | "normalizeConfig" | "LoaderError"
     >
   >,
   Assert<Equal<typeof Implemented.createLoader, typeof Declared.createLoader>>,
+  Assert<
+    Equal<
+      typeof Implemented.createCameraLoader,
+      typeof Declared.createCameraLoader
+    >
+  >,
+  Assert<Equal<Implemented.CameraLoader, Declared.CameraLoader>>,
+  Assert<Equal<Implemented.CameraTransition, Declared.CameraTransition>>,
   Assert<
     Equal<typeof Implemented.normalizeConfig, typeof Declared.normalizeConfig>
   >,

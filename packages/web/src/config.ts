@@ -1,3 +1,4 @@
+import { admitQuaternion, type Quaternion } from "./camera-pose.js";
 import { descriptor, freeze, uncurry } from "./intrinsics.js";
 import { orbitDisjoint } from "./orbit-domain.js";
 
@@ -385,7 +386,11 @@ function normalizeSpatialPreset(
   }
 }
 
-function readAxis(value: unknown): Axis {
+/**
+ * The defined values of a dense plain array of exactly `length` own
+ * enumerable data components: no holes, accessors or extra keys.
+ */
+function readComponents(value: unknown, path: string, length: number): Data {
   let properties: PropertyDescriptorMap | undefined;
   try {
     if (isArray(value)) {
@@ -398,21 +403,30 @@ function readAxis(value: unknown): Axis {
       }
     }
   } catch {
-    invalid("axis could not be inspected as a plain array");
+    invalid(`${path} could not be inspected as a plain array`);
   }
-  if (!properties) invalid("axis must be a plain array");
-  if (ownKeys(properties).length !== 4 || properties.length?.value !== 3)
-    invalid("axis must contain exactly three components");
+  if (!properties) invalid(`${path} must be a plain array`);
+  if (
+    ownKeys(properties).length !== length + 1 ||
+    properties.length?.value !== length
+  )
+    invalid(`${path} has the wrong number of components`);
   const fields = create(null) as Data;
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < length; index++) {
     const key = `${index}`;
     const property = owns(properties, key) ? properties[key] : undefined;
     if (!property?.enumerable || !owns(property, "value"))
-      invalid("axis components must be enumerable own data properties");
+      invalid(`${path} components must be enumerable own data properties`);
     // Components are required; P-8 omission does not apply to them.
-    if (property.value === undefined) invalid("axis components are required");
+    if (property.value === undefined)
+      invalid(`${path} components are required`);
     fields[key] = property.value;
   }
+  return fields;
+}
+
+function readAxis(value: unknown): Axis {
+  const fields = readComponents(value, "axis", 3);
   const x = numberField(fields, "0", 0, -1, 1);
   const y = numberField(fields, "1", 0, -1, 1);
   const z = numberField(fields, "2", 0, -1, 1);
@@ -539,6 +553,41 @@ export function admitOptions(input: unknown): AdmittedOptions {
     container: data.container,
     config,
     delayMs: numberField(data, "delayMs", 0, 0, 60_000, true),
+  });
+}
+
+/** An admitted camera command (ADR-0011) with its exact stored target. */
+export type CameraCommand = Readonly<{
+  target: Readonly<{ orientation: Quaternion; zoom: number }>;
+  durationUs: number;
+  easing: Easing;
+}>;
+
+/**
+ * Admits `{target: {orientation, zoom}, durationMs, easing?}` as plain own
+ * data with the configuration rules (P-8 applies only to `easing`). The
+ * orientation is admitted once with C(N) and never read again.
+ */
+export function admitCommand(input: unknown): CameraCommand {
+  const data = readRecord(input, "command", ["target", "durationMs", "easing"]);
+  const target = readRecord(data.target, "target", ["orientation", "zoom"]);
+  const q = readComponents(target.orientation, "orientation", 4);
+  const orientation = admitQuaternion([
+    numberField(q, "0", 0, -1, 1),
+    numberField(q, "1", 0, -1, 1),
+    numberField(q, "2", 0, -1, 1),
+    numberField(q, "3", 0, -1, 1),
+  ]);
+  if (!orientation) invalid("orientation must be nonzero");
+  if (!present(target, "zoom") || !present(data, "durationMs"))
+    invalid("A camera command requires zoom and durationMs");
+  return freeze({
+    target: freeze({
+      orientation,
+      zoom: numberField(target, "zoom", 1, 0.25, 1),
+    }),
+    durationUs: numberField(data, "durationMs", 0, 0, 60_000, true) * 1_000,
+    easing: choice(data, "easing", "linear", easingChoices),
   });
 }
 

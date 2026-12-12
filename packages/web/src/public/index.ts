@@ -23,6 +23,7 @@ import { descriptor, freeze, uncurry } from "../intrinsics.js";
 import {
   admittedLoaderFactory,
   type LoaderBackends,
+  type CameraLoader as PrivateCameraLoader,
   type Loader as PrivateLoader,
   LoaderError as PrivateLoaderError,
 } from "../loader.js";
@@ -35,6 +36,12 @@ import {
   type WasmReaders,
   wasmReaders,
 } from "../runtime-wasm.js";
+import {
+  bindCatalogTransition,
+  bindOrbitTransition,
+  bindTransitionPose,
+  type TransitionSegment,
+} from "../runtime-wasm-camera.js";
 import type { AdvanceTrack } from "../track.js";
 import type * as Api from "./declarations.js";
 import { probe } from "./probe.js";
@@ -109,13 +116,19 @@ function guard<T>(call: () => T): T {
 
 type View = Window & typeof globalThis;
 
+type Bind<F> = (instance: WebAssembly.Instance, readers: WasmReaders) => F;
+
 /**
  * Captured at enrollment, before any listener is installed: Wasm compilation
  * and instantiation, base64 decoding, byte storage and abort observation.
  * Each activation decodes, compiles and instantiates its own module; no
- * compiled module is shared (ADR-0009).
+ * compiled module is shared (ADR-0009). Camera backends also bind the private
+ * command and pose-only exports on the same instance (ADR-0011); legacy
+ * backends bind exactly what they did before.
  */
-function captureBackends(view: View): LoaderBackends {
+function captureBackends(
+  view: View,
+): readonly [LoaderBackends, LoaderBackends] {
   const webAssembly = view.WebAssembly;
   const compile = webAssembly?.compile;
   const Instance = webAssembly?.Instance;
@@ -141,11 +154,14 @@ function captureBackends(view: View): LoaderBackends {
     throw new NativeError("Missing WebAssembly instance or memory accessor");
 
   const initialize =
-    <Args extends unknown[], Result>(
-      bind: (
-        instance: WebAssembly.Instance,
-        readers: WasmReaders,
-      ) => (...args: Args) => Result,
+    <
+      Args extends unknown[],
+      Result,
+      CommandArgs extends unknown[] = [],
+      Command = never,
+    >(
+      bind: Bind<(...args: Args) => Result>,
+      bindCommand?: Bind<(...args: CommandArgs) => Command>,
     ) =>
     async (resources: Acquisitions, signal: AbortSignal) => {
       const sample = probe?.track();
@@ -167,6 +183,8 @@ function captureBackends(view: View): LoaderBackends {
           return {
             evaluate: bind(instance, readers),
             advance: bindTrack(instance, readers),
+            command: bindCommand?.(instance, readers),
+            pose: bindCommand && bindTransitionPose(instance, readers),
           };
         },
         () => {
@@ -184,20 +202,47 @@ function captureBackends(view: View): LoaderBackends {
             value.advance(raw, elapsed, cycleUs, velocity),
           );
         }) satisfies AdvanceTrack,
+        ...(bindCommand && {
+          command: (...args: CommandArgs): Command => {
+            probe?.evaluated();
+            return binding.use((value) =>
+              apply(
+                value.command as (...args: CommandArgs) => Command,
+                undefined,
+                args,
+              ),
+            );
+          },
+          pose: (segment: TransitionSegment) => {
+            probe?.evaluated();
+            return binding.use((value) =>
+              (value.pose as ReturnType<typeof bindTransitionPose>)(segment),
+            );
+          },
+        }),
       };
     };
 
-  return {
+  const legacy = {
     initializeBlock: initialize(bindBlock),
     initializeOrbit: initialize(bindOrbit),
     initializeCatalog: initialize(bindCatalog),
   };
+  return [
+    legacy,
+    {
+      ...legacy,
+      initializeOrbit: initialize(bindOrbit, bindOrbitTransition),
+      initializeCatalog: initialize(bindCatalog, bindCatalogTransition),
+    },
+  ];
 }
 
 /** P-1 enrollment state of this package instance. */
 type Enrolled = {
   readonly enrollment: Enrollment;
   readonly create: (options: AdmittedOptions) => PrivateLoader;
+  readonly createCamera: (options: AdmittedOptions) => PrivateLoader;
 };
 let enrollment: "unattempted" | "failed" | "revoked" | Enrolled = "unattempted";
 
@@ -216,14 +261,17 @@ function enroll(view: View): Enrolled {
   if (enrollment === "unattempted") {
     try {
       // Every capability is checked before the realm installs its listeners.
-      const backends = captureBackends(view);
+      const [backends, cameraBackends] = captureBackends(view);
       const identity = enrollRealm(view);
+      const construct = probe && (() => probe?.construct());
       enrollment = freeze({
         enrollment: identity,
-        create: admittedLoaderFactory(
+        create: admittedLoaderFactory(identity, backends, construct),
+        createCamera: admittedLoaderFactory(
           identity,
-          backends,
-          probe && (() => probe?.construct()),
+          cameraBackends,
+          construct,
+          true,
         ),
       });
     } catch {
@@ -245,8 +293,8 @@ function enroll(view: View): Enrolled {
   return enrollment;
 }
 
-function publicHandle(loader: PrivateLoader): Api.Loader {
-  return freeze({
+function handleMethods(loader: PrivateLoader): Api.Loader {
+  return {
     show: () => guard(() => loader.show()),
     hide: () => guard(() => loader.hide()),
     pause: () => guard(() => loader.pause()),
@@ -259,15 +307,16 @@ function publicHandle(loader: PrivateLoader): Api.Loader {
     getState: () => loader.getState() as Api.LoaderState,
     getDiagnostics: () => loader.getDiagnostics(),
     destroy: () => guard(() => loader.destroy()),
-  });
+  };
 }
 
 /**
- * Creates one loader for one container. Checks run in the specified order:
- * options and configuration, browser document, enrollment (first call only),
- * live enrollment, container, ownership, then construction.
+ * Both factories check in the specified order: options and configuration,
+ * browser document, enrollment (first call only), live enrollment,
+ * container, ownership, then construction. They share registration and
+ * container ownership.
  */
-export function createLoader(options: Api.LoaderOptions): Api.Loader {
+function construct(options: unknown, camera: boolean): PrivateLoader {
   const admitted = guard(() => admitOptions(options));
   const view = browserView();
   if (!view)
@@ -275,15 +324,35 @@ export function createLoader(options: Api.LoaderOptions): Api.Loader {
       "unsupported-environment",
       "createLoader requires a browser document",
     );
-  const { create } = enroll(view);
-  let loader: PrivateLoader;
+  const enrolled = enroll(view);
   try {
-    loader = create(admitted);
+    return (camera ? enrolled.createCamera : enrolled.create)(admitted);
   } catch (cause) {
     if (cause instanceof PrivateLoaderError) throw translate(cause);
     throw fail("initialization", "Loader construction failed");
   }
-  return publicHandle(loader);
+}
+
+/** Creates one loader for one container. */
+export function createLoader(options: Api.LoaderOptions): Api.Loader {
+  return freeze(handleMethods(construct(options, false)));
+}
+
+/**
+ * Creates one loader whose handle also accepts explicit camera commands on
+ * spatial presets (ADR-0011). The legacy factory and handle are unchanged.
+ */
+export function createCameraLoader(
+  options: Api.LoaderOptions,
+): Api.CameraLoader {
+  const loader = construct(options, true) as PrivateCameraLoader;
+  return freeze({
+    ...handleMethods(loader),
+    transitionCamera: (command: Api.CameraTransition) =>
+      guard(() => loader.transitionCamera(command)),
+    holdCamera: () => guard(() => loader.holdCamera() as Api.CameraPose | null),
+    getCameraPose: () => guard(() => loader.getCameraPose() as Api.CameraPose),
+  });
 }
 
 /** Validates and normalizes without a document. Throws LoaderError. */
