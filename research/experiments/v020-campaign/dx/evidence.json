@@ -1,0 +1,463 @@
+{
+  "baselineSHA": "2d78604584c451296585006f879f090f547724d1",
+  "baselineTree": "ff2708639b6a135ff862036c24136675179b2d90",
+  "node": "v24.24.0",
+  "package": "0.1.1",
+  "config": 1,
+  "tarballSHA256": "9a4a605dc7a46a36c1a8a85e95c4faf54633563ec7659bd0089911d37daf1840",
+  "packedEsmSHA256": "00f9b890098aabdcc343b1046c1c3cef6702ee714d7815e78b14d8239f2de1ea",
+  "packedTypesSHA256": "18918726e988fe53c09b178141f5e8a9d7b3f80cae30c3dcddb8951d869d5ea7",
+  "packedSchemaSHA256": "a232682130f4b386126ee2e4a574b51c38f4c2f5878ea6476e4e9370455b7221",
+  "packedGuideSHA256": "a6df262bf1678e5533d1a69583cd7d8c8b0039ad2ba99db8b9b351678063900a",
+  "guideClaims": "0.1.0",
+  "exactSchemaDeclarationsAndGuideMatchBaseline": true,
+  "fixtures": [
+    {
+      "label": "block defaults",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "block normalized roundtrip",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "block.durationMs one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "block.rate one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "block.halfEdge one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "block.gap one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "orbit defaults",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "orbit normalized roundtrip",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "orbit.durationMs one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "orbit.rate one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "orbit.count one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "orbit.radius one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "orbit.size one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "helix defaults",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "helix normalized roundtrip",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "helix.durationMs one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "helix.rate one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "helix.count one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "helix.turns one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "helix.radius one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "helix.height one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "crystal defaults",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "crystal normalized roundtrip",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "crystal.durationMs one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "crystal.rate one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "crystal.size one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "crystal.pulse one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "wave defaults",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "wave normalized roundtrip",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "wave.durationMs one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "wave.rate one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "wave.count one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "wave.amplitude one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "wave.wavelength one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "particle defaults",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "particle normalized roundtrip",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "particle.durationMs one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "particle.rate one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "particle.count one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "particle.radius one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "particle.seed one above maximum",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "camera defaults: fixed",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: left",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: right",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: up",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: down",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: diagonalRight",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: diagonalLeft",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: swing",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera defaults: orbit",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "known intentional gap: Orbit strict half chord",
+      "schema": true,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "known intentional gap: Orbit half radius",
+      "schema": true,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "Block repeat without gap",
+      "schema": false,
+      "runtime": "unsupported-config"
+    },
+    {
+      "label": "Block repeat with zero gap",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "Block camera",
+      "schema": false,
+      "runtime": "unsupported-config"
+    },
+    {
+      "label": "preset-incompatible object field",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "appearance not supported",
+      "schema": false,
+      "runtime": "unsupported-config"
+    },
+    {
+      "label": "duration upper limit accepted",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "phase upper endpoint rejected",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "camera zoom upper endpoint accepted",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "camera zoom upper endpoint rejected",
+      "schema": false,
+      "runtime": "invalid-config"
+    },
+    {
+      "label": "partial orbit default pingPong",
+      "schema": true,
+      "runtime": "accept"
+    },
+    {
+      "label": "partial orbit explicit repeat",
+      "schema": false,
+      "runtime": "unsupported-config"
+    },
+    {
+      "label": "camera orbit zero axis",
+      "schema": false,
+      "runtime": "invalid-config"
+    }
+  ],
+  "expandedMetadataBytes": 10133,
+  "staticIndexBytes": 1072,
+  "schemaBytes": 9917,
+  "projectionMillisecondsPerCall": [
+    0.2626959200000002,
+    0.1586159200000003,
+    0.15790143999999998,
+    0.1469134200000002,
+    0.1668735300000003
+  ],
+  "defaultAnnotationsMatched": 119,
+  "diagnostics": [
+    {
+      "code": "invalid-json",
+      "rule": "json-syntax",
+      "path": "",
+      "expected": "json-text",
+      "rejectedCategory": "string",
+      "conflicts": []
+    },
+    {
+      "ok": true
+    },
+    {
+      "code": "unsupported-config",
+      "rule": "block-fixed-view",
+      "path": "/camera",
+      "expected": "omit-camera",
+      "rejectedCategory": "object",
+      "conflicts": []
+    },
+    {
+      "code": "unsupported-config",
+      "rule": "block-repeat-gap",
+      "path": "/object/gap",
+      "expected": "zero-gap-for-repeat",
+      "rejectedCategory": "undefined",
+      "conflicts": [
+        "/object/loop"
+      ]
+    },
+    {
+      "code": "invalid-config",
+      "rule": "orbit-object",
+      "path": "/object",
+      "expected": "orbit-object-domain-and-separation",
+      "rejectedCategory": "object",
+      "conflicts": []
+    },
+    {
+      "code": "unsupported-config",
+      "rule": "appearance-unsupported",
+      "path": "/material",
+      "expected": "omit-material",
+      "rejectedCategory": "object",
+      "conflicts": []
+    },
+    {
+      "code": "invalid-config",
+      "rule": "camera-zoom",
+      "path": "/camera/zoom",
+      "expected": {
+        "minimum": 0.25,
+        "maximum": 1
+      },
+      "rejectedCategory": "string",
+      "conflicts": []
+    },
+    {
+      "code": "unsupported-config",
+      "rule": "preset",
+      "path": "/preset",
+      "expected": "documented-preset",
+      "rejectedCategory": "string",
+      "conflicts": []
+    },
+    {
+      "code": "invalid-config",
+      "rule": "unspecified",
+      "path": "",
+      "expected": "consult-versioned-contract",
+      "rejectedCategory": "unknown",
+      "conflicts": []
+    },
+    {
+      "code": "unsupported-config",
+      "rule": "unspecified",
+      "path": "",
+      "expected": "consult-versioned-contract",
+      "rejectedCategory": "unknown",
+      "conflicts": []
+    },
+    {
+      "code": "unsupported-config",
+      "rule": "partial-orbit-loop",
+      "path": "/camera/motion/loop",
+      "expected": "pingPong-for-partial-orbit",
+      "rejectedCategory": "string",
+      "conflicts": [
+        "/camera/motion/angleDeg"
+      ]
+    }
+  ],
+  "packedTypecheck": "pass",
+  "browser": {
+    "browser": "143.0.7499.0",
+    "engine": "headless Chromium",
+    "reducedMotion": "automation-emulated",
+    "blankScreenshotSHA256": "398db4c5cafb6d6b24c18f0efe76753bae0a88d61df72af855503e7530213df9",
+    "orbit": {
+      "screenshotSHA256": "6904c8be7ed65a2501090eda2955f6646254303a67157c556133f8449a336784",
+      "differsFromBlank": true,
+      "held": true
+    },
+    "block": {
+      "screenshotSHA256": "acc6f481479a2c28802c7a27268ccf59e09cf3052485cb6343ac94321083194b",
+      "differsFromBlank": true
+    },
+    "ok": true,
+    "normalizedPreset": "orbit",
+    "orbitSubmitted": true,
+    "unsupported": "unsupported-config",
+    "vanillaDestroyed": true,
+    "reactSetup": 2,
+    "reactCleanup": 2,
+    "reactRenderedAndUnmounted": true
+  }
+}

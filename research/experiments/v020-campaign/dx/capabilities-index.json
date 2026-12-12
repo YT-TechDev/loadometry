@@ -1,0 +1,70 @@
+{
+  "profile": "published-package",
+  "packageVersion": "0.1.1",
+  "configurationVersion": 1,
+  "shapeAuthority": "schema/config.schema.json",
+  "admissionAuthority": "normalizeConfig",
+  "playback": "#/$defs/playback",
+  "cameraMotions": [
+    "fixed",
+    "left",
+    "right",
+    "up",
+    "down",
+    "diagonalRight",
+    "diagonalLeft",
+    "swing",
+    "orbit"
+  ],
+  "presets": {
+    "block": {
+      "object": "#/$defs/blockObject",
+      "camera": false
+    },
+    "orbit": {
+      "object": "#/$defs/orbitObject",
+      "camera": "#/$defs/camera"
+    },
+    "helix": {
+      "object": "#/$defs/helixObject",
+      "camera": "#/$defs/camera"
+    },
+    "crystal": {
+      "object": "#/$defs/crystalObject",
+      "camera": "#/$defs/camera"
+    },
+    "wave": {
+      "object": "#/$defs/waveObject",
+      "camera": "#/$defs/camera"
+    },
+    "particle": {
+      "object": "#/$defs/particleObject",
+      "camera": "#/$defs/camera"
+    }
+  },
+  "unsupported": [
+    {
+      "feature": "appearance-overrides",
+      "path": "/material"
+    },
+    {
+      "feature": "block-camera",
+      "path": "/camera",
+      "preset": "block"
+    },
+    {
+      "feature": "camera-transition-or-interaction",
+      "phase": "research-only"
+    }
+  ],
+  "experimentalCandidates": {
+    "note": "Research only; not supported by this package.",
+    "features": [
+      "cameraTransition",
+      "cameraInteraction",
+      "palette",
+      "opacity",
+      "shading"
+    ]
+  }
+}
