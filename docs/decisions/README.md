@@ -18,6 +18,8 @@ An archive path does not change an accepted decision's authority. New proposals 
 - [ADR-0008 — Public API and integration profile](ADR-0008-public-api-integration-profile.md) (Accepted with [PR #17](https://github.com/YT-TechDev/loadometry/pull/17): trusted-application-realm profile and trust boundary, public surface, enrollment states and scoped amendments P-1–P-9; P-2 iframes and P-4/BF-1 BFCache adopted conditionally on Phase 5B qualification; no existing decision is superseded).
 - [ADR-0009 — Package and Wasm delivery](ADR-0009-package-wasm-delivery.md) (Accepted with PR #17: one ESM package, embedded Wasm, no module sharing in v0.1.0, CSP and the mandatory S-1 surface amendment, capability-based browser support and artifact identity; no existing decision is superseded).
 
+- [ADR-0010 — v0.2.0 Motion & Customization direction](ADR-0010-v020-motion-and-customization.md) (Accepted: product priorities, logical motion/camera responsibility boundaries and scope limits; specific features, algorithms, API and contract amendments remain open; no existing decision is superseded).
+
 ## Proposed decisions
 
 - [ADR-0006 — Declarative configuration and runtime foundation](ADR-0006-declarative-api-foundation.md) (Proposed; no existing decision is superseded).
