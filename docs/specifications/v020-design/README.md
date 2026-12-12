@@ -28,7 +28,7 @@
 | ID | Recommended default | Review before deciding |
 | --- | --- | --- |
 | O1 | Share the Host logical tick but not playback rate/direction; command pose is activation-local; snap to the endpoint under reduced/unknown motion | Decide whether persist-across-show is materially needed; if so, require a separate persistence contract, not a hidden change to configuration serialization. Review pending/hidden/suspended and first-submission distinctions |
-| O2 | Explicit full-pose commands, quaternion snapshot and atomic hold; preserve equal-base configure updates | Review type compatibility, command ergonomics and React equal-value regression; reject changing configure into a transition API |
+| O2 | Opt-in createCameraLoader, full-pose commands, quaternion snapshot and atomic hold; preserve equal-base configure updates | Review type compatibility, command ergonomics and React equal-value regression; reject changing configure into a transition API |
 | O3 | Opt-in six-digit sRGB, six preset role tables, application CSS opacity | Review production-rendered 24/48 px samples on relevant light/dark surfaces before choosing tone weights; do not infer accessibility contrast certification |
 | O4 | Pack an offline capability document generated/checked against existing authorities; no runtime export | Confirm static footprint, release tag/version identity and exception ownership |
 | O5 | Keep Core interpolation and projection; select ABI expansion only with bounded cost evidence | Adopt or refine numerical/test/performance budgets after independent review; disable the slice rather than lose the no-feature fast path |
@@ -40,3 +40,5 @@
 3. [Architecture and sequencing](architecture.md) (8E-4), [qualification matrix](qualification.md), and [draft ADR](../../decisions/ADR-0011-v020-contract-architecture.md).
 
 Progress: fixed baseline verified; evidence reused; 8E-1–4 design candidate assembled; repository diff and artifact consistency checks are submission checks only. 8E-5, Owner adoption, 8F, production and release remain outside this candidate.
+
+R1: [finding crosswalk and independent evidence identities](r1-resolution.md). Independent differential qualification remains pending.

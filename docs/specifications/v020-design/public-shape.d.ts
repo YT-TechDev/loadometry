@@ -1,6 +1,6 @@
 /** Proposed design overlay only. Not a package entry or active declaration. */
 import type {
-  Easing, Loader, LoaderOptions, MotionConfig, NormalizedMotionConfig,
+  Easing, Loader as LegacyLoader, LoaderOptions as LegacyOptions, MotionConfig as LegacyConfig, NormalizedMotionConfig as LegacyNormalized,
 } from "../../../packages/web/src/public/declarations.js";
 
 export interface AppearanceSettings {
@@ -13,8 +13,8 @@ type WithAppearance<T> = T extends unknown
 type WithNormalizedAppearance<T> = T extends unknown
   ? T & { readonly appearance?: { readonly baseColor: string } }
   : never;
-export type ProposedMotionConfig = WithAppearance<MotionConfig>;
-export type ProposedNormalizedConfig = WithNormalizedAppearance<NormalizedMotionConfig>;
+export type MotionConfig = WithAppearance<LegacyConfig>;
+export type NormalizedMotionConfig = WithNormalizedAppearance<LegacyNormalized>;
 
 export type Orientation = readonly [x: number, y: number, z: number, w: number];
 export interface CameraPose {
@@ -26,14 +26,18 @@ export interface CameraTransition {
   readonly durationMs: number;
   readonly easing?: Easing | undefined;
 }
+export interface LoaderOptions extends Omit<LegacyOptions, "config"> {
+  readonly config: MotionConfig;
+}
+export interface Loader extends LegacyLoader {
+  configure(config: MotionConfig): void;
+  getConfig(): NormalizedMotionConfig;
+}
 export interface CameraLoader extends Loader {
   transitionCamera(command: CameraTransition): boolean;
   holdCamera(): CameraPose | null;
   getCameraPose(): CameraPose;
-  configure(config: ProposedMotionConfig): void;
-  getConfig(): ProposedNormalizedConfig;
 }
-export declare function createLoader(
-  options: Omit<LoaderOptions, "config"> & { readonly config: ProposedMotionConfig }
-): CameraLoader;
-export declare function normalizeConfig(config: unknown): ProposedNormalizedConfig;
+export declare function createLoader(options: LoaderOptions): Loader;
+export declare function createCameraLoader(options: LoaderOptions): CameraLoader;
+export declare function normalizeConfig(config: unknown): NormalizedMotionConfig;
