@@ -1,0 +1,13 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!package-lock.json",
+      "!!dist",
+      "!!node_modules",
+      "!!**/target"
+    ]
+  },
+  "formatter": { "indentStyle": "space" },
+  "linter": { "rules": { "recommended": true } }
+}

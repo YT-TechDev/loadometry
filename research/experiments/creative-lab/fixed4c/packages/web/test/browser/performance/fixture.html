@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadometry Q22 fixture</title>
+<style>
+  :root { color-scheme: light; background: white; color: black; font: 16px system-ui, sans-serif; }
+  body { margin: 16px; }
+  input, button, select { font: inherit; }
+  output { display: block; width: 200px; height: 28px; background: white; }
+  #peers { display: grid; width: min(420px, 100%); grid-template-columns: repeat(auto-fill, 48px); gap: 4px; }
+  .slot { display: block; width: 48px; height: 48px; background: white; }
+  #manual { margin-top: 12px; }
+</style>
+<!-- loadometry-bootstrap -->
+</head>
+<body>
+<label>Text <input id="entry" autocomplete="off"></label>
+<button id="finish" type="button">Complete</button>
+<output id="result" aria-live="polite"></output>
+<div id="peers"></div>
+<section id="manual" hidden>
+  <label>Workload <select id="workload">
+    <option value="text:0">Text only</option>
+    <option value="moving:1" selected>1 moving</option>
+    <option value="moving:8">8 moving</option>
+    <option value="moving:32">32 moving</option>
+    <option value="reduce:32">32 with system reduced motion</option>
+    <option value="static:32">32 with zero gap</option>
+    <option value="inactive:32">32 inactive</option>
+  </select></label>
+  <button id="start" type="button">Start or remount</button>
+  <button id="pause" type="button">Pause / resume</button>
+  <button id="conceal" type="button">Hide / show slots</button>
+  <button id="destroy" type="button">Destroy</button>
+  <button id="export" type="button">Download observations</button>
+  <p id="state"></p>
+</section>
+</body>
+</html>
