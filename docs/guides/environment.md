@@ -1,6 +1,6 @@
 # Environment, CSP and limitations
 
-The published v0.1.0 support scope covers the tested packed consumer configurations, controlled Strict CSP and scoped Owner observations. See the [Phase 6C qualification report](../phase-6c-qualification.md) and [Phase 6B evidence](../phase-6b-evidence.md).
+The published v0.1.1 patch inherits the v0.1.0 support scope for the same qualified runtime. That scope covers the tested packed consumer configurations, controlled Strict CSP and scoped Owner observations. [v0.1.1 publication record](../publication-checklist.md#v011-publication-record) · [Phase 6C qualification report](../phase-6c-qualification.md) · [Phase 6B evidence](../phase-6b-evidence.md)
 
 ## Requirements at a glance
 

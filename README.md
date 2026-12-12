@@ -8,7 +8,7 @@ Motion is a visual experience, not application progress: your application keeps 
 
 ## Status
 
-Loadometry v0.1.0 was published on 2026-12-11. See the [npm package](https://www.npmjs.com/package/loadometry), [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.0), [qualification report](docs/phase-6c-qualification.md) and [roadmap](docs/roadmap.md#current-position).
+Loadometry v0.1.1 was published on 2026-12-11 and carries the qualified v0.1.0 runtime. [npm package](https://www.npmjs.com/package/loadometry) · [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.1) · [Release notes](docs/release-notes-v0.1.1.md) · [Qualification report](docs/phase-6c-qualification.md) · [Roadmap](docs/roadmap.md#current-position)
 
 ## Capabilities
 

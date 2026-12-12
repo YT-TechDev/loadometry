@@ -1,6 +1,10 @@
 # Loadometry v0.1.1 release notes
 
-This patch updates the package metadata and documentation. The Wasm, ESM entry and TypeScript declarations retain their qualified v0.1.0 identities. See the [publication checklist](publication-checklist.md#v011-release-candidate).
+This patch updates the package metadata and documentation. The Wasm, ESM entry and TypeScript declarations retain their qualified v0.1.0 identities.
+
+## Publication
+
+The Owner-approved pipeline validated the archive, staged it through npm Trusted Publishing with provenance, and finalized the GitHub Release after interactive npm 2FA approval. The npm and GitHub archives match byte for byte. GitHub published the release on 2026-12-11 at 18:00:36 UTC. [npm package](https://www.npmjs.com/package/loadometry/v/0.1.1) · [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.1) · [Publication record](publication-checklist.md#v011-publication-record)
 
 ## In the npm package
 

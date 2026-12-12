@@ -1,23 +1,25 @@
 # Roadmap
 
-Target milestone: v0.1.1. This is the working planning index. Phase execution and release decisions require Owner authorization.
+This is the working planning index. Phase execution and release decisions require Owner authorization.
 
 ## Current position
+
+Loadometry v0.1.1 was published on 2026-12-11 from main `6e27f20bd563bdd87cdd758cb80f786dded05b18`, tree `34358f6e8f62e9f4506c501815ad603ec42e1965`, after [PR #30](https://github.com/YT-TechDev/loadometry/pull/30) integrated. [Main CI 48834837684](https://github.com/YT-TechDev/loadometry/actions/runs/48834837684) passed. The Owner-approved OIDC staging, interactive npm approval and automated GitHub finalization are recorded in the [v0.1.1 publication record](publication-checklist.md#v011-publication-record).
 
 Loadometry v0.1.0 was published on 2026-12-11 within the Owner-approved compatibility scope. The npm package and GitHub Release carry the approved archive from commit `a2f35b93a9638d4e038b94ec883dd4dbe48c8a6c`. The GitHub finalization recovery followed [PR #26](https://github.com/YT-TechDev/loadometry/pull/26), which integrated as main `f01a842fb797fe64ed4d0e1ccd073947fc42098c`, tree `9fdbe96d9eeb5bb6bef07c739d7e14d0f0d0a0e0`. [Main CI 48781940331](https://github.com/YT-TechDev/loadometry/actions/runs/48781940331) succeeded. [npm package](https://www.npmjs.com/package/loadometry) · [GitHub Release](https://github.com/YT-TechDev/loadometry/releases/tag/v0.1.0) · [Publication record](publication-checklist.md#v010-publication-record)
 
 Phase 7B pins the [Playground](playground.md) to published `loadometry@0.1.0` and checks it against the packed declarations. Historical qualification evidence retains its private Phase 5E artifact identity. Controlled Strict CSP coverage excludes ChatGPT Sites-specific Strict CSP. Native macOS and iPadOS Safari, native assistive technology and forced colors, physical FPS and supported instance counts remain unverified. The historical Firefox BFCache restoration timeout remains unresolved. See the [compatibility guide](guides/environment.md) and [qualification backlog](#qualification-backlog).
 
-## v0.1.1 release preparation
+## v0.1.1 phase closeout
 
 | Phase | Status and scope |
 | --- | --- |
-| 7A · Post-release Documentation | Integrated. Aligned installation, compatibility and publication records with v0.1.0 and preserved runtime digests and qualification pins. |
-| 7B · Typed Playground | Integrated. Verifies the exact published v0.1.0 archive, type-checks all four Playground site modules against its declarations, and exercises offline builds and browser smoke in CI. |
-| 7C · Measurement Foundation | Integrated via [PR #29](https://github.com/YT-TechDev/loadometry/pull/29). Adds [repeatable workloads and local evidence analysis](playground.md#evidence-contract-and-analysis) with version 1 evidence and exact Phase 5E and published artifact attribution as applicable. Three-engine software smoke covers the measurement path. |
-| 7D-A · Release Preparation | The v0.1.1 candidate updates package metadata and documentation. See the [release notes](release-notes-v0.1.1.md) and [candidate checklist](publication-checklist.md#v011-release-candidate). |
+| 7A · Post-release Documentation | Complete. Aligned installation, compatibility and publication records with v0.1.0 and preserved runtime digests and qualification pins. |
+| 7B · Typed Playground | Complete. Verifies the exact published v0.1.0 archive, type-checks all four Playground site modules against its declarations, and exercises offline builds and browser smoke in CI. |
+| 7C · Measurement Foundation | Complete via [PR #29](https://github.com/YT-TechDev/loadometry/pull/29). Adds [repeatable workloads and local evidence analysis](playground.md#evidence-contract-and-analysis) with version 1 evidence and exact Phase 5E and published artifact attribution as applicable. Three-engine software smoke covers the measurement path. |
+| 7D · v0.1.1 Release | Complete. Release preparation (7D-A) integrated via PR #30. Owner-approved validation, stage-only OIDC with provenance, interactive npm 2FA approval and automated finalization completed. [Release notes](release-notes-v0.1.1.md) · [Publication record](publication-checklist.md#v011-publication-record) |
 
-The Phase 7C baseline is main `7eb0fbf5f6260a7008049edbfd72be5b213ff841`, tree `fdd8296e9a561118c17820ed7434a0806f74a893`. [Main CI 48830233831](https://github.com/YT-TechDev/loadometry/actions/runs/48830233831) succeeded. Integration and subsequent Trusted Publishing, npm approval and GitHub finalization require separate Owner authorization.
+The Phase 7C baseline is main `7eb0fbf5f6260a7008049edbfd72be5b213ff841`, tree `fdd8296e9a561118c17820ed7434a0806f74a893`. [Main CI 48830233831](https://github.com/YT-TechDev/loadometry/actions/runs/48830233831) succeeded. Subsequent patch releases follow the [Trusted Publishing procedure](publication-checklist.md#trusted-publishing-for-subsequent-patches) with separate Owner authorizations.
 
 ## Historical qualification and decisions
 

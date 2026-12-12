@@ -58,7 +58,7 @@ For browser integration changes, build the private ordinary and conformance Wasm
 
 ### Package
 
-The build defaults to the private development package (`0.1.0-dev.0`, `private: true`). Its package inputs come from the pinned Phase 5E commit, which must be present in Git history. The explicit `--publication` flag takes the inputs from the current checkout for `loadometry@0.1.0` (`private: false`). Both modes pack locally. Registry publication requires separate Owner authorization under the [publication checklist](publication-checklist.md).
+The build defaults to the private development package (`0.1.0-dev.0`, `private: true`). Its package inputs come from the pinned Phase 5E commit, which must be present in Git history. The explicit `--publication` flag uses the package metadata and inputs from the current checkout (`private: false`). Both modes pack locally. Registry publication requires separate Owner authorization under the [publication checklist](publication-checklist.md).
 
 ```sh
 umask 022                            # Node 24.22.3, npm 11.19.1, Rust 1.88.0
@@ -66,7 +66,8 @@ chmod 644 packages/loadometry/{package.json,README.md,LICENSE,LOADOMETRY-AGENTS.
 rustup target add wasm32-unknown-unknown
 npm --prefix packages/web ci --ignore-scripts
 node packages/loadometry/build.mjs --publication
-node packages/loadometry/check.mjs --publication target/package/loadometry-0.1.0.tgz
+version="$(node -p 'require("./packages/loadometry/package.json").version')"
+node packages/loadometry/check.mjs --publication "target/package/loadometry-$version.tgz"
 node packages/loadometry/identity.mjs <checkoutA> <checkoutB>   # two clean builds at different paths
 node packages/loadometry/test/node.mjs
 node packages/loadometry/test/acceptance.mjs --engines chromium,firefox,webkit
