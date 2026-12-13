@@ -43,7 +43,7 @@ Call `withLoader` for a single operation at a time and `dispose` when removing t
 
 ## API and boundaries
 
-The exact runtime exports are `createLoader`, `normalizeConfig` and `LoaderError`. Preset strings are `block`, `orbit`, `helix`, `crystal`, `wave` and `particle`.
+The exact runtime exports are `createLoader`, `createCameraLoader`, `normalizeConfig` and `LoaderError`. Preset strings are `block`, `orbit`, `helix`, `crystal`, `wave` and `particle`.
 
 Create one hidden handle per connected `HTMLElement`. `show()` requests activation. `hide()` withdraws synchronously and `destroy()` also releases ownership. `configure(config)` replaces the full configuration and keeps the old one on rejection. Handle methods are synchronous.
 
@@ -52,6 +52,30 @@ Import and `normalizeConfig` work on the server. Call `createLoader` after the b
 Avoid generating progress APIs, events, callbacks, preload, CommonJS imports, renderer selection, external Wasm URLs, color or material overrides, or a camera for Block. Keep the loader optional so an unsupported environment leaves application work usable.
 
 For JSON input, use the schema for editor feedback and always call `normalizeConfig` for authoritative validation. An admitted optional field may be omitted to use its default. Orbit always requires `size ≤ radius / 2`; the additional strict binary64 lower-bound half-chord comparison applies from `count ≥ 6`. See the [Orbit spacing rule](./docs/presets.md#geometry). Inspect `LoaderError.code` for rejection and `getState()` for an activation failure.
+
+For explicit camera control, use `createCameraLoader` (same options; `createLoader` is unchanged). Camera state is transient, not configuration: `getConfig()` keeps the configured camera and `getCameraPose()` reads the current pose. Take over a running transition with `holdCamera()` and send immediate poses with `durationMs: 0`:
+
+```ts file=camera-takeover.ts
+import { type CameraPose, createCameraLoader, type Orientation } from "loadometry";
+
+const camera = createCameraLoader({
+  container: document.querySelector<HTMLElement>("#loader")!,
+  config: { preset: "orbit" },
+});
+const home = camera.getCameraPose(); // the configured camera
+camera.show();
+
+let start: CameraPose | null = null;
+// Drag start: hold once for the exact current pose (null while hidden or failed).
+export const dragStart = () => (start = camera.holdCamera());
+// Drag move: an application-derived orientation, applied immediately.
+export const dragMove = (orientation: Orientation) =>
+  start && camera.transitionCamera({ target: { orientation, zoom: start.zoom }, durationMs: 0 });
+export const goHome = () => camera.transitionCamera({ target: home, durationMs: 600 });
+export const dispose = () => camera.destroy(); // synchronous; never wait for an animation
+```
+
+Re-sending a returned pose normalizes it again; use `holdCamera()` for the exact current pose. Block rejects camera methods. The library has no gestures or inertia.
 
 When constructing a `LoaderError` directly, pass a listed `LoaderErrorCode` followed by a primitive string message. Missing or invalid arguments throw native `TypeError` without coercion. The inherited Error-style constructor is no longer supported.
 

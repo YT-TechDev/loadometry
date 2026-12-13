@@ -153,11 +153,35 @@ export interface Loader {
   destroy(): void;
 }
 
+/** Unit quaternion of a right-handed active rotation, scalar last. */
+export type Orientation = readonly [x: number, y: number, z: number, w: number];
+/** A camera base pose. Returned poses are detached copies. */
+export interface CameraPose {
+  readonly orientation: Orientation;
+  /** In [0.25, 1]. */
+  readonly zoom: number;
+}
+export interface CameraTransition {
+  readonly target: CameraPose;
+  /** Integer milliseconds in [0, 60000]; 0 applies the target immediately. */
+  readonly durationMs: number;
+  /** Default linear. */
+  readonly easing?: Easing | undefined;
+}
+/** A Loader that also accepts explicit camera commands on spatial presets. */
+export interface CameraLoader extends Loader {
+  transitionCamera(command: CameraTransition): boolean;
+  holdCamera(): CameraPose | null;
+  getCameraPose(): CameraPose;
+}
+
 export declare class LoaderError extends Error {
   constructor(code: LoaderErrorCode, message: string);
   readonly name: "LoaderError";
   readonly code: LoaderErrorCode;
 }
 export declare function createLoader(options: LoaderOptions): Loader;
+/** Opt-in camera commands (ADR-0011); createLoader is unchanged. */
+export declare function createCameraLoader(options: LoaderOptions): CameraLoader;
 /** Validates and normalizes without a document. Throws LoaderError. */
 export declare function normalizeConfig(config: unknown): NormalizedMotionConfig;

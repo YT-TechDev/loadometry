@@ -2,9 +2,11 @@
 
 Status: **Adopted** for Phase 5B implementation with the Accepted [ADR-0008](../decisions/ADR-0008-public-api-integration-profile.md) and [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md) ([PR #17](https://github.com/YT-TechDev/loadometry/pull/17), merge commit `c68301b5ef429c5b4f397cefb3283bf62af9bae6`). Not frozen and not published. Former Owner-decision markers now read **(adopted)**, or **(adopted conditionally)** for iframes and the back/forward cache, which become supported behavior only if their Phase 5B acceptance passes. Private runtime behavior is governed by the [D1](orbit-d1.md), [D2](motion-d2.md) and [D3](preset-catalog-d3.md) contracts and the [API foundation](../api.md); this specification defines the public entry around them. Phase 5A-R1 corrected the React example, admission of explicit `undefined`, creation and enrollment states, the trust boundary and the CSP statement ([correction summary](../../research/evidence/phase-5a-r1/README.md)). Phase 5A-R2 replaced the serialized change key in the React example with reference-based change detection ([correction summary](../../research/evidence/phase-5a-r2/README.md)).
 
+**ADR-0011 amendment (Phase 8F-2).** [ADR-0011](../decisions/ADR-0011-v020-contract-architecture.md) adds the opt-in `createCameraLoader` export, its `CameraLoader` handle and the `Orientation`, `CameraPose` and `CameraTransition` declarations below. `createLoader`, its handle and the configuration format are unchanged. The camera semantics are the accepted [camera contract](v020-design/camera-lifecycle.md), [operation/fault matrix](v020-design/command-faults.md) and [developer-experience contract](v020-design/api-dx.md); this document records only their public surface. Not yet release-qualified.
+
 ## Module
 
-- Package `loadometry` (working name), ESM only, one entry: `import { createLoader, LoaderError, normalizeConfig } from "loadometry"`.
+- Package `loadometry` (working name), ESM only, one entry: `import { createLoader, LoaderError, normalizeConfig } from "loadometry"`, plus the opt-in `createCameraLoader` (ADR-0011).
 - **Side-effect-free import** means that evaluating the module performs no DOM read or mutation, resource acquisition, network request, timer or animation scheduling, Wasm decoding or compilation, enrollment, or global or prototype mutation. Module evaluation still runs JavaScript: it defines functions and frozen tables and keeps references to JavaScript intrinsics such as `Object.freeze` and `WeakMap.prototype.get`. It is safe in Node and server rendering.
 - The Wasm module is embedded in the entry. No asset URL or loader option exists.
 
@@ -168,12 +170,36 @@ export interface Loader {
   destroy(): void;
 }
 
+/** Unit quaternion of a right-handed active rotation, scalar last. */
+export type Orientation = readonly [x: number, y: number, z: number, w: number];
+/** A camera base pose. Returned poses are detached copies. */
+export interface CameraPose {
+  readonly orientation: Orientation;
+  /** In [0.25, 1]. */
+  readonly zoom: number;
+}
+export interface CameraTransition {
+  readonly target: CameraPose;
+  /** Integer milliseconds in [0, 60000]; 0 applies the target immediately. */
+  readonly durationMs: number;
+  /** Default linear. */
+  readonly easing?: Easing | undefined;
+}
+/** A Loader that also accepts explicit camera commands on spatial presets. */
+export interface CameraLoader extends Loader {
+  transitionCamera(command: CameraTransition): boolean;
+  holdCamera(): CameraPose | null;
+  getCameraPose(): CameraPose;
+}
+
 export declare class LoaderError extends Error {
   constructor(code: LoaderErrorCode, message: string);
   readonly name: "LoaderError";
   readonly code: LoaderErrorCode;
 }
 export declare function createLoader(options: LoaderOptions): Loader;
+/** Opt-in camera commands (ADR-0011); createLoader is unchanged. */
+export declare function createCameraLoader(options: LoaderOptions): CameraLoader;
 /** Validates and normalizes without a document. Throws LoaderError. */
 export declare function normalizeConfig(config: unknown): NormalizedMotionConfig;
 ```
@@ -223,6 +249,8 @@ Checks run in this order; the first failure throws synchronously.
 | 6 | No live loader of this package instance owns `container` | C | `invalid-container` | Same |
 | 7 | Handle construction | C/D | `initialization` (unexpected internal failure) | Enrolled; slot ownership released |
 
+`createCameraLoader(options)` (ADR-0011) runs the same steps with the same codes and shares the same enrollment and container ownership; it differs only in the returned `CameraLoader`.
+
 On success (D) the handle is frozen, in status `hidden`, owns the container and has no surface, wake-up or Wasm work. Only step 3 of a call that passed steps 1 and 2 can establish enrollment; importing, `normalizeConfig` and failed step-1 calls never do. Precedence follows the step order: an invalid configuration reports `invalid-config` or `unsupported-config` even in an unsupported environment or with an invalid container.
 
 ## Handle operations
@@ -241,7 +269,19 @@ All methods are synchronous and return `undefined` except the getters. No method
 | `getDiagnostics()` | Detached cleanup history (up to 32 entries); readable after `destroy()` |
 | `destroy()` | Terminal and idempotent. Withdraws synchronously and releases the container, which another loader may own immediately |
 
-After `destroy()`, or after the package instance is revoked (which destroys every live handle), `getConfig`, `getState`, `getDiagnostics`, `hide` and `destroy` remain usable; `show`, `pause`, `resume`, `reset` and `configure` throw `destroyed`. The detailed transitions, delay and reduced-motion rules are the [lifecycle table](../api.md#lifecycle-and-updates) and the D2 contract.
+### Camera commands (ADR-0011)
+
+A `CameraLoader` has every `Loader` method plus three camera methods. Camera intent belongs to one activation: it is not configuration, is absent from `getConfig()` and `getState()`, and is dropped by `hide()`, a change of the configured base camera (`yawDeg`, `pitchDeg`, `rollDeg`, `zoom`), a structural replacement, failure, revocation and `destroy()`. An equal-value `configure()`, such as a fresh React configuration object, keeps it. Under a reduced or unknown motion preference a finite transition applies its target at once.
+
+| Method | Behavior |
+| --- | --- |
+| `transitionCamera(command)` | Admits plain own data `{ target: { orientation, zoom }, durationMs, easing? }` first: a nonzero four-component orientation normalized once, `zoom` in `[0.25, 1]`, integer `durationMs` in `[0, 60000]`, easing defaulting to `linear`. `durationMs: 0` applies the target immediately; otherwise the transition starts at the current base pose and retargets a running one. Returns `true` when the current activation accepts the intent (not a presentation receipt) and `false` when hidden, failed or superseded during the call |
+| `holdCamera()` | Stops a running transition at the current base pose and returns a detached copy of the held pose; `null` when hidden, failed or superseded. Object and periodic camera motion continue |
+| `getCameraPose()` | Detached current base pose at one logical tick (not the drawn or composed camera). Hidden and failed handles return the configured camera converted to a quaternion, without a clock read or Wasm initialization |
+
+Returned poses are detached copies. **R1-01:** a returned orientation is valid input, but a new command normalizes it again and need not reproduce its bits (near a half-turn it may select the other branch, and it need not be an exact scheduled duplicate). Use `holdCamera()` to keep the exact current pose. Block accepts no camera commands (`unsupported-config`).
+
+After `destroy()`, or after the package instance is revoked (which destroys every live handle), `getConfig`, `getState`, `getDiagnostics`, `hide` and `destroy` remain usable; `show`, `pause`, `resume`, `reset`, `configure` and the camera methods throw `destroyed`. The detailed transitions, delay and reduced-motion rules are the [lifecycle table](../api.md#lifecycle-and-updates) and the D2 contract.
 
 ## Errors
 
@@ -249,19 +289,23 @@ Phase 5E makes the constructor explicit as an Owner-approved pre-release correct
 
 | Code | Thrown synchronously by | Reported by `getState().error` |
 | --- | --- | --- |
-| `invalid-config` | `createLoader`, `configure`, `normalizeConfig` | — |
-| `unsupported-config` | `createLoader`, `configure`, `normalizeConfig` | — |
-| `unsupported-environment` | `createLoader` | — |
-| `invalid-container` | `createLoader` | When the container or surface is lost |
-| `initialization` | `createLoader` (unexpected internal construction failure) | Failed activation |
-| `evaluation`, `presentation`, `clock` | — | Failed activation; visuals withdrawn; `show()` may retry |
-| `destroyed` | Mutating methods after `destroy()` or revocation | — |
+| `invalid-config` | `createLoader`, `createCameraLoader`, `configure`, `normalizeConfig`, `transitionCamera` (command admission) | — |
+| `unsupported-config` | `createLoader`, `createCameraLoader`, `configure`, `normalizeConfig`; camera methods on Block | — |
+| `unsupported-environment` | `createLoader`, `createCameraLoader` | — |
+| `invalid-container` | `createLoader`, `createCameraLoader` | When the container or surface is lost |
+| `initialization` | `createLoader`, `createCameraLoader` (unexpected internal construction failure) | Failed activation |
+| `presentation` | — | Failed activation; visuals withdrawn; `show()` may retry |
+| `clock` | Camera methods on a clock fault, which also fails the activation; `transitionCamera` for an unrepresentable deadline, without a lifecycle change | Failed activation; visuals withdrawn; `show()` may retry |
+| `evaluation` | Camera methods on a camera evaluation fault, which also fails the activation; `getCameraPose` when superseded during the call, without a failure | Failed activation; visuals withdrawn; `show()` may retry |
+| `destroyed` | Mutating methods and camera methods after `destroy()` or revocation | — |
+
+Camera-method precedence is `destroyed`, then Block `unsupported-config`, then command admission, then the activation state ([operation/fault matrix](v020-design/command-faults.md)).
 
 Messages are human-readable and not part of the compatibility contract. Detect errors with `error.name === "LoaderError"` and `error.code`; `instanceof` fails across duplicate package copies. Cleanup failures never throw and never change state; they appear in `getDiagnostics()`.
 
 ## Environment
 
-- **Server rendering.** Import and `normalizeConfig` work. `createLoader` validates options first, then throws `unsupported-environment`.
+- **Server rendering.** Import and `normalizeConfig` work. `createLoader` and `createCameraLoader` validate options first, then throw `unsupported-environment`.
 - **Browser support.** Capability-based; see [ADR-0009](../decisions/ADR-0009-package-wasm-delivery.md#browser-support). No browser version is claimed as supported before Phase 6 evidence.
 - **Trust (Profile B).** The application realm and every script in it are trusted. The package does not defend against scripts that replace browser built-ins before the first successful enrollment, nor against operations it reads dynamically ([trust boundary](../decisions/ADR-0008-public-api-integration-profile.md#profile-b-trust-boundary)).
 - **Documents.** Containers must belong to the enrolled document. Iframes **(adopted conditionally)** ([iframe lifecycle](../decisions/ADR-0008-public-api-integration-profile.md#iframe-lifecycle)). Back/forward cache **(adopted conditionally)** ([BFCache lifecycle](../decisions/ADR-0008-public-api-integration-profile.md#bfcache-lifecycle)).

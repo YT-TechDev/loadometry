@@ -27,9 +27,10 @@ function containsUndefined(value) {
   return Object.keys(value).some((key) => containsUndefined(value[key]));
 }
 
-test("public · exactly three exports and one error class", () => {
+test("public · four exports (ADR-0011 adds createCameraLoader) and one error class", () => {
   assert.deepEqual(Object.keys(api).sort(), [
     "LoaderError",
+    "createCameraLoader",
     "createLoader",
     "normalizeConfig",
   ]);

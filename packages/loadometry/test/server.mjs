@@ -4,6 +4,7 @@
 //   /test-build/...     acceptance build with the test probe (never packaged)
 //   /baseline/index.js  optional pre-S-1 reference bundle (--baseline)
 //   /pages/...          harness scripts and styles
+//   /example/...        examples/camera-interaction (application-owned input)
 //   /page?script=&pkg=&csp=&cache=   generated HTML page
 import { readFile } from "node:fs/promises";
 import http from "node:http";
@@ -11,6 +12,9 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const pages = fileURLToPath(new URL("./pages/", import.meta.url));
+const example = fileURLToPath(
+  new URL("../../../examples/camera-interaction/", import.meta.url),
+);
 const types = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -71,6 +75,8 @@ export async function startServer({ packageDir, testBuildDir, baseline }) {
         else if (path === "/baseline/index.js" && baseline) file = baseline;
         else if (path.startsWith("/pages/"))
           file = within(pages, path.slice(6));
+        else if (path.startsWith("/example/"))
+          file = within(example, path.slice(8));
         else throw new Error("not found");
         body = await readFile(file);
         type = types[extname(file)] ?? "application/octet-stream";

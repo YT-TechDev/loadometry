@@ -13,6 +13,7 @@ const publicationVersion = values["publication-version"];
 const api = await import("loadometry");
 assert.deepEqual(Object.keys(api).sort(), [
   "LoaderError",
+  "createCameraLoader",
   "createLoader",
   "normalizeConfig",
 ]);

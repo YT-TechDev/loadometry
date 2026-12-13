@@ -176,7 +176,12 @@ for (const removed of [
       expect(result.importError === undefined, "import failed", result);
       expect(
         JSON.stringify(result.exports) ===
-          JSON.stringify(["LoaderError", "createLoader", "normalizeConfig"]) &&
+          JSON.stringify([
+            "LoaderError",
+            "createCameraLoader",
+            "createLoader",
+            "normalizeConfig",
+          ]) &&
           result.normalize === "accepted" &&
           result.invalidConfig === "invalid-config" &&
           result.unsupportedPreset === "unsupported-config" &&
@@ -191,11 +196,16 @@ for (const removed of [
 
 const L = await import(entry);
 
-await check(1, "exactly three exports and the LoaderError model", () => {
+await check(1, "exactly four exports (ADR-0011) and the LoaderError model", () => {
   const exports = Object.keys(L).sort();
   expect(
     JSON.stringify(exports) ===
-      JSON.stringify(["LoaderError", "createLoader", "normalizeConfig"]),
+      JSON.stringify([
+        "LoaderError",
+        "createCameraLoader",
+        "createLoader",
+        "normalizeConfig",
+      ]),
     "exports",
     exports,
   );
@@ -367,6 +377,33 @@ await check(
     };
     for (const [row, value] of Object.entries(expected))
       expect(rows[row] === value, row, rows[row]);
+    return rows;
+  },
+);
+
+await check(
+  1,
+  "server creation: createCameraLoader shares createLoader's precedence (ADR-0011)",
+  () => {
+    const inputs = [
+      { container: undefined, config: { preset: "orbit" } },
+      { container: {}, config: { preset: "block" } },
+      { container: {}, config: {} },
+      { container: {}, config: { preset: "orbit", material: {} } },
+      null,
+      { config: { preset: "orbit" } },
+    ];
+    const rows = inputs.map((input) => [
+      code(() => L.createLoader(input)),
+      code(() => L.createCameraLoader(input)),
+    ]);
+    expect(
+      rows.every(([legacy, camera]) => legacy === camera) &&
+        rows[0][1] === "unsupported-environment" &&
+        rows[2][1] === "invalid-config",
+      "same codes",
+      rows,
+    );
     return rows;
   },
 );

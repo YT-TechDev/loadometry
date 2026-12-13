@@ -3,6 +3,8 @@
 //   purity  counts native calls, DOM mutations and resources during import
 //   spy     records window and document listener installation and removal
 //   inspect records closed shadow roots for effective-style inspection
+//   journal records package frame and timer scheduling, cancellation and
+//           delivery in one ordered journal
 //   fault   lets a test suppress or fail CSSOM declaration writes
 // Optional ?remove=Name,... deletes those window globals before the import,
 // to model an environment without them.
@@ -361,6 +363,54 @@ async function load() {
       record("remove"),
     );
     harness.listeners = log;
+  }
+  if (modes.has("journal")) {
+    // Only callbacks scheduled with the package module on the stack are
+    // journaled; their handles are tracked until delivery or cancellation.
+    const journal = [];
+    const live = new Map();
+    let sequence = 0;
+    const replace = (key, wrap) => {
+      const descriptor = native.getOwnPropertyDescriptor(window, key);
+      const value = new Proxy(descriptor.value, { apply: wrap });
+      native.defineProperty(window, key, { ...descriptor, value });
+      restore.push(() => native.defineProperty(window, key, descriptor));
+    };
+    for (const [schedule, cancel, kind] of [
+      ["requestAnimationFrame", "cancelAnimationFrame", "frame"],
+      ["setTimeout", "clearTimeout", "timer"],
+    ]) {
+      replace(schedule, (target, self, [callback, ...rest]) => {
+        if (
+          typeof callback !== "function" ||
+          !native.stack().includes(packageUrl)
+        )
+          return native.apply(target, self, [callback, ...rest]);
+        const id = ++sequence;
+        let handle;
+        journal.push({ op: "schedule", kind, id, at: native.now() });
+        handle = native.apply(target, self, [
+          (...args) => {
+            live.delete(`${kind}:${handle}`);
+            journal.push({ op: "fire", kind, id, at: native.now() });
+            return native.apply(callback, undefined, args);
+          },
+          ...rest,
+        ]);
+        live.set(`${kind}:${handle}`, id);
+        return handle;
+      });
+      replace(cancel, (target, self, [handle]) => {
+        const id = live.get(`${kind}:${handle}`);
+        if (id !== undefined) {
+          live.delete(`${kind}:${handle}`);
+          journal.push({ op: "cancel", kind, id, at: native.now() });
+        }
+        return native.apply(target, self, [handle]);
+      });
+    }
+    harness.journal = journal;
+    harness.outstanding = () => [...live.values()];
   }
   if (modes.has("inspect")) {
     const shadows = [];

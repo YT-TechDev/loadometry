@@ -14,6 +14,7 @@ New to Loadometry? Start with the [README](../../README.md) quick start and the 
 - [Errors](#errors)
 - [Lifecycle ownership and cleanup](#lifecycle-ownership-and-cleanup)
 - [Environment](#environment)
+- [Camera commands (unreleased)](#camera-commands-unreleased)
 - [Not in v0.1.0](#not-in-v010)
 
 ## Module
@@ -231,6 +232,10 @@ Summarized here; details and limits are in the [environment guide](../guides/env
 - Content Security Policy: `'wasm-unsafe-eval'` in `script-src`. No `'unsafe-eval'`, inline script, `connect-src` or style exception is needed.
 - Reduced motion is followed automatically with a static pose.
 - The application realm and its scripts are trusted (Profile B).
+
+## Camera commands (unreleased)
+
+Not in a published release. [ADR-0011](../decisions/ADR-0011-v020-contract-architecture.md) adds an opt-in `createCameraLoader(options)` to the development entry; `createLoader` is unchanged. It returns a `CameraLoader` with `transitionCamera(command)`, `holdCamera()` and `getCameraPose()`. The surface, errors and the R1-01 representation boundary are in the [specification amendment](../specifications/public-api-5a.md#camera-commands-adr-0011); a minimal application-owned interaction is in [examples/camera-interaction](../../examples/camera-interaction/README.md).
 
 ## Not in v0.1.0
 

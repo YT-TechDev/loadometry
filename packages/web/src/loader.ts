@@ -1,5 +1,6 @@
 import { browserPlatform } from "./browser.js";
 import { type Enrollment, enrolled, type PageHooks } from "./browser-native.js";
+import { configuredQuaternion } from "./camera-pose.js";
 import {
   type EvaluateCatalog,
   ownCatalogFrame,
@@ -8,6 +9,7 @@ import {
 import { catalogSurface } from "./catalog-surface.js";
 import {
   type AdmittedOptions,
+  admitCommand,
   admitOptions,
   type LoaderConfigError,
   type MotionConfig,
@@ -21,10 +23,12 @@ import {
   type ActivationStatus,
   type Cancel,
   type CleanupDiagnostics,
+  type Commit,
   type Context,
   type DiagnosticSummary,
   type Platform,
   type Surface,
+  type Transaction,
 } from "./host.js";
 import { freeze, uncurry } from "./intrinsics.js";
 import {
@@ -34,6 +38,14 @@ import {
 } from "./orbit.js";
 import { orbitSurface } from "./orbit-surface.js";
 import type { Acquisitions } from "./resources.js";
+import type {
+  BaseSample,
+  CameraPoseSnapshot,
+  EvaluateCatalogCommand,
+  EvaluateOrbitCommand,
+  SampleTransitionPose,
+  TransitionSegment,
+} from "./runtime-wasm-camera.js";
 import { svgPreparation } from "./svg-geometry.js";
 import { svgSurface } from "./svg-surface.js";
 import { type AdvanceTrack, TrackCursor } from "./track.js";
@@ -71,15 +83,31 @@ export interface Loader {
   destroy(): void;
 }
 
+/** Detached camera pose data (ADR-0011). */
+export interface CameraPose {
+  readonly orientation: readonly [number, number, number, number];
+  readonly zoom: number;
+}
+
+/** The opt-in command handle; the legacy Loader method set is unchanged. */
+export interface CameraLoader extends Loader {
+  transitionCamera(command: unknown): boolean;
+  holdCamera(): CameraPose | null;
+  getCameraPose(): CameraPose;
+}
+
 export interface LoaderOptions {
   readonly container: HTMLElement;
   readonly config: MotionConfig;
   readonly delayMs?: number | undefined;
 }
 
-interface RuntimeEvaluation<Evaluate> {
+interface RuntimeEvaluation<Evaluate, Command = unknown> {
   evaluate: Evaluate;
   advance: AdvanceTrack;
+  /** Bound only for camera loaders, on the same instance (ADR-0011). */
+  command?: Command | undefined;
+  pose?: SampleTransitionPose | undefined;
 }
 
 export interface LoaderBackends {
@@ -90,11 +118,11 @@ export interface LoaderBackends {
   initializeOrbit(
     resources: Acquisitions,
     signal: AbortSignal,
-  ): Promise<RuntimeEvaluation<EvaluateOrbit>>;
+  ): Promise<RuntimeEvaluation<EvaluateOrbit, EvaluateOrbitCommand>>;
   initializeCatalog(
     resources: Acquisitions,
     signal: AbortSignal,
-  ): Promise<RuntimeEvaluation<EvaluateCatalog>>;
+  ): Promise<RuntimeEvaluation<EvaluateCatalog, EvaluateCatalogCommand>>;
 }
 
 const NativeError = Error;
@@ -110,6 +138,17 @@ const destroy = uncurry(ActivationHost.prototype.destroy);
 const revise = uncurry(ActivationHost.prototype.revise);
 const freezeHost = uncurry(ActivationHost.prototype.freeze);
 const thawHost = uncurry(ActivationHost.prototype.thaw);
+const transact = uncurry(ActivationHost.prototype.transact) as <T>(
+  host: ActivationHost<Backend, StageFrame, Evaluated>,
+  run: (
+    ticks: number,
+    preference: string | undefined,
+    pose: SampleTransitionPose | undefined,
+    presented: Intent | undefined,
+  ) => readonly [T, (Commit | undefined)?],
+) => Transaction<T>;
+const min = Math.min;
+const maxSafeInteger = Number.MAX_SAFE_INTEGER;
 
 export class LoaderError extends NativeError {
   constructor(
@@ -205,11 +244,52 @@ type RuntimePlatform = Omit<Platform, "surface"> & {
 
 type Backend =
   | ({ preset: "block" } & RuntimeEvaluation<EvaluateBlock>)
-  | ({ preset: "orbit" } & RuntimeEvaluation<EvaluateOrbit>)
-  | ({ preset: "catalog" } & RuntimeEvaluation<EvaluateCatalog>);
+  | ({ preset: "orbit" } & RuntimeEvaluation<
+      EvaluateOrbit,
+      EvaluateOrbitCommand
+    >)
+  | ({ preset: "catalog" } & RuntimeEvaluation<
+      EvaluateCatalog,
+      EvaluateCatalogCommand
+    >);
 
 type StageFrame = (context: Context) => string;
-type Evaluated = { status: "success"; admit(): StageFrame };
+type Evaluated = {
+  status: "success";
+  running?: boolean;
+  /** The camera intent this frame shows at its final pose, if any. */
+  settled?: Intent | undefined;
+  admit(): StageFrame;
+};
+
+/**
+ * Activation-local camera intent (M2): an exact held pose, or a finite
+ * segment whose origin tick is t0. Absent means the configured baseline,
+ * drawn by the unchanged legacy path.
+ */
+type Intent =
+  | Extract<BaseSample, { kind: "held" }>
+  | (Omit<TransitionSegment, "elapsedUs"> & { readonly t0: number });
+
+/** Exact equality of admitted components and zoom; no signed zeros occur. */
+const same = (a: CameraPoseSnapshot, b: CameraPoseSnapshot) =>
+  a.zoom === b.zoom &&
+  a.orientation[0] === b.orientation[0] &&
+  a.orientation[1] === b.orientation[1] &&
+  a.orientation[2] === b.orientation[2] &&
+  a.orientation[3] === b.orientation[3];
+
+const detach = ({ orientation: q, zoom }: CameraPoseSnapshot): CameraPose => ({
+  orientation: [q[0], q[1], q[2], q[3]],
+  zoom,
+});
+
+function settle<T, U>(result: Transaction<T>, inactive: U): T | U {
+  if (result === "clock") throw new LoaderError("clock", "Loader clock failed");
+  if (result === "evaluation")
+    throw new LoaderError("evaluation", "Loader evaluation failed");
+  return typeof result === "object" ? result.value : inactive;
+}
 
 function blockMotion(
   settings: Extract<NormalizedConfig, { preset: "block" }>["object"],
@@ -245,13 +325,28 @@ export function runtimeLoader(
   delay = 0,
   retire: Cancel = () => {},
   lifecycle?: (hooks: PageHooks) => void,
+  commands = false,
 ): Loader {
   let config = initial;
   let object = new TrackCursor(config.object, config.playback);
   let camera = cameraTrack(config);
+  let intent: Intent | undefined;
   const restart = (ticks = 0) => {
     object = new TrackCursor(config.object, config.playback, ticks);
     camera = cameraTrack(config, ticks);
+    intent = undefined;
+  };
+  // The command-path base of one frame, with a clamped integer elapsed time.
+  const base = (ticks: number): BaseSample | undefined =>
+    intent?.kind === "segment"
+      ? { ...intent, elapsedUs: min(ticks - intent.t0, intent.durationUs) }
+      : intent;
+  const unfinished = (ticks: number) =>
+    intent?.kind === "segment" && ticks - intent.t0 < intent.durationUs;
+  // A frame either runs the segment or shows the intent's final pose.
+  const progress = (ticks: number) => {
+    const running = unfinished(ticks);
+    return { running, settled: running ? undefined : intent };
   };
 
   const host = new ActivationHost<Backend, StageFrame, Evaluated>(
@@ -259,6 +354,16 @@ export function runtimeLoader(
     {
       // D2 adapters supply their own durations from cursor anchors.
       duration: 1,
+      // M2: a reduced or unknown preference settles a segment at its target.
+      reduce() {
+        if (intent?.kind === "segment")
+          intent = freeze({ kind: "held", pose: intent.target });
+      },
+      // L1: hide, failure, replacement, revocation and destruction drop the
+      // activation's segment and hold; configuration and cursors survive.
+      retire() {
+        intent = undefined;
+      },
       get still() {
         if (config.preset === "block") return config.object.gap === 0;
         if (config.preset !== "wave" || config.object.amplitude !== 0)
@@ -338,7 +443,8 @@ export function runtimeLoader(
         if (backend.preset === "catalog") {
           return {
             advance: backend.advance,
-            evaluate(sample) {
+            pose: backend.pose,
+            evaluate(sample, ticks) {
               const current = config;
               if (current.preset === "block" || current.preset === "orbit")
                 throw new NativeError("Obsolete catalog evaluator");
@@ -356,16 +462,26 @@ export function runtimeLoader(
                 sample.kind === "timed" && camera
                   ? camera.position(sample.ticks, backend.advance)
                   : 0n;
-              const result = backend.evaluate(current, selected, {
-                ...view,
-                raw,
-              });
+              const pose = base(ticks);
+              const result =
+                pose && backend.command
+                  ? backend.command(current, selected, {
+                      base: pose,
+                      motion: view.motion,
+                      raw,
+                    })
+                  : backend.evaluate(current, selected, { ...view, raw });
               if (result.status === "failure") return result;
+              // The sampled zoom is applied once, in preparation.
+              const zoom =
+                (result as { pose?: CameraPoseSnapshot }).pose?.zoom ??
+                view.zoom;
               return {
                 status: "success",
+                ...progress(ticks),
                 admit() {
                   const frame = ownCatalogFrame(result.frame, current);
-                  return (context) => prepareCatalog(frame, view.zoom, context);
+                  return (context) => prepareCatalog(frame, zoom, context);
                 },
               };
             },
@@ -376,17 +492,15 @@ export function runtimeLoader(
 
         let prepare: ReturnType<typeof orbitPreparation>;
         let cachedConfig: NormalizedConfig | undefined;
+        let cachedZoom: number | undefined;
         return {
           advance: backend.advance,
-          evaluate(sample) {
+          pose: backend.pose,
+          evaluate(sample, ticks) {
             const current = config;
             if (current.preset !== "orbit")
               throw new NativeError("Obsolete Orbit evaluator");
             const { object: geometry, camera: view } = current;
-            if (cachedConfig !== current) {
-              cachedConfig = current;
-              prepare = orbitPreparation(geometry, view.zoom);
-            }
             const selected =
               sample.kind === "direct"
                 ? sample
@@ -405,14 +519,31 @@ export function runtimeLoader(
               sample.kind === "timed" && camera
                 ? camera.position(sample.ticks, backend.advance)
                 : 0n;
-            const result = backend.evaluate(
-              geometry,
-              selected,
-              spatial ? { ...view, raw } : undefined,
-            );
+            const pose = base(ticks);
+            const result =
+              pose && backend.command
+                ? backend.command(geometry, selected, {
+                    base: pose,
+                    motion: view.motion,
+                    raw,
+                  })
+                : backend.evaluate(
+                    geometry,
+                    selected,
+                    spatial ? { ...view, raw } : undefined,
+                  );
             if (result.status === "failure") return result;
+            // The sampled zoom is applied once, in preparation.
+            const zoom =
+              (result as { pose?: CameraPoseSnapshot }).pose?.zoom ?? view.zoom;
+            if (cachedConfig !== current || cachedZoom !== zoom) {
+              cachedConfig = current;
+              cachedZoom = zoom;
+              prepare = orbitPreparation(geometry, zoom);
+            }
             return {
               status: "success",
+              ...progress(ticks),
               admit() {
                 const frame = ownOrbitFrame(result.frame, geometry);
                 return (context) => prepare(frame, context);
@@ -435,7 +566,7 @@ export function runtimeLoader(
     if (inspect(host).status === "destroyed")
       throw new LoaderError("destroyed", "Loader has been destroyed");
   };
-  return freeze({
+  const handle: Loader = {
     ...handleOperations(
       () => config,
       host,
@@ -483,6 +614,9 @@ export function runtimeLoader(
                 )
               : cameraTrack(next, structural ? 0 : ticks);
           return () => {
+            // A changed configured base or a replacement clears camera
+            // intent; an equal base keeps its hold, origin and deadline.
+            if (structural || !sameBase(config, next)) intent = undefined;
             config = next;
             object = nextObject;
             camera = nextCamera;
@@ -497,7 +631,142 @@ export function runtimeLoader(
       if (status !== "hidden" && status !== "failed")
         revise(host, (ticks) => () => restart(ticks));
     },
-  });
+  };
+  if (!commands) return freeze(handle);
+
+  // F03 entry checks: terminal, then Block, then (for commands) admission.
+  const spatial = () => {
+    assertLive();
+    if (config.preset === "block")
+      throw new LoaderError(
+        "unsupported-config",
+        "Block does not accept camera commands",
+      );
+  };
+  // The configured-origin adapter (M1); no clock, evaluator or Wasm.
+  const configured = (): CameraPoseSnapshot => {
+    const { yawDeg, pitchDeg, rollDeg, zoom } = (
+      config as Exclude<NormalizedConfig, { preset: "block" }>
+    ).camera;
+    return {
+      orientation: configuredQuaternion(yawDeg, pitchDeg, rollDeg),
+      zoom,
+    };
+  };
+  // The complete base pose at `ticks`: an exact stored copy, else one
+  // pose-only sample of the running segment on the established instance.
+  const sampleBase = (
+    ticks: number,
+    pose: SampleTransitionPose | undefined,
+  ): CameraPoseSnapshot => {
+    if (!intent) return configured();
+    if (intent.kind === "held") return intent.pose;
+    const elapsedUs = ticks - intent.t0;
+    if (elapsedUs >= intent.durationUs) return intent.target;
+    if (!elapsedUs) return intent.start;
+    const result = (pose as SampleTransitionPose)({ ...intent, elapsedUs });
+    if (result.status === "failure")
+      throw new NativeError("Camera pose evaluation failed");
+    return result.pose;
+  };
+  // Commits a hold unless the same exact pose is already held. Holding the
+  // target of a finished segment whose final pose is presented clears the
+  // segment without a redraw; any other hold invalidates pending work.
+  const hold = (
+    pose: CameraPoseSnapshot,
+    presented: Intent | undefined,
+  ): Commit | undefined => {
+    if (intent?.kind === "held" && same(intent.pose, pose)) return undefined;
+    const shown =
+      intent?.kind === "segment" &&
+      presented === intent &&
+      same(intent.target, pose);
+    return () => {
+      intent = freeze({ kind: "held", pose });
+      return !shown;
+    };
+  };
+  const commandHandle: CameraLoader = {
+    ...handle,
+    transitionCamera(input: unknown) {
+      spatial();
+      const { target, durationUs, easing } = admitCommand(input);
+      const accepted = settle(
+        transact(host, (ticks, preference, pose, presented) => {
+          // M3 rows 2 and 3: the target applies now; no sample or deadline.
+          if (!durationUs || (preference && preference !== "full"))
+            return [true, hold(target, presented)];
+          // Row 4: an exact scheduled duplicate keeps origin and deadline.
+          if (
+            intent?.kind === "segment" &&
+            unfinished(ticks) &&
+            intent.durationUs === durationUs &&
+            intent.easing === easing &&
+            same(intent.target, target)
+          )
+            return [true];
+          const origin = sampleBase(ticks, pose);
+          // Row 5: the target equals the complete current sample.
+          if (same(origin, target)) return [true, hold(origin, presented)];
+          // Row 6: a new segment needs a representable deadline.
+          if (durationUs > maxSafeInteger - ticks) return [undefined];
+          return [
+            true,
+            () => {
+              intent = freeze({
+                kind: "segment",
+                start: origin,
+                target,
+                durationUs,
+                easing,
+                t0: ticks,
+              });
+            },
+          ];
+        }),
+        false,
+      );
+      if (accepted === undefined)
+        throw new LoaderError("clock", "Camera deadline is unrepresentable");
+      return accepted;
+    },
+    holdCamera() {
+      spatial();
+      const value = settle(
+        transact(host, (ticks, _, pose, presented) => {
+          const sample = sampleBase(ticks, pose);
+          return [
+            sample,
+            intent?.kind === "segment" ? hold(sample, presented) : undefined,
+          ];
+        }),
+        null,
+      );
+      return value && detach(value);
+    },
+    getCameraPose() {
+      spatial();
+      const result = transact(host, (ticks, _, pose) => [
+        sampleBase(ticks, pose),
+      ]);
+      if (result === "stale")
+        throw new LoaderError("evaluation", "Loader camera read is stale");
+      return detach(settle(result, undefined) ?? configured());
+    },
+  };
+  return freeze(commandHandle);
+}
+
+function sameBase(a: NormalizedConfig, b: NormalizedConfig): boolean {
+  if (a.preset === "block" || b.preset === "block") return true;
+  const p = a.camera;
+  const q = b.camera;
+  return (
+    p.yawDeg === q.yawDeg &&
+    p.pitchDeg === q.pitchDeg &&
+    p.rollDeg === q.rollDeg &&
+    p.zoom === q.zoom
+  );
 }
 
 /**
@@ -525,6 +794,7 @@ export function admittedLoaderFactory(
   enrollment: Enrollment,
   backends: LoaderBackends,
   probe?: ConstructionProbe,
+  commands = false,
 ) {
   return function createAdmitted(options: AdmittedOptions): Loader {
     const { config, delayMs: delay } = options;
@@ -576,6 +846,7 @@ export function admittedLoaderFactory(
         (value) => {
           hooks = value;
         },
+        commands,
       );
       loader = ownedLoader;
       untrack = realm.track(ownedLoader.destroy, hooks);

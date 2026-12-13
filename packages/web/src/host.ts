@@ -18,6 +18,7 @@ import {
   uncurry,
 } from "./intrinsics.js";
 import { type Acquisitions, type Lease, Ledger } from "./resources.js";
+import type { SampleTransitionPose } from "./runtime-wasm-camera.js";
 import type { AdvanceTrack } from "./track.js";
 
 export type Cancel = () => void;
@@ -57,7 +58,10 @@ export type FrameResult<Frame> = FrameSuccess<Frame> | FrameFailure;
 
 interface FrameSession<Frame, Success> {
   readonly advance?: AdvanceTrack;
-  evaluate(sample: Sample): Success | FrameFailure;
+  /** Pose-only camera sampler on the established instance (ADR-0011). */
+  readonly pose?: SampleTransitionPose | undefined;
+  /** `ticks` is the logical time of this frame, also for a direct sample. */
+  evaluate(sample: Sample, ticks: number): Success | FrameFailure;
   admit(result: Success, sample: Sample): Frame;
   prepare(frame: Frame, context: Context, sample: Sample): string;
 }
@@ -66,6 +70,10 @@ interface Adapter<Init, Frame, Success> {
   readonly duration: number;
   readonly still: boolean;
   valid?(): boolean;
+  /** M2: settle camera intent when observed preference becomes reduced or unknown. */
+  reduce?(): void;
+  /** L1: drop activation-local state; called once per retirement, before cleanup. */
+  retire?(): void;
   initialize(resources: Acquisitions, signal: AbortSignal): Promise<Init>;
   session(value: Init): FrameSession<Frame, Success>;
 }
@@ -172,6 +180,24 @@ type Report = (diagnostic: Diagnostic) => void;
 type Token = { cancel: Cancel | undefined };
 type WakeKind = "frame" | "timer";
 
+/**
+ * F03 outcome of a guarded camera transaction: the computed value, an
+ * inactive (hidden or failed) or superseded activation, or the code of a
+ * current-generation fault after its retirement.
+ */
+export type Transaction<T> =
+  | { readonly value: T }
+  | "inactive"
+  | "stale"
+  | "clock"
+  | "evaluation";
+
+/**
+ * A camera intent change. `false` reports that the published frame already
+ * shows its result, so pending work is neither invalidated nor added.
+ */
+export type Commit = () => unknown;
+
 interface Generation<Frame, Success> {
   readonly id: symbol;
   readonly receipt: Request;
@@ -184,6 +210,15 @@ interface Generation<Frame, Success> {
   dirty: boolean;
   starting: boolean;
   submitted: boolean;
+  /** M2: the first observer receipt, recorded before equal-signal suppression. */
+  received: boolean;
+  /** An unfinished camera transition at the last published frame. */
+  running: boolean;
+  /**
+   * The `settled` metadata of the last published frame, never the frame or
+   * its geometry; current while not dirty, dropped at retirement.
+   */
+  presented: unknown;
   requestedAt: number | undefined;
   frame: Token | undefined;
   timer: Token | undefined;
@@ -258,7 +293,12 @@ function generationReporter(
 export class ActivationHost<
   Init,
   Frame,
-  Success extends { readonly status: "success" } = FrameSuccess<Frame>,
+  Success extends {
+    readonly status: "success";
+    readonly running?: boolean;
+    /** Bounded metadata naming what the frame shows at rest. */
+    readonly settled?: unknown;
+  } = FrameSuccess<Frame>,
 > {
   #platform: Platform | undefined;
   readonly #adapter: Adapter<Init, Frame, Success>;
@@ -371,6 +411,9 @@ export class ActivationHost<
       dirty: true,
       starting: true,
       submitted: false,
+      received: false,
+      running: false,
+      presented: undefined,
       requestedAt: undefined,
       frame: undefined,
       timer: undefined,
@@ -425,6 +468,66 @@ export class ActivationHost<
     apply();
     if (replace) this.replace(g.timeline.paused);
     else this.#invalidate(g);
+  }
+
+  /**
+   * F03: one bounded synchronous camera transaction or read. `run` computes
+   * from one guarded tick (zero before the first submission, without a clock
+   * read), the observed preference, the established pose sampler and the
+   * presentation receipt: the `settled` metadata of the last published frame
+   * while the surface still shows it, with no invalidation since. It returns
+   * its value with an optional commit and never acts itself. Currency is
+   * rechecked after the clock and evaluator calls; ownership is validated
+   * before any commit or failure, and currency again after it. A detected
+   * loss retires the activation, which supersedes the operation. A read or
+   * no-op keeps loss detection lazy. Only a commit that changes presentation
+   * invalidates pending work.
+   */
+  transact<T>(
+    run: (
+      ticks: number,
+      preference: Signals["preference"] | undefined,
+      pose: SampleTransitionPose | undefined,
+      presented: unknown,
+    ) => readonly [T, (Commit | undefined)?],
+  ): Transaction<T> {
+    const platform = this.#platform;
+    const g = this.#active;
+    if (!platform || !g) return "inactive";
+    const revision = g.revision;
+    const current = () => this.#active === g && g.revision === revision;
+    const owned = () => this.#checkOwnership(g) && current();
+    let clock = true;
+    let result: readonly [T, (Commit | undefined)?];
+    try {
+      const ticks = g.timeline.established
+        ? g.timeline.tick(this.#now(platform))
+        : 0;
+      if (!current()) return "stale";
+      clock = false;
+      result = run(
+        ticks,
+        g.received ? g.signals.preference : undefined,
+        g.session?.pose,
+        g.submitted && !g.dirty ? g.presented : undefined,
+      );
+    } catch (cause) {
+      if (!current() || !owned()) return "stale";
+      this.#fail(
+        g,
+        clock
+          ? { category: "host", stage: "clock", cause }
+          : { category: "binding", stage: "evaluate", cause },
+      );
+      return clock ? "clock" : "evaluation";
+    }
+    if (!current()) return "stale";
+    const commit = result[1];
+    if (commit) {
+      if (!owned()) return "stale";
+      if (commit() !== false) this.#invalidate(g);
+    }
+    return { value: result[0] };
   }
 
   suppress(suppressed: boolean): void {
@@ -560,6 +663,12 @@ export class ActivationHost<
       return;
     }
     const old = g.signals;
+    const first = !g.received;
+    g.received = true;
+    // M2: an authoritative reduction settles camera intent, also while paused.
+    if (preference !== "full" && (first || old.preference === "full")) {
+      this.#adapter.reduce?.();
+    }
     if (
       old.width === width &&
       old.height === height &&
@@ -656,10 +765,14 @@ export class ActivationHost<
       if (!g.controller && !g.timer) this.#startWhenDue(g, platform);
       return;
     }
+    // A camera transition wakes only while unfinished, full-motion and
+    // unpaused; a static track keeps its direct sample meanwhile (M2).
     if (
       !this.#attempt &&
       !g.frame &&
-      (g.dirty || (!this.#static(g) && !g.timeline.paused))
+      (g.dirty ||
+        (!g.timeline.paused &&
+          (!this.#static(g) || (g.running && g.signals.preference === "full"))))
     ) {
       this.#arm(g, "frame", (callback) => platform.frame(callback));
     }
@@ -795,7 +908,7 @@ export class ActivationHost<
           });
       category = "binding";
       stage = "evaluate";
-      const result = session.evaluate(sample);
+      const result = session.evaluate(sample, ticks);
       if (!fresh()) return;
       if (result.status === "failure") {
         this.#fail(g, { category: "math", stage: result.category });
@@ -820,6 +933,8 @@ export class ActivationHost<
           stage = "publish";
           owned.publish(staging);
           g.submitted = true;
+          g.running = result.running === true;
+          g.presented = result.settled;
           commitTimeline(g.timeline, now);
           g.dirty = false;
         } finally {
@@ -851,6 +966,10 @@ export class ActivationHost<
     g.surface = undefined;
     g.session = undefined;
     g.controller = undefined;
+    // L1: drop the receipt and activation-local state before any cleanup
+    // runs, so intent issued by reentrant cleanup belongs to a newer generation.
+    g.presented = undefined;
+    this.#adapter.retire?.();
 
     // Invalidate both wake identities before native cancellation. Publish
     // diagnostics only after withdrawing the original visual.
