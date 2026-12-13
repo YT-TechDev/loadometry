@@ -66,5 +66,32 @@ export const orbitDiscStyle = list([
   ],
 ]);
 
+/** The two paint longhands of each Orbit disc. */
+export const orbitPaintNames = freeze([
+  "background-color",
+  "background-image",
+] as const);
+
+/**
+ * ADR-0011: owner-controlled constant gradient syntax for an explicit role
+ * table. Center and stop locations match the default; the solid fallback is
+ * the base (role 2). Only validated canonical `#RRGGBB` roles reach it.
+ */
+export const orbitPaint = (roles: readonly string[]): Declarations =>
+  // Literal construction only: no prototype methods after bootstrap.
+  freeze([
+    freeze([orbitPaintNames[0], roles[2]] as const),
+    freeze([
+      orbitPaintNames[1],
+      `radial-gradient(circle at 34% 29%,${roles[0]} 0%,${roles[1]} 29%,${roles[2]} 49%,${roles[3]} 79%,${roles[4]} 100%)`,
+    ] as const),
+  ]);
+
+/** The default paint, exactly as `orbitDiscStyle` declares it. */
+export const orbitDefaultPaint = list([
+  [orbitDiscStyle[4][0], orbitDiscStyle[4][1]],
+  [orbitDiscStyle[5][0], orbitDiscStyle[5][1]],
+]);
+
 /** Per-frame Orbit disc declarations, written after the final commit check. */
 export const orbitDiscFrame = freeze(["width", "height", "transform"] as const);

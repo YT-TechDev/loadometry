@@ -1,3 +1,4 @@
+import { takeRoles } from "./appearance.js";
 import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Surface } from "./host.js";
 import { names, svgMountStyle, svgRootStyle } from "./surface-style.js";
@@ -23,6 +24,8 @@ function decode(staging: string) {
   // The largest payload contains 192 finite binary32 coordinates.
   if (staging.length > 8192) throw new Error("Oversized SVG staging");
   const data: unknown = parse(staging);
+  // ADR-0011: an explicit role table replaces only the face fills.
+  const roles = isArray(data) ? takeRoles(data, 3) : undefined;
   if (!isArray(data) || (data.length !== 6 && data.length !== 27))
     throw new NativeError("Unexpected SVG staging shape");
   const width: unknown = data[0];
@@ -64,7 +67,7 @@ function decode(staging: string) {
   return {
     staging,
     viewBox: `0 0 ${width} ${height}`,
-    palette: theme === "violet" ? violet : mint,
+    palette: roles ?? (theme === "violet" ? violet : mint),
     paths,
   };
 }
@@ -103,7 +106,7 @@ function allocate(dom: ReturnType<typeof enrolled>) {
     paths,
     attached: false,
     viewBox: "",
-    palette: mint as typeof mint | typeof violet,
+    palette: mint as readonly string[],
   };
 }
 
@@ -163,9 +166,14 @@ export function svgSurface(enrollment: Enrollment, slot: HTMLElement): Surface {
         // Only captured native writes on inert, exclusively owned nodes.
         if (drawing.viewBox !== data.viewBox)
           dom.attr(svg, "viewBox", data.viewBox);
+        // Explicit role tables are decoded per frame: compare their values.
+        const repaint =
+          drawing.palette !== data.palette &&
+          (drawing.palette[0] !== data.palette[0] ||
+            drawing.palette[1] !== data.palette[1] ||
+            drawing.palette[2] !== data.palette[2]);
         for (let index = 0; index < svgFaceCount; index++) {
-          if (drawing.palette !== data.palette)
-            dom.attr(paths[index], "fill", data.palette[index % 3]);
+          if (repaint) dom.attr(paths[index], "fill", data.palette[index % 3]);
           dom.attr(paths[index], "d", data.paths[index]);
         }
         if (!drawing.attached) {

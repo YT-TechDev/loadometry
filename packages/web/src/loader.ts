@@ -1,3 +1,4 @@
+import { type RoleTable, roleTable, stageRoles } from "./appearance.js";
 import { browserPlatform } from "./browser.js";
 import { type Enrollment, enrolled, type PageHooks } from "./browser-native.js";
 import { configuredQuaternion } from "./camera-pose.js";
@@ -331,6 +332,17 @@ export function runtimeLoader(
   let object = new TrackCursor(config.object, config.playback);
   let camera = cameraTrack(config);
   let intent: Intent | undefined;
+  // ADR-0011: at most one bounded role table per effective color revision,
+  // reused across frames and equal-value replacements; none when omitted.
+  let roles: RoleTable | undefined;
+  const paint = (next: NormalizedConfig): RoleTable | undefined => {
+    const color = next.appearance?.baseColor;
+    if (color === undefined) return undefined;
+    if (roles?.baseColor !== color || roles.preset !== next.preset)
+      return roleTable(next.preset, color);
+    return roles;
+  };
+  roles = paint(config);
   const restart = (ticks = 0) => {
     object = new TrackCursor(config.object, config.playback, ticks);
     camera = cameraTrack(config, ticks);
@@ -425,13 +437,15 @@ export function runtimeLoader(
                       "pingPong",
                       backend.advance,
                     );
+              const table = roles;
               const result = backend.evaluate(motion, selected);
               if (result.status === "failure") return result;
               return {
                 status: "success",
                 admit() {
                   const pose = ownPose(result.pose, motion, selected);
-                  return (context) => prepare(pose, context, sample);
+                  return (context) =>
+                    stageRoles(prepare(pose, context, sample), table);
                 },
               };
             },
@@ -446,6 +460,7 @@ export function runtimeLoader(
             pose: backend.pose,
             evaluate(sample, ticks) {
               const current = config;
+              const table = roles;
               if (current.preset === "block" || current.preset === "orbit")
                 throw new NativeError("Obsolete catalog evaluator");
               const { camera: view, object: settings } = current;
@@ -481,7 +496,8 @@ export function runtimeLoader(
                 ...progress(ticks),
                 admit() {
                   const frame = ownCatalogFrame(result.frame, current);
-                  return (context) => prepareCatalog(frame, zoom, context);
+                  return (context) =>
+                    stageRoles(prepareCatalog(frame, zoom, context), table);
                 },
               };
             },
@@ -498,6 +514,7 @@ export function runtimeLoader(
           pose: backend.pose,
           evaluate(sample, ticks) {
             const current = config;
+            const table = roles;
             if (current.preset !== "orbit")
               throw new NativeError("Obsolete Orbit evaluator");
             const { object: geometry, camera: view } = current;
@@ -546,7 +563,7 @@ export function runtimeLoader(
               ...progress(ticks),
               admit() {
                 const frame = ownOrbitFrame(result.frame, geometry);
-                return (context) => prepare(frame, context);
+                return (context) => stageRoles(prepare(frame, context), table);
               },
             };
           },
@@ -586,9 +603,11 @@ export function runtimeLoader(
       revise(
         host,
         (ticks, advance) => {
+          const nextRoles = paint(next);
           if (fresh)
             return () => {
               config = next;
+              roles = nextRoles;
               restart();
             };
 
@@ -618,6 +637,7 @@ export function runtimeLoader(
             // intent; an equal base keeps its hold, origin and deadline.
             if (structural || !sameBase(config, next)) intent = undefined;
             config = next;
+            roles = nextRoles;
             object = nextObject;
             camera = nextCamera;
           };

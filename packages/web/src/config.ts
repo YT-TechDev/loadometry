@@ -78,9 +78,13 @@ type CameraSettings = Readonly<{
 type Camera = CameraSettings & Readonly<{ motion?: CameraMotion }>;
 export type NormalizedCamera = Required<CameraSettings> &
   Readonly<{ motion: NormalizedCameraMotion }>;
+/** ADR-0011: one optional opaque base color, strict ASCII `#RRGGBB`. */
+export type AppearanceSettings = Readonly<{ baseColor?: string | undefined }>;
+export type NormalizedAppearance = Readonly<{ baseColor: string }>;
 type CommonConfig = Readonly<{
   version?: 1;
   playback?: Playback;
+  appearance?: AppearanceSettings | undefined;
   material?: never;
 }>;
 
@@ -100,6 +104,8 @@ type NormalizedPreset<P extends Preset> = {
 export type NormalizedConfig = Readonly<{
   version: 1;
   playback: NormalizedPlayback;
+  /** Present only when an explicit base color is in effect. */
+  appearance?: NormalizedAppearance;
 }> &
   (
     | NormalizedPreset<"block">
@@ -492,6 +498,31 @@ function normalizeCamera(data: Data): NormalizedCamera {
   });
 }
 
+const hexDigits = "0123456789abcdefABCDEF";
+const upperDigits = "0123456789ABCDEFABCDEF";
+
+/**
+ * ADR-0011: a missing, own-undefined or empty appearance (including an
+ * undefined base color) selects the default and is omitted. Otherwise the
+ * base color is strict ASCII `#RRGGBB`, normalized to uppercase.
+ */
+function normalizeAppearance(data: Data): NormalizedAppearance | undefined {
+  const appearance = member(data, "appearance", ["baseColor"]);
+  if (!present(appearance, "baseColor")) return undefined;
+  const value = appearance.baseColor;
+  if (typeof value !== "string" || value.length !== 7 || value[0] !== "#")
+    invalid("baseColor must be a #RRGGBB color");
+  let baseColor = "#";
+  for (let index = 1; index < 7; index++) {
+    const c = value[index];
+    let digit = 0;
+    while (digit < 22 && hexDigits[digit] !== c) digit++;
+    if (digit === 22) invalid("baseColor must be a #RRGGBB color");
+    baseColor += upperDigits[digit];
+  }
+  return freeze({ baseColor });
+}
+
 function isPreset(value: string): value is Preset {
   return includes(presets, value);
 }
@@ -503,6 +534,7 @@ export function normalizeConfig(input: unknown): NormalizedConfig {
     "playback",
     "object",
     "camera",
+    "appearance",
     "material",
   ]);
   if (present(data, "version")) {
@@ -521,13 +553,24 @@ export function normalizeConfig(input: unknown): NormalizedConfig {
     preset,
     playback: normalizePlayback(data),
   };
-  return preset === "block"
-    ? freeze({ ...common, preset, object: normalizeBlock(data) })
-    : freeze({
-        ...common,
-        ...normalizeSpatialPreset(preset, data),
-        camera: normalizeCamera(data),
-      });
+  if (preset === "block") {
+    const object = normalizeBlock(data);
+    const appearance = normalizeAppearance(data);
+    return freeze(
+      appearance
+        ? { ...common, preset, object, appearance }
+        : { ...common, preset, object },
+    );
+  }
+  const spatial = normalizeSpatialPreset(preset, data);
+  const camera = normalizeCamera(data);
+  // The appearance record is inspected after every legacy field.
+  const appearance = normalizeAppearance(data);
+  return freeze(
+    appearance
+      ? { ...common, ...spatial, camera, appearance }
+      : { ...common, ...spatial, camera },
+  );
 }
 
 export interface AdmittedOptions {
@@ -593,11 +636,14 @@ export function admitCommand(input: unknown): CameraCommand {
 
 export function snapshotConfig<C extends NormalizedConfig>(config: C): C {
   const playback = { ...config.playback };
+  const { appearance } = config;
+  const paint = appearance ? { appearance: { ...appearance } } : {};
   if (config.preset === "block")
-    return { ...config, playback, object: { ...config.object } };
+    return { ...config, playback, object: { ...config.object }, ...paint };
   const { motion } = config.camera;
   return {
     ...config,
+    ...paint,
     playback,
     object: { ...config.object },
     camera: {

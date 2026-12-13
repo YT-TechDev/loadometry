@@ -49,7 +49,7 @@ Create one hidden handle per connected `HTMLElement`. `show()` requests activati
 
 Import and `normalizeConfig` work on the server. Call `createLoader` after the browser container mounts. Use one copy per trusted application realm and a container from its document. An engine exposing legacy `MutationEvent` is rejected. CSP requires `'wasm-unsafe-eval'` in `script-src`. Reduced motion automatically uses a static pose.
 
-Avoid generating progress APIs, events, callbacks, preload, CommonJS imports, renderer selection, external Wasm URLs, color or material overrides, or a camera for Block. Keep the loader optional so an unsupported environment leaves application work usable.
+Avoid generating progress APIs, events, callbacks, preload, CommonJS imports, renderer selection, external Wasm URLs, material, opacity or palette overrides, arbitrary CSS colors, or a camera for Block. The only supported color option is `appearance: { baseColor: "#RRGGBB" }`; omit it for the default palette. Keep the loader optional so an unsupported environment leaves application work usable.
 
 For JSON input, use the schema for editor feedback and always call `normalizeConfig` for authoritative validation. An admitted optional field may be omitted to use its default. Orbit always requires `size ≤ radius / 2`; the additional strict binary64 lower-bound half-chord comparison applies from `count ≥ 6`. See the [Orbit spacing rule](./docs/presets.md#geometry). Inspect `LoaderError.code` for rejection and `getState()` for an activation failure.
 

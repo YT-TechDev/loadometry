@@ -92,7 +92,7 @@ Use `LoaderError.code` for programmatic decisions. Library-generated messages ma
 
 ## Configuration validation
 
-`MotionConfig` is a discriminated union keyed by required `preset: Preset`. It has optional `version` (integer 1, default 1), `playback: PlaybackSettings`, `object: ObjectSettings<Preset>` (geometry and track fields for the selected preset), and `camera: CameraSettings` for spatial presets. See [preset fields, camera variants and defaults](./presets.md) and the [exact declarations](../dist/index.d.ts). Numbers have inclusive bounds unless stated otherwise.
+`MotionConfig` is a discriminated union keyed by required `preset: Preset`. It has optional `version` (integer 1, default 1), `playback: PlaybackSettings`, `object: ObjectSettings<Preset>` (geometry and track fields for the selected preset), `camera: CameraSettings` for spatial presets, and `appearance: AppearanceSettings` for every preset. See [preset fields, camera variants and defaults](./presets.md) and the [exact declarations](../dist/index.d.ts). Numbers have inclusive bounds unless stated otherwise.
 
 | Shared field | Domain and default |
 | --- | --- |
@@ -103,6 +103,12 @@ Use `LoaderError.code` for programmatic decisions. Library-generated messages ma
 | `phase` | [0, 1), default 0. Initial cycle position |
 | `loop` | `repeat`, `pingPong`. Defaults and restrictions depend on preset or camera path |
 | `easing` | `linear`, `easeInOutSine`, `easeInOutCubic`. Default `linear`, except Block object defaults to `easeInOutSine` |
+
+### Appearance
+
+`appearance.baseColor` is one opaque base color for every preset: exactly `#RRGGBB` in ASCII hex, either case, normalized to uppercase. Short hex, alpha, names, functional CSS, variables, gradients, whitespace and `null` are `invalid-config`, as is any other `appearance` key. Omitting `appearance`, or passing `undefined`, `{}` or `{ baseColor: undefined }`, keeps the exact default palette and omits `appearance` from the normalized snapshot. Because `configure()` replaces the whole configuration, dropping the property restores the default.
+
+The library derives each preset's existing paint roles from the base color with a fixed integer sRGB tint rule; geometry, depth order, motion and camera are unchanged. Role coefficients are provisional. There is no automatic contrast correction or theme detection: choose a color that suits your background, and keep status text and accessible meaning in the application. For dimming, apply CSS `opacity` to a wrapper element that you own, outside your status and focus elements. A color-only `configure()` keeps the running motion, camera transition and deadline, and redraws once when paused. To export a snapshot for a 0.1.x reader, which rejects any `appearance` key, remove the property first.
 
 The last five fields are `TrackSettings`, used by `object` and each moving `camera.motion`. `normalizeConfig` validates without a document and returns a detached `NormalizedMotionConfig` with explicit applicable defaults and no `undefined`. The snapshot can be passed back to `createLoader` or `configure`.
 
@@ -126,6 +132,7 @@ Start with the selected preset and its allowed keys. Check numeric ranges and cr
 The [Draft 2020-12 schema](../schema/config.schema.json) checks JSON-compatible input. Use it for editor feedback with mutation and type coercion disabled. Defaults are annotations. `normalizeConfig` fills defaults and is the authority for acceptance and error codes.
 
 - Orbit requires `size ≤ radius / 2` at every supported count. For `count ≥ 6`, it also requires `size < radius × lowerBound(sin(π / count))`. The cutoff uses a binary64 lower-bound table and rounds the product to nearest-even. Use `normalizeConfig` for the authoritative result near the boundary. Standard Draft 2020-12 cannot relate two independently supplied numeric values this way. The schema can accept an Orbit input that normalization rejects with `invalid-config`, including when defaults supply an operand.
+- The schema checks the `appearance.baseColor` pattern; the runtime also rejects `null` and accessors.
 - The schema represents Block's repeat rule, the nonzero camera axis and the closing-angle rule for camera repeat. The camera orbit loop has a conditional runtime default.
 - JSON has no `undefined`, property descriptors or prototypes. The runtime accepts `undefined` as omission only on admitted optional fields, and checks plain records and enumerable own data properties. Unknown keys, prohibited fields, accessors, symbols and cyclic inputs should be rejected by the runtime. Hostile Proxy inputs are outside the trusted-realm model.
 - Browser capabilities, CSP, container ownership and lifecycle are outside the `MotionConfig` schema. See [environment](./integration.md#environment).
