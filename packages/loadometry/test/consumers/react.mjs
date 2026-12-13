@@ -2,11 +2,12 @@
 // cases against the installed packed tarball, in a Vite production build and
 // in Vite development (StrictMode), in Chromium, Firefox and WebKit, with the
 // Phase 5A-R1 serialized-key pattern as a negative control for cases 9 and 10.
-// The fixture (react/) and the case logic are carried over unchanged from
+// The original twelve cases are carried over from
 // research/experiments/delivery-5a/consumers (react-r2/, run-react-r2.mjs).
 //   node packages/loadometry/test/consumers/react.mjs [--engines ...] [--out dir]
 import { execFileSync } from "node:child_process";
 import { requireWeb } from "../package.mjs";
+import { reactCamera } from "./camera.mjs";
 import {
   args,
   freePort,
@@ -444,6 +445,8 @@ try {
     const browser = await playwright[name].launch();
     report.engines[name] = { version: browser.version() };
     try {
+      await reactCamera(browser, `${dev.origin}/?pattern=camera`);
+      console.log(`pass StrictMode camera trajectory ${name}`);
       for (const [label, origin, strict] of [
         ["vite build (production)", built.origin, false],
         ["vite dev (StrictMode)", dev.origin, true],

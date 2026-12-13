@@ -1,10 +1,10 @@
 # Presets
 
-Supply a `preset` string and optional settings to `createLoader`, `configure` or `normalizeConfig`. See [validation and shared field bounds](./api-reference.md#configuration-validation). Each preset has a fixed palette and geometry family.
+Supply a `preset` string and optional settings to `createLoader`, `configure` or `normalizeConfig`. See [validation and shared field bounds](./api-reference.md#configuration-validation). Each preset has a default palette and geometry family.
 
 ## Shared controls
 
-All six accept `playback.speed` and `playback.direction` for global speed and direction, plus `object.durationMs`, `rate`, `phase`, `loop` and `easing` for the object track. Object traversal defaults to 1500 ms. Block defaults to `pingPong` and sine easing. The spatial presets default to `repeat` and linear easing. They also support a separate camera track. Material, color, opacity and lighting overrides are unavailable.
+All six accept `playback.speed` and `playback.direction` for global speed and direction, plus `object.durationMs`, `rate`, `phase`, `loop` and `easing` for the object track. Object traversal defaults to 1500 ms. Block defaults to `pingPong` and sine easing. The spatial presets default to `repeat` and linear easing. They also support a separate camera track. All six accept one opaque `appearance.baseColor` (see [validation](./api-reference.md#configuration-validation)). Material, opacity and lighting overrides are unavailable.
 
 ## Geometry
 

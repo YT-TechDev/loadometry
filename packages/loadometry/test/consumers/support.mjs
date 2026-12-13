@@ -17,6 +17,7 @@ export const here = fileURLToPath(new URL("./", import.meta.url));
 /** Pinned consumer tool versions, installed only into scratch projects. */
 export const pinned = {
   vite: "8.4.2",
+  ajv: "8.20.0",
   react: "19.3.1",
   "react-dom": "19.3.1",
   next: "16.5.1",

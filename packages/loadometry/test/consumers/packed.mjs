@@ -7,6 +7,8 @@ import { execFileSync } from "node:child_process";
 import { cp, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { presets } from "../common.mjs";
+import { vanillaCamera } from "./camera.mjs";
+import { metadata } from "./metadata.mjs";
 import { requireWeb } from "../package.mjs";
 import sourcePackage from "../../package.json" with { type: "json" };
 import {
@@ -27,11 +29,12 @@ const options = args();
 const nodeFixtureArgs = ["node-import.mjs"];
 if (process.argv.includes("--publication"))
   nodeFixtureArgs.push("--publication-version", sourcePackage.version);
-const tools = { vite: pinned.vite };
+const tools = { vite: pinned.vite, ajv: pinned.ajv };
 const installed = await project(
   scratch("packed"),
   [
     ["vanilla", "vanilla"],
+    ["../../../../examples/camera-interaction/interaction.js", "vanilla/interaction.js"],
     ["types", "types"],
     ["node-import.mjs", "node-import.mjs"],
   ],
@@ -56,6 +59,8 @@ const record = (name, pass, details) => {
   report.checks[name] = { pass, ...details };
   console.log(`${pass ? "pass" : "FAIL"} ${name}`);
 };
+
+record("offline metadata and controls", true, await metadata(dir));
 
 for (const config of ["bundler", "node16", "node10", "exact", "loose"]) {
   try {
@@ -112,6 +117,12 @@ async function vanilla(browser, url) {
   }
 }
 
+execFileSync(tsc, ["--strict", "--noEmit", "--allowJs", "--target", "es2022",
+  "--moduleResolution", "bundler", "--module", "esnext", "vanilla/camera.ts"],
+  { cwd: dir, stdio: "inherit" });
+execFileSync(esbuild, ["vanilla/camera.ts", "--bundle", "--format=esm",
+  "--outfile=vanilla/camera.js"], { cwd: dir });
+
 const browsers = {};
 try {
   for (const name of options.engines) {
@@ -122,6 +133,8 @@ try {
   // Native ESM with an import map, served as installed.
   let server = await serveStatic(dir);
   for (const [name, browser] of Object.entries(browsers)) {
+    await vanillaCamera(browser, `${server.origin}/vanilla/camera.html`);
+    record(`TypeScript camera ${name}`, true, {});
     const result = await vanilla(browser, `${server.origin}/native.html`);
     record(`native import map ${name}`, result.pass, result);
   }
