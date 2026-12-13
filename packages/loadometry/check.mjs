@@ -3,6 +3,10 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import published from "../../examples/playground/published-artifact.json" with { type: "json" };
+import { checkDocuments } from "./capabilities.mjs";
 import sourcePackage from "./package.json" with { type: "json" };
 
 export const allowlist = [
@@ -12,6 +16,7 @@ export const allowlist = [
   "package/dist/index.d.ts",
   "package/dist/index.js",
   "package/docs/api-reference.md",
+  "package/docs/capabilities.json",
   "package/docs/integration.md",
   "package/docs/presets.md",
   "package/package.json",
@@ -66,7 +71,13 @@ export async function checkTarball(tarball, { publication = false, version = sou
     files.push(path);
   }
   files.sort();
-  if (JSON.stringify(files) !== JSON.stringify(allowlist))
+  // Only the exact, immutable Playground archive predates the index.
+  const historical = publication && version === published.version &&
+    createHash("sha256").update(await readFile(tarball)).digest("hex") === published.sha256.tarball;
+  const expectedFiles = historical
+    ? allowlist.filter((file) => file !== "package/docs/capabilities.json")
+    : allowlist;
+  if (JSON.stringify(files) !== JSON.stringify(expectedFiles))
     problems.push(
       `file list ${JSON.stringify(files)} differs from the allowlist`,
     );
@@ -100,6 +111,11 @@ export async function checkTarball(tarball, { publication = false, version = sou
   for (const key of Object.keys(pkg))
     if (!Object.hasOwn(metadata, key))
       problems.push(`package.json declares unexpected field ${key}`);
+
+  if (!historical && problems.length === 0) {
+    const read = (file) => execFileSync("tar", ["-xOzf", tarball, `package/${file}`], { encoding: "utf8" });
+    checkDocuments(pkg.version, read("LOADOMETRY-AGENTS.md"), read("docs/capabilities.json"));
+  }
 
   const entry = execFileSync("tar", [
     "-xOzf",

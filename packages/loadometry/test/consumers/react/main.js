@@ -4,9 +4,10 @@
 // ?pattern=corrected (default): one handle per mounted container; the
 //   configuration prop is an immutable snapshot compared by reference and
 //   passed unchanged to configure(), which validates it.
+// ?pattern=camera: the corrected client effect with the opt-in camera factory.
 // ?pattern=r1: the Phase 5A-R1 example, kept as a negative control. It used
 //   JSON.stringify(config) during rendering as the change key.
-import { createLoader } from "loadometry";
+import { createCameraLoader, createLoader } from "loadometry";
 import { StrictMode, createElement as h, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -43,7 +44,8 @@ function Spinner({ config, busy, onError }) {
     applied.current = current.config;
     let handle;
     try {
-      handle = createLoader({ container: container.current, config: current.config });
+      const create = pattern === "camera" ? createCameraLoader : createLoader;
+      handle = create({ container: container.current, config: current.config });
     } catch (error) {
       current.onError?.(error);
       return undefined;
@@ -175,6 +177,7 @@ const mountKind = (container) => {
 };
 
 window.fixture = {
+  get loader() { return handles.at(-1)?.loader; },
   pattern,
   // flushSync commits the update and runs its passive effects before returning.
   set: (patch) => flushSync(() => update((previous) => ({ ...previous, ...patch }))),

@@ -10,10 +10,11 @@ import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import development from "../../examples/playground/artifact.json" with { type: "json" };
+import { capabilities } from "./capabilities.mjs";
 import { checkTarball } from "./check.mjs";
 
 const here = fileURLToPath(new URL("./", import.meta.url));
@@ -23,7 +24,6 @@ const require = createRequire(`${web}package.json`);
 const esbuild = require("esbuild");
 
 const consumerFiles = [
-  "LOADOMETRY-AGENTS.md",
   "docs/api-reference.md",
   "docs/integration.md",
   "docs/presets.md",
@@ -163,7 +163,8 @@ export async function buildPackage({
   await mkdir(`${stage}docs`);
   await mkdir(`${stage}schema`);
   for (const file of ["package.json", "README.md", "LICENSE", ...consumerFiles]) {
-    if (publication) {
+    // Keep the pinned private manifest, notice and license in development.
+    if (publication || consumerFiles.includes(file)) {
       await copyFile(`${here}${file}`, `${stage}${file}`);
     } else {
       const bytes = execFileSync(
@@ -174,6 +175,12 @@ export async function buildPackage({
       await writeFile(`${stage}${file}`, bytes, { mode: 0o644 });
     }
   }
+  const pkg = JSON.parse(await readFile(`${stage}package.json`, "utf8"));
+  const guide = await readFile(`${here}LOADOMETRY-AGENTS.md`, "utf8");
+  await writeFile(`${stage}LOADOMETRY-AGENTS.md`, guide.replace("{{packageVersion}}", pkg.version));
+  const schema = JSON.parse(await readFile(`${stage}schema/config.schema.json`, "utf8"));
+  const { normalizeConfig } = await import(pathToFileURL(`${stage}dist/index.js`));
+  await writeFile(`${stage}docs/capabilities.json`, capabilities(pkg.version, schema, normalizeConfig));
   const license = await readFile(`${stage}LICENSE`);
   if (!license.equals(await readFile(`${root}LICENSE`)))
     fail("package LICENSE differs from the repository LICENSE");
@@ -192,10 +199,9 @@ export async function buildPackage({
   const tarballBytes = await readFile(tarball);
   const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
   if (integrity !== packed.integrity) fail("tarball differs from npm pack integrity");
-  const pkg = JSON.parse(await readFile(`${stage}package.json`, "utf8"));
 
   const consumerArtifacts = {};
-  for (const file of consumerFiles)
+  for (const file of [...consumerFiles, "LOADOMETRY-AGENTS.md", "docs/capabilities.json"])
     consumerArtifacts[file] = sizes(await readFile(`${stage}${file}`));
 
   const manifest = {
