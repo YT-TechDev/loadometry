@@ -510,18 +510,22 @@ test("F05 · color change and removal add no work relative to a matched configur
       a.loader.configure(control);
       b.loader.configure(candidate);
       assert.equal(a.frames.size, b.frames.size, preset);
-      for (const h of [a, b]) h.frame(now + 10);
-      now += 10;
-      const color = candidate.appearance?.baseColor?.toUpperCase();
-      const roles = rolesOf(b.commits.at(-1));
-      assert.deepEqual(
-        roles,
-        color && oracle(preset, color),
-        `${preset} ${color}`,
-      );
-      assert.equal(rolesOf(a.commits.at(-1)), undefined);
-      // Identical geometry and staging apart from the role table.
-      assert.equal(strip(b.commits.at(-1)), a.commits.at(-1), preset);
+      // The redraw and every later frame until the next configure.
+      for (const later of [10, 30]) {
+        if (!a.frames.size) break;
+        for (const h of [a, b]) h.frame(now + later);
+        const color = candidate.appearance?.baseColor?.toUpperCase();
+        const roles = rolesOf(b.commits.at(-1));
+        assert.deepEqual(
+          roles,
+          color && oracle(preset, color),
+          `${preset} ${color} +${later}`,
+        );
+        assert.equal(rolesOf(a.commits.at(-1)), undefined);
+        // Identical geometry and staging apart from the role table.
+        assert.equal(strip(b.commits.at(-1)), a.commits.at(-1), preset);
+      }
+      now += 30;
     }
     // Equal absolute and incremental counts: binder calls (including the
     // track helper), initialization, surfaces, frames, commits, clock reads.

@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { roleTable } from "../../dist/src/appearance.js";
 import { normalizeConfig } from "../../dist/src/config.js";
 import { runtimeLoader } from "../../dist/src/loader.js";
 import {
@@ -99,10 +100,15 @@ async function matched(config, commands) {
   both((h) => h.loader.show());
   await settle();
   let now = 0;
+  // The role table every published frame of B must carry (none: default).
+  let expected = "]";
   const frame = () => {
     now += 20;
     assert.equal(a.f.frames.size, b.f.frames.size, "redraw opportunities");
-    if (a.f.frames.size) both((h) => h.f.frame(now));
+    if (!a.f.frames.size) return;
+    both((h) => h.f.frame(now));
+    const last = b.f.commits.at(-1);
+    assert.equal(suffix.exec(last)?.[0] ?? "]", expected, "current roles");
   };
   frame();
   const configure = (color) => {
@@ -110,6 +116,9 @@ async function matched(config, commands) {
     b.loader.configure(
       color ? { ...config, appearance: { baseColor: color } } : { ...config },
     );
+    expected = color
+      ? `${roleTable(config.preset, color.toUpperCase()).staging}]`
+      : "]";
   };
   if (commands && config.preset !== "block") {
     now += 5;

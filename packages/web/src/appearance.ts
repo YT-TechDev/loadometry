@@ -38,7 +38,8 @@ export function canonicalColor(value: unknown): value is string {
 
 function digit(c: string): number {
   let value = 0;
-  while (digits[value] !== c) value++;
+  while (value < 16 && digits[value] !== c) value++;
+  if (value === 16) throw new NativeError("Noncanonical base color");
   return value;
 }
 
