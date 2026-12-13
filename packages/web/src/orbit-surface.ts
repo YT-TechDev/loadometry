@@ -1,13 +1,17 @@
+import { takeRoles } from "./appearance.js";
 import { type Enrollment, enrolled } from "./browser-native.js";
 import type { Surface } from "./host.js";
 import { freeze } from "./intrinsics.js";
 import { type OrbitGeometry, usableOrbitExtent } from "./orbit.js";
 import {
   names,
+  orbitDefaultPaint,
   orbitDiscFrame,
   orbitDiscStyle,
   orbitLayerStyle,
   orbitMountStyle,
+  orbitPaint,
+  orbitPaintNames,
 } from "./surface-style.js";
 
 const NativeError = Error;
@@ -24,6 +28,8 @@ class RetainedMountError extends NativeError {
 function decode(staging: string, count: number) {
   if (staging.length > 2048) throw new NativeError("Oversized Orbit staging");
   const data: unknown = parse(staging);
+  // ADR-0011: an explicit role table replaces only the disc paint.
+  const roles = isArray(data) ? takeRoles(data, 5) : undefined;
   if (!isArray(data) || data.length !== 3 + 2 * count)
     throw new NativeError("Unexpected Orbit staging shape");
 
@@ -63,7 +69,17 @@ function decode(staging: string, count: number) {
     ];
     transforms[index] = transform;
   }
-  return { staging, styles, size, transforms };
+  return { staging, styles, size, transforms, roles };
+}
+
+type Roles = readonly string[] | undefined;
+
+function sameRoles(a: Roles, b: Roles): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  for (let index = 0; index < 5; index++)
+    if (a[index] !== b[index]) return false;
+  return true;
 }
 
 /**
@@ -77,6 +93,7 @@ function canonicalize(
   reference: HTMLSpanElement,
   data: ReturnType<typeof decode>,
   count: number,
+  painted: Roles,
 ) {
   const width = dom.canonical(reference, orbitDiscFrame[0], data.size);
   const height = dom.canonical(reference, orbitDiscFrame[1], data.size);
@@ -93,12 +110,31 @@ function canonicalize(
       throw new NativeError("Orbit reference did not establish a transform");
     transforms[index] = transform;
   }
+  // ADR-0011: a changed role table (or its removal) repaints every disc with
+  // constant gradient syntax, checked against the reference serialization.
+  let paint:
+    | Readonly<{
+        roles: Roles;
+        styles: ReturnType<typeof orbitPaint>;
+        color: string;
+        image: string;
+      }>
+    | undefined;
+  if (!sameRoles(painted, data.roles)) {
+    const styles = data.roles ? orbitPaint(data.roles) : orbitDefaultPaint;
+    const color = dom.canonical(reference, orbitPaintNames[0], styles[0][1]);
+    const image = dom.canonical(reference, orbitPaintNames[1], styles[1][1]);
+    if (color === "" || image === "")
+      throw new NativeError("Orbit reference did not establish the paint");
+    paint = { roles: data.roles, styles, color, image };
+  }
   return {
     staging: data.staging,
     styles: data.styles,
     width,
     height,
     transforms,
+    paint,
   };
 }
 
@@ -128,7 +164,15 @@ function allocate(dom: ReturnType<typeof enrolled>, count: number) {
   // F05: one private reference per drawing, never attached or exposed. It
   // only canonicalizes declarations and is released with the drawing.
   const reference = dom.element();
-  return { mount, shadow, layer, discs, reference, attached: false };
+  return {
+    mount,
+    shadow,
+    layer,
+    discs,
+    reference,
+    attached: false,
+    roles: undefined as Roles,
+  };
 }
 
 export function orbitSurface(
@@ -182,6 +226,7 @@ export function orbitSurface(
         drawing.reference,
         decode(staging, count),
         count,
+        drawing.roles,
       );
       return discard;
     },
@@ -196,8 +241,11 @@ export function orbitSurface(
       try {
         // Owned sibling order is painter order. Only native writes and reads
         // of checked primitives can run after the Host's final commit guard.
-        for (let index = 0; index < count; index++)
+        const { paint } = data;
+        for (let index = 0; index < count; index++) {
+          if (paint) dom.style(discs[index], paint.styles);
           dom.style(discs[index], data.styles[index]);
+        }
         // S-1, H-08, H-13 (F05): every frame, detached or attached, is
         // refused unless each disc declares exactly the browser-canonical
         // serialization of this frame's values. A missing, stale or
@@ -209,10 +257,14 @@ export function orbitSurface(
           if (
             dom.declared(disc, orbitDiscFrame[0]) !== data.width ||
             dom.declared(disc, orbitDiscFrame[1]) !== data.height ||
-            dom.declared(disc, orbitDiscFrame[2]) !== data.transforms[index]
+            dom.declared(disc, orbitDiscFrame[2]) !== data.transforms[index] ||
+            (paint &&
+              (dom.declared(disc, orbitPaintNames[0]) !== paint.color ||
+                dom.declared(disc, orbitPaintNames[1]) !== paint.image))
           )
             throw new NativeError("Orbit frame was not presented as prepared");
         }
+        if (paint) drawing.roles = paint.roles;
         if (!drawing.attached) {
           dom.append(shadow, layer);
           dom.append(slot, mount);

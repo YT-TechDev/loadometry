@@ -1,3 +1,4 @@
+import { takeRoles } from "./appearance.js";
 import { type Enrollment, enrolled } from "./browser-native.js";
 import {
   type CatalogConfig,
@@ -25,9 +26,16 @@ const abs = Math.abs;
 const floor = Math.floor;
 const viewBoxHalfLimit = catalogExtentLimit / (spatialInset * 0.25);
 
-function decode(staging: string, capacity: number, crystal: boolean) {
+function decode(
+  staging: string,
+  capacity: number,
+  crystal: boolean,
+  roles: number,
+) {
   if (staging.length > 8192) throw new NativeError("Oversized catalog staging");
   const data: unknown = parse(staging);
+  // ADR-0011: an explicit role table replaces only the primitive fills.
+  const palette = isArray(data) ? takeRoles(data, roles) : undefined;
   if (
     !isArray(data) ||
     (crystal
@@ -77,6 +85,7 @@ function decode(staging: string, capacity: number, crystal: boolean) {
     viewBox: `${-half} ${-half} ${2 * half} ${2 * half}`,
     length: data.length - 1,
     primitives,
+    palette,
   };
 }
 
@@ -165,7 +174,7 @@ export function catalogSurface(
     intact,
     stage(staging) {
       discard();
-      pending = decode(staging, capacity, crystal);
+      pending = decode(staging, capacity, crystal, palette.length);
       return discard;
     },
     publish(staging) {
@@ -177,6 +186,7 @@ export function catalogSurface(
         );
       const { mount, shadow, svg, nodes } = drawing;
       const { length, primitives, viewBox } = data;
+      const fills = data.palette ?? palette;
       try {
         if (drawing.viewBox !== viewBox) dom.attr(svg, "viewBox", viewBox);
         for (let i = 0; i < length; i++) {
@@ -186,7 +196,7 @@ export function catalogSurface(
             preset === "helix"
               ? floor((palette.length * p[0]) / capacity)
               : p[0] % palette.length;
-          dom.attr(node, "fill", palette[tone]);
+          dom.attr(node, "fill", fills[tone]);
           if (crystal) {
             dom.attr(
               node,

@@ -72,6 +72,12 @@ export interface CameraSettings {
   readonly motion?: CameraMotion | undefined;
 }
 
+/** One optional opaque base color for all presets (ADR-0011). */
+export interface AppearanceSettings {
+  /** ASCII `#RRGGBB` (either case), uppercase after normalization. Omit for the default palette. */
+  readonly baseColor?: string | undefined;
+}
+
 /** Versioned, JSON-compatible input. Omit a property (or pass undefined) to use its default. */
 export type MotionConfig = {
   [P in Preset]: {
@@ -80,6 +86,7 @@ export type MotionConfig = {
     readonly playback?: PlaybackSettings | undefined;
     readonly object?: ObjectSettings<P> | undefined;
     readonly camera?: P extends "block" ? never : CameraSettings | undefined;
+    readonly appearance?: AppearanceSettings | undefined;
     /** Material overrides are not supported in v0.1.0. */
     readonly material?: never;
   };
@@ -105,6 +112,8 @@ export type NormalizedMotionConfig = {
     readonly preset: P;
     readonly playback: { readonly speed: number; readonly direction: Direction };
     readonly object: NormalizedTrack & { readonly [K in keyof GeometryByPreset[P]]-?: number };
+    /** Present only with an explicit base color; omitted for the default palette. */
+    readonly appearance?: { readonly baseColor: string };
   } & (P extends "block" ? unknown : { readonly camera: NormalizedCamera });
 }[Preset];
 

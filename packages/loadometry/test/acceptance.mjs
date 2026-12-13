@@ -12,6 +12,7 @@
 // --r2-only runs only the Phase 5B-R2 groups of remediation-r2.mjs.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { appearanceChecks } from "./appearance.mjs";
 import { cameraChecks } from "./camera.mjs";
 import { cameraLifecycleChecks } from "./camera-lifecycle.mjs";
 import { expect, open, presets, recorder, screenshotInk } from "./common.mjs";
@@ -854,6 +855,7 @@ async function run() {
           if (!r1Only) {
             await apiItems(check, context, origin);
             await cameraChecks(check, context, origin);
+            await appearanceChecks(check, context, origin);
           }
           if (!r2Only) await admissionChecks(check, context, origin);
         }

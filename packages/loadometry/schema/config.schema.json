@@ -8,7 +8,8 @@
     "preset": {"enum": ["block", "orbit", "helix", "crystal", "wave", "particle"]},
     "playback": {"$ref": "#/$defs/playback"},
     "object": {"type": "object"},
-    "camera": {"$ref": "#/$defs/camera"}
+    "camera": {"$ref": "#/$defs/camera"},
+    "appearance": {"$ref": "#/$defs/appearance"}
   },
   "additionalProperties": false,
   "required": ["preset"],
@@ -44,6 +45,13 @@
     "phase": {"type": "number", "minimum": 0, "exclusiveMaximum": 1, "default": 0},
     "loop": {"enum": ["repeat", "pingPong"]},
     "easing": {"enum": ["linear", "easeInOutSine", "easeInOutCubic"]},
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "baseColor": {"type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}(?![\\s\\S])"}
+      },
+      "additionalProperties": false
+    },
     "playback": {
       "type": "object",
       "properties": {

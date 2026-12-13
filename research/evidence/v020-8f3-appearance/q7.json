@@ -1,0 +1,318 @@
+{
+  "study": "Phase 8F-3 Q7 appearance correctness",
+  "baseline": {
+    "entry": "ace53f06e5016b971da907381f2a921f0d1360958ca867d9bb7c5fd6bbd32527"
+  },
+  "candidate": {
+    "entry": "9fd9e8d9380b97e0671008c028e0c00b4feb96587893877aa0a74fd0f5b9e154",
+    "tarball": "7ba6ea34796e4348bff075d785fb9c8c0f3ff4db9f66548b2d66b12bbb0d4a94"
+  },
+  "logicalTick": 0,
+  "poses": [
+    {},
+    {
+      "object": {
+        "phase": 0.37
+      }
+    }
+  ],
+  "sizes": [
+    24,
+    48,
+    120
+  ],
+  "backgrounds": {
+    "light": "#ffffff",
+    "dark": "#15171c"
+  },
+  "colors": [
+    "#000000",
+    "#FFFFFF",
+    "#FF0000",
+    "#00FF00",
+    "#0000FF",
+    "#808080",
+    "#3366CC",
+    "#8B5CF6",
+    "#F7F4EA",
+    "#14121F"
+  ],
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "viewport": "400x300",
+      "deviceScaleFactor": 1,
+      "defaultCases": 72,
+      "explicitCases": 120,
+      "checks": 1156,
+      "failures": [],
+      "negativeControls": [
+        {
+          "label": "incorrect default restoration rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "stale publication rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "stale publication rejected (helix)",
+          "rejected": true
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "146.0.1",
+      "viewport": "400x300",
+      "deviceScaleFactor": 1,
+      "defaultCases": 72,
+      "explicitCases": 120,
+      "checks": 1156,
+      "failures": [],
+      "negativeControls": [
+        {
+          "label": "incorrect default restoration rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "stale publication rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "stale publication rejected (helix)",
+          "rejected": true
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "viewport": "400x300",
+      "deviceScaleFactor": 1,
+      "defaultCases": 72,
+      "explicitCases": 120,
+      "checks": 1156,
+      "failures": [],
+      "negativeControls": [
+        {
+          "label": "incorrect default restoration rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect default restoration rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "hidden output rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (orbit)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (helix)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (crystal)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (wave)",
+          "rejected": true
+        },
+        {
+          "label": "incorrect role rejected (particle)",
+          "rejected": true
+        },
+        {
+          "label": "stale publication rejected (block)",
+          "rejected": true
+        },
+        {
+          "label": "stale publication rejected (helix)",
+          "rejected": true
+        }
+      ]
+    }
+  ]
+}

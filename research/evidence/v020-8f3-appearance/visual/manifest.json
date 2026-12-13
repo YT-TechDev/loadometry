@@ -1,0 +1,169 @@
+{
+  "study": "Phase 8F-3 appearance visual review set",
+  "candidate": "d59b076",
+  "entrySha256": "9fd9e8d9380b97e0671008c028e0c00b4feb96587893877aa0a74fd0f5b9e154",
+  "tarballSha256": "7ba6ea34796e4348bff075d785fb9c8c0f3ff4db9f66548b2d66b12bbb0d4a94",
+  "logicalTick": 0,
+  "deviceScaleFactor": 2,
+  "rows": [
+    "block",
+    "orbit",
+    "helix",
+    "crystal",
+    "wave",
+    "particle"
+  ],
+  "columns": [
+    {
+      "label": "default"
+    },
+    {
+      "label": "#3366CC",
+      "color": "#3366CC"
+    },
+    {
+      "label": "#E4572E",
+      "color": "#E4572E"
+    },
+    {
+      "label": "#2A9D8F",
+      "color": "#2A9D8F"
+    },
+    {
+      "label": "#7A7A7A",
+      "color": "#7A7A7A"
+    },
+    {
+      "label": "very light #F4F1E8",
+      "color": "#F4F1E8"
+    },
+    {
+      "label": "very dark #16131F",
+      "color": "#16131F"
+    },
+    {
+      "label": "removed → default",
+      "color": "#E4572E",
+      "remove": true
+    }
+  ],
+  "sizes": [
+    24,
+    48
+  ],
+  "backgrounds": {
+    "light": "#ffffff",
+    "dark": "#15171c"
+  },
+  "note": "Production renderer screenshots for Owner review of provisional role coefficients; not a contrast or accessibility certification.",
+  "images": [
+    {
+      "file": "chromium-24px-light.png",
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "size": 24,
+      "background": "#ffffff",
+      "viewport": "264x200",
+      "sha256": "3aabcfe871b88a8a5976031d4a6df364146e7659d06fa60b6985050992ca130f"
+    },
+    {
+      "file": "chromium-24px-dark.png",
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "size": 24,
+      "background": "#15171c",
+      "viewport": "264x200",
+      "sha256": "484a7c3abfcaee3f3ab1aaf4736153ef3797e7a583379a6d057fa8ebe8a0ac3a"
+    },
+    {
+      "file": "chromium-48px-light.png",
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "size": 48,
+      "background": "#ffffff",
+      "viewport": "456x344",
+      "sha256": "cef1a9f0c79d5e67971f7b3d9ec640332a97d990a6006391b732864d0d314a68"
+    },
+    {
+      "file": "chromium-48px-dark.png",
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "size": 48,
+      "background": "#15171c",
+      "viewport": "456x344",
+      "sha256": "6a1f0e9eba890de3ac0738b950df55b2f909d75607fe728876edc30c87d0fdfb"
+    },
+    {
+      "file": "firefox-24px-light.png",
+      "engine": "firefox",
+      "version": "146.0.1",
+      "size": 24,
+      "background": "#ffffff",
+      "viewport": "264x200",
+      "sha256": "69a2790b7ddd976f024b52dddbb42688af60bd065ac01cf531e69301003144a0"
+    },
+    {
+      "file": "firefox-24px-dark.png",
+      "engine": "firefox",
+      "version": "146.0.1",
+      "size": 24,
+      "background": "#15171c",
+      "viewport": "264x200",
+      "sha256": "8be123c9bc3b4c6a531c23f3ca3ce1427a9ed5351cfae50407424ade0ab7149f"
+    },
+    {
+      "file": "firefox-48px-light.png",
+      "engine": "firefox",
+      "version": "146.0.1",
+      "size": 48,
+      "background": "#ffffff",
+      "viewport": "456x344",
+      "sha256": "04c7ee7037c8144e47adafa047e95b7d0d22923e27258d45d3d48e7e7f081e98"
+    },
+    {
+      "file": "firefox-48px-dark.png",
+      "engine": "firefox",
+      "version": "146.0.1",
+      "size": 48,
+      "background": "#15171c",
+      "viewport": "456x344",
+      "sha256": "e05c89d66a4c379a332cc6c50544fa158ac67ceb09cb12866b0b30e43af977d7"
+    },
+    {
+      "file": "webkit-24px-light.png",
+      "engine": "webkit",
+      "version": "26.0",
+      "size": 24,
+      "background": "#ffffff",
+      "viewport": "264x200",
+      "sha256": "e0a66eec2ac567b1b8270d4b1e79648c8fdf55a7b65ab2f9555ae49168377859"
+    },
+    {
+      "file": "webkit-24px-dark.png",
+      "engine": "webkit",
+      "version": "26.0",
+      "size": 24,
+      "background": "#15171c",
+      "viewport": "264x200",
+      "sha256": "d3333159966d17608a11167fbbef61b7f0954ab0edf513fda2a99ec4b5051a98"
+    },
+    {
+      "file": "webkit-48px-light.png",
+      "engine": "webkit",
+      "version": "26.0",
+      "size": 48,
+      "background": "#ffffff",
+      "viewport": "456x344",
+      "sha256": "1733ca17aad3d19858694a1cea2691be202e2c6d18cc2e16c4dd866f720ab6a5"
+    },
+    {
+      "file": "webkit-48px-dark.png",
+      "engine": "webkit",
+      "version": "26.0",
+      "size": 48,
+      "background": "#15171c",
+      "viewport": "456x344",
+      "sha256": "f86f748820226ecd09b324a2ba84f47aaa2c0867635c7f83591a761cb70554f5"
+    }
+  ]
+}

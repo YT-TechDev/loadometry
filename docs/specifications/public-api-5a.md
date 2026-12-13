@@ -4,6 +4,8 @@ Status: **Adopted** for Phase 5B implementation with the Accepted [ADR-0008](../
 
 **ADR-0011 amendment (Phase 8F-2).** [ADR-0011](../decisions/ADR-0011-v020-contract-architecture.md) adds the opt-in `createCameraLoader` export, its `CameraLoader` handle and the `Orientation`, `CameraPose` and `CameraTransition` declarations below. `createLoader`, its handle and the configuration format are unchanged. The camera semantics are the accepted [camera contract](v020-design/camera-lifecycle.md), [operation/fault matrix](v020-design/command-faults.md) and [developer-experience contract](v020-design/api-dx.md); this document records only their public surface. Not yet release-qualified.
 
+**ADR-0011 amendment (Phase 8F-3).** The configuration gains the optional `appearance` leaf (`AppearanceSettings`, one `baseColor`) on every preset, and normalized snapshots carry `appearance: { baseColor }` only when an explicit color is in effect. Configuration version 1, both factories and their handles are otherwise unchanged. Admission, normalization, paint ownership and role derivation are the accepted [appearance contract](v020-design/appearance.md) and [developer-experience contract](v020-design/api-dx.md#config-admission-and-round-trips). Role coefficients remain provisional pending Owner visual approval. Not yet release-qualified.
+
 ## Module
 
 - Package `loadometry` (working name), ESM only, one entry: `import { createLoader, LoaderError, normalizeConfig } from "loadometry"`, plus the opt-in `createCameraLoader` (ADR-0011).
@@ -89,6 +91,12 @@ export interface CameraSettings {
   readonly motion?: CameraMotion | undefined;
 }
 
+/** One optional opaque base color for all presets (ADR-0011). */
+export interface AppearanceSettings {
+  /** ASCII `#RRGGBB` (either case), uppercase after normalization. Omit for the default palette. */
+  readonly baseColor?: string | undefined;
+}
+
 /** Versioned, JSON-compatible input. Omit a property (or pass undefined) to use its default. */
 export type MotionConfig = {
   [P in Preset]: {
@@ -97,6 +105,7 @@ export type MotionConfig = {
     readonly playback?: PlaybackSettings | undefined;
     readonly object?: ObjectSettings<P> | undefined;
     readonly camera?: P extends "block" ? never : CameraSettings | undefined;
+    readonly appearance?: AppearanceSettings | undefined;
     /** Material overrides are not supported in v0.1.0. */
     readonly material?: never;
   };
@@ -122,6 +131,8 @@ export type NormalizedMotionConfig = {
     readonly preset: P;
     readonly playback: { readonly speed: number; readonly direction: Direction };
     readonly object: NormalizedTrack & { readonly [K in keyof GeometryByPreset[P]]-?: number };
+    /** Present only with an explicit base color; omitted for the default palette. */
+    readonly appearance?: { readonly baseColor: string };
   } & (P extends "block" ? unknown : { readonly camera: NormalizedCamera });
 }[Preset];
 
@@ -230,7 +241,7 @@ The validator decides admissibility first and treats the value as omitted only a
 | Excluded field with explicit `undefined` (`camera: undefined` on Block, `material: undefined`, foreign geometry) and `exactOptionalPropertyTypes` off | Accepted (`?: never` admits `undefined`) | Rejected |
 | Same, with `exactOptionalPropertyTypes` on | Rejected | Rejected |
 | Unknown key in a non-literal object | Accepted (no excess-property check) | Rejected |
-| Ranges, integers, Orbit disjointness, nonzero axis | Accepted if the type matches | Rejected |
+| Ranges, integers, Orbit disjointness, nonzero axis, `baseColor` format (`#RRGGBB`) | Accepted if the type matches | Rejected |
 | Accessors, inherited values, symbols, cycles, proxies | Not expressible | Rejected (proxies: no guarantee) |
 
 The [Phase 5B acceptance matrix](../phase-5b-plan.md#p-8-admission-matrix) lists the admissible and rejected cases and the current behavior.
