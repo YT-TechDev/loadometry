@@ -477,8 +477,11 @@ export class ActivationHost<
    * presentation receipt: the `settled` metadata of the last published frame
    * while the surface still shows it, with no invalidation since. It returns
    * its value with an optional commit and never acts itself. Currency is
-   * rechecked after the clock and evaluator calls, before any commit or
-   * failure. Only a commit that changes presentation invalidates pending work.
+   * rechecked after the clock and evaluator calls; ownership is validated
+   * before any commit or failure, and currency again after it. A detected
+   * loss retires the activation, which supersedes the operation. A read or
+   * no-op keeps loss detection lazy. Only a commit that changes presentation
+   * invalidates pending work.
    */
   transact<T>(
     run: (
@@ -493,6 +496,7 @@ export class ActivationHost<
     if (!platform || !g) return "inactive";
     const revision = g.revision;
     const current = () => this.#active === g && g.revision === revision;
+    const owned = () => this.#checkOwnership(g) && current();
     let clock = true;
     let result: readonly [T, (Commit | undefined)?];
     try {
@@ -508,7 +512,7 @@ export class ActivationHost<
         g.submitted && !g.dirty ? g.presented : undefined,
       );
     } catch (cause) {
-      if (!current()) return "stale";
+      if (!current() || !owned()) return "stale";
       this.#fail(
         g,
         clock
@@ -519,7 +523,10 @@ export class ActivationHost<
     }
     if (!current()) return "stale";
     const commit = result[1];
-    if (commit && commit() !== false) this.#invalidate(g);
+    if (commit) {
+      if (!owned()) return "stale";
+      if (commit() !== false) this.#invalidate(g);
+    }
     return { value: result[0] };
   }
 

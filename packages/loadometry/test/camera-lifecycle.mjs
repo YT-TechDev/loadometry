@@ -136,11 +136,14 @@ export async function cameraLifecycleChecks(check, context, origin) {
             }
             const sync = {};
             if (detection === "camera commit") {
-              // Reads keep the retained state; the first commit detects the
-              // loss in its invalidation and retires every handle before it
-              // returns. Nothing is published either way.
+              // Reads keep the retained state (lazy detection). The first
+              // commit validates ownership before committing: it detects the
+              // loss, which retires every handle, and reports supersession
+              // (null) without a commit. Nothing is published either way.
               sync.read = held.getCameraPose();
-              sync.hold = h.code(() => running.holdCamera());
+              sync.hold = h.code(() => {
+                sync.value = running.holdCamera();
+              });
               sync.after = statuses();
             }
             const evaluations = test.state.evaluations;
@@ -217,10 +220,11 @@ export async function cameraLifecycleChecks(check, context, origin) {
                 (v, i) => v === camera.target.orientation[i],
               ) &&
               result.sync.hold === "accepted" &&
+              result.sync.value === null &&
               Object.values(result.sync.after).every(
                 (status) => status === "destroyed",
               ),
-            "the detecting camera commit retires every handle synchronously",
+            "the detecting camera commit retires every handle synchronously and reports supersession",
             result.sync,
           );
         expect(

@@ -39,10 +39,11 @@ const configuredPose = (camera = orbit.camera) => ({
 
 /**
  * A runtime loader over fake Orbit binders. `hooks.now`, `hooks.pose` and
- * `hooks.command` run inside the clock read and the evaluator calls, so a
- * test can inject faults and reentrant handle calls exactly there.
- * `retainWakes` keeps every frame callback reachable after cancellation,
- * like a neutralized native wake after a document identity loss.
+ * `hooks.command` run inside the clock read and the evaluator calls, and
+ * `hooks.connected` inside the ownership check, so a test can inject faults
+ * and reentrant handle calls exactly there. `retainWakes` keeps every frame
+ * callback reachable after cancellation, like a neutralized native wake
+ * after a document identity loss.
  */
 function camera(
   config = orbit,
@@ -53,6 +54,7 @@ function camera(
   const calls = [];
   const retained = [];
   let initialized = 0;
+  let checks = 0;
   let emit;
   const frame = (geometry) => ({
     status: "success",
@@ -63,6 +65,10 @@ function camera(
     now() {
       hooks.now?.();
       return f.platform.now();
+    },
+    connected() {
+      checks++;
+      return hooks.connected ? hooks.connected() : f.platform.connected();
     },
     frame(deliver) {
       if (retainWakes) retained.push(deliver);
@@ -131,6 +137,7 @@ function camera(
     hooks,
     calls,
     initialized: () => initialized,
+    checks: () => checks,
     emit: (patch = {}) =>
       emit({
         width: 160,
@@ -613,6 +620,15 @@ async function retainedCount(refs) {
 }
 
 const Y = [0, 1, 0, 0];
+const lost = {
+  status: "destroyed",
+  paused: false,
+  error: {
+    code: "invalid-container",
+    message: "Loader lost its container or surface",
+  },
+};
+
 // Weak references to the camera intent a command frame receives: a held
 // intent itself and its pose, or a segment's origin and target.
 function trackIntent(h) {
@@ -623,6 +639,16 @@ function trackIntent(h) {
     for (const value of values) refs.push(new WeakRef(value));
   };
   return refs;
+}
+
+// A finished segment at its target, presented by a paused redraw: clean,
+// with nothing scheduled, so a quiet commit is directly observable.
+function presentTerminal(h) {
+  assert.equal(h.loader.transitionCamera(command(X, 1, 100)), true);
+  h.frame(200);
+  h.loader.pause();
+  h.frame(300);
+  assert.equal(h.frames.size, 0, "paused and clean");
 }
 
 test("R2-F01 retirement drops activation-local camera intent; configured state survives", async () => {
@@ -876,4 +902,207 @@ test("R2-F01 a replacement started by reentrant cleanup keeps its newer intent",
   ]);
   assert.deepEqual(h.loader.getState(), { status: "submitted", paused: false });
   h.loader.destroy();
+});
+
+test("R2-F02 committing camera operations check ownership first; a loss retires and reports supersession", async () => {
+  for (const [loss, lose] of [
+    ["disconnected slot", (h) => h.disconnect()],
+    [
+      "lost surface",
+      (h) => {
+        h.surfaces[0].lost = true;
+      },
+    ],
+  ]) {
+    for (const [label, prepare, call, outcome] of [
+      [
+        "finite transition",
+        () => {},
+        (h) => h.loader.transitionCamera(command(Y, 1, 1_000)),
+        false,
+      ],
+      [
+        "immediate transition",
+        () => {},
+        (h) => h.loader.transitionCamera(command(Y, 1, 0)),
+        false,
+      ],
+      [
+        "hold while running",
+        (h) => {
+          h.loader.transitionCamera(command(X, 1, 1_000));
+          h.frame(10);
+        },
+        (h) => h.loader.holdCamera(),
+        null,
+      ],
+      [
+        "quiet hold at the presented terminal",
+        presentTerminal,
+        (h) => h.loader.holdCamera(),
+        null,
+      ],
+    ]) {
+      const name = `${loss}, ${label}`;
+      const h = await shown(orbit);
+      prepare(h);
+      lose(h);
+      assert.equal(h.loader.getState().status, "submitted", `${name}: latent`);
+      const calls = h.calls.length;
+      assert.equal(call(h), outcome, name);
+      assert.deepEqual(h.loader.getState(), lost, name);
+      assert.equal(h.surfaces[0].attached, false, `${name}: withdrawn`);
+      assert.equal(h.frames.size + h.timers.size + h.listeners.size, 0, name);
+      assert.ok(
+        h.calls.slice(calls).every((call) => call === "pose"),
+        `${name}: no frame evaluation`,
+      );
+      assert.throws(() => h.loader.getCameraPose(), isLoaderError("destroyed"));
+      h.loader.destroy();
+    }
+  }
+});
+
+test("R2-F02 a fault after an undetected loss is not attributed; the loss retires the activation", async () => {
+  const corrupt = (h) => {
+    h.hooks.pose = () => {
+      throw new Error("corrupt ABI output");
+    };
+    h.time(20);
+  };
+  for (const [label, fault, call, outcome] of [
+    [
+      "clock, transition",
+      (h) => h.time(-1),
+      (h) => h.loader.transitionCamera(command(Y)),
+      false,
+    ],
+    ["clock, hold", (h) => h.time(-1), (h) => h.loader.holdCamera(), null],
+    ["sampler, hold", corrupt, (h) => h.loader.holdCamera(), null],
+    [
+      "sampler, retarget",
+      corrupt,
+      (h) => h.loader.transitionCamera(command(Y)),
+      false,
+    ],
+  ]) {
+    const h = await shown(orbit);
+    h.loader.transitionCamera(command(X, 1, 1_000));
+    h.frame(10);
+    h.disconnect();
+    fault(h);
+    assert.equal(call(h), outcome, label);
+    assert.deepEqual(h.loader.getState(), lost, label);
+    h.loader.destroy();
+  }
+  // A read reports the superseded operation as a stale read.
+  const read = await shown(orbit);
+  read.disconnect();
+  read.time(-1);
+  assert.throws(() => read.loader.getCameraPose(), isLoaderError("evaluation"));
+  assert.deepEqual(read.loader.getState(), lost);
+  read.loader.destroy();
+});
+
+test("R2-F02 reads and no-op operations keep lazy loss detection without an ownership check", async () => {
+  const held = await shown(orbit);
+  assert.equal(held.loader.transitionCamera(command(X, 1, 0)), true);
+  held.frame(10);
+  held.disconnect();
+  const checks = held.checks();
+  const pose = { orientation: X, zoom: 1 };
+  assert.deepEqual(held.loader.getCameraPose(), pose);
+  assert.deepEqual(held.loader.holdCamera(), pose, "an equal hold");
+  assert.equal(held.loader.transitionCamera(command(X, 1, 0)), true);
+  assert.equal(held.checks(), checks, "no check without a commit");
+  assert.equal(held.loader.getState().status, "submitted", "still latent");
+  held.loader.destroy();
+
+  // Row 4: an exact duplicate keeps a running segment without a check.
+  const running = await shown(orbit);
+  assert.equal(running.loader.transitionCamera(command(Y, 1, 1_000)), true);
+  running.frame(10);
+  running.disconnect();
+  const before = running.checks();
+  assert.equal(running.loader.transitionCamera(command(Y, 1, 1_000)), true);
+  assert.equal(running.checks(), before);
+  assert.equal(running.loader.getState().status, "submitted");
+  // The next committing operation detects the loss.
+  assert.equal(running.loader.transitionCamera(command(X, 1, 1_000)), false);
+  assert.deepEqual(running.loader.getState(), lost);
+  running.loader.destroy();
+});
+
+test("R2-F02 an ownership check that reenters is rechecked before a commit or failure", async () => {
+  // Revocation inside the check destroys the handle mid-operation.
+  const revoked = await shown(orbit);
+  revoked.hooks.connected = () => {
+    revoked.hooks.connected = undefined;
+    revoked.loader.destroy();
+    return false;
+  };
+  assert.equal(revoked.loader.transitionCamera(command(Y, 1, 0)), false);
+  assert.deepEqual(revoked.loader.getState(), {
+    status: "destroyed",
+    paused: false,
+  });
+  assert.deepEqual(revoked.loader.getDiagnostics(), {
+    cleanup: [],
+    droppedCleanupCount: 0,
+  });
+
+  // A reentrant reset supersedes the commit.
+  const reset = await shown(orbit);
+  reset.hooks.connected = () => {
+    reset.hooks.connected = undefined;
+    reset.loader.reset();
+    return true;
+  };
+  assert.equal(reset.loader.transitionCamera(command(Y, 1, 1_000)), false);
+  assert.deepEqual(reset.loader.getState(), {
+    status: "submitted",
+    paused: false,
+  });
+  assert.deepEqual(reset.loader.getCameraPose(), configuredPose());
+  reset.loader.destroy();
+
+  // A reentrant reset supersedes an evaluator fault: nothing is attributed.
+  const fault = await shown(orbit);
+  fault.loader.transitionCamera(command(X, 1, 1_000));
+  fault.frame(10);
+  fault.hooks.pose = () => {
+    throw new Error("corrupt ABI output");
+  };
+  fault.time(20);
+  fault.hooks.connected = () => {
+    fault.hooks.connected = undefined;
+    fault.hooks.pose = undefined;
+    fault.loader.reset();
+    return true;
+  };
+  assert.equal(fault.loader.holdCamera(), null);
+  assert.deepEqual(fault.loader.getState(), {
+    status: "submitted",
+    paused: false,
+  });
+  fault.loader.destroy();
+
+  // A replacement started inside the check takes nothing from the old call.
+  const replaced = await shown(orbit);
+  replaced.hooks.connected = () => {
+    replaced.hooks.connected = undefined;
+    replaced.loader.hide();
+    replaced.loader.show();
+    return true;
+  };
+  assert.equal(replaced.loader.transitionCamera(command(Y, 1, 0)), false);
+  assert.deepEqual(replaced.loader.getState(), {
+    status: "pending",
+    paused: false,
+  });
+  await settle();
+  replaced.frame(30);
+  assert.equal(replaced.calls.at(-1), "evaluate", "configured baseline");
+  assert.deepEqual(replaced.loader.getCameraPose(), configuredPose());
+  replaced.loader.destroy();
 });
