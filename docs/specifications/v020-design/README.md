@@ -31,7 +31,7 @@
 | O2 | Opt-in createCameraLoader, full-pose commands, quaternion snapshot and atomic hold; preserve equal-base configure updates | Preserve legacy factory and immediate configure behavior; qualify type compatibility, command ergonomics and React equal-value regression. Document R1-01. |
 | O3 | Opt-in six-digit sRGB, six preset role tables, application CSS opacity | Role coefficients remain provisional until Owner review of production-rendered 24/48 px samples on relevant light/dark surfaces. No contrast certification is inferred. |
 | O4 | Pack an offline capability document generated/checked against existing authorities; no runtime export | Use the provisional 8 KiB minified uncompressed limit; verify actual footprint, version identity and exception ownership. |
-| O5 | Keep Core interpolation and projection; select ABI expansion only with bounded cost evidence | Accept M1 numerical tolerances and the qualification method. Runtime time/size budgets remain provisional pending representative pilot and explicit Owner approval; retain the no-feature fast path or defer the slice. |
+| O5 | Keep Core interpolation and projection; select ABI expansion only with bounded cost evidence | Accept M1 numerical tolerances and the qualification method. Runtime time/size budgets remain provisional pending representative pilot and explicit Owner approval; retain the no-feature fast path or defer the slice. **O5-R1** (PR #37): camera-slice-only size allowance revised to 10,240 B; see [performance protocol](performance-protocol.md). No total v0.2.0 budget is approved. |
 
 ## Review order
 
