@@ -72,6 +72,8 @@ interface Adapter<Init, Frame, Success> {
   valid?(): boolean;
   /** M2: settle camera intent when observed preference becomes reduced or unknown. */
   reduce?(): void;
+  /** L1: drop activation-local state; called once per retirement, before cleanup. */
+  retire?(): void;
   initialize(resources: Acquisitions, signal: AbortSignal): Promise<Init>;
   session(value: Init): FrameSession<Frame, Success>;
 }
@@ -212,8 +214,11 @@ interface Generation<Frame, Success> {
   received: boolean;
   /** An unfinished camera transition at the last published frame. */
   running: boolean;
-  /** The result of the last published frame; current while not dirty. */
-  presented: Success | undefined;
+  /**
+   * The `settled` metadata of the last published frame, never the frame or
+   * its geometry; current while not dirty, dropped at retirement.
+   */
+  presented: unknown;
   requestedAt: number | undefined;
   frame: Token | undefined;
   timer: Token | undefined;
@@ -291,6 +296,8 @@ export class ActivationHost<
   Success extends {
     readonly status: "success";
     readonly running?: boolean;
+    /** Bounded metadata naming what the frame shows at rest. */
+    readonly settled?: unknown;
   } = FrameSuccess<Frame>,
 > {
   #platform: Platform | undefined;
@@ -467,18 +474,18 @@ export class ActivationHost<
    * F03: one bounded synchronous camera transaction or read. `run` computes
    * from one guarded tick (zero before the first submission, without a clock
    * read), the observed preference, the established pose sampler and the
-   * presentation receipt: the result of the last published frame while the
-   * surface still shows it, with no invalidation since. It returns its value
-   * with an optional commit and never acts itself. Currency is rechecked
-   * after the clock and evaluator calls, before any commit or failure. Only
-   * a commit that changes presentation invalidates pending work.
+   * presentation receipt: the `settled` metadata of the last published frame
+   * while the surface still shows it, with no invalidation since. It returns
+   * its value with an optional commit and never acts itself. Currency is
+   * rechecked after the clock and evaluator calls, before any commit or
+   * failure. Only a commit that changes presentation invalidates pending work.
    */
   transact<T>(
     run: (
       ticks: number,
       preference: Signals["preference"] | undefined,
       pose: SampleTransitionPose | undefined,
-      presented: Success | undefined,
+      presented: unknown,
     ) => readonly [T, (Commit | undefined)?],
   ): Transaction<T> {
     const platform = this.#platform;
@@ -920,7 +927,7 @@ export class ActivationHost<
           owned.publish(staging);
           g.submitted = true;
           g.running = result.running === true;
-          g.presented = result;
+          g.presented = result.settled;
           commitTimeline(g.timeline, now);
           g.dirty = false;
         } finally {
@@ -952,6 +959,10 @@ export class ActivationHost<
     g.surface = undefined;
     g.session = undefined;
     g.controller = undefined;
+    // L1: drop the receipt and activation-local state before any cleanup
+    // runs, so intent issued by reentrant cleanup belongs to a newer generation.
+    g.presented = undefined;
+    this.#adapter.retire?.();
 
     // Invalidate both wake identities before native cancellation. Publish
     // diagnostics only after withdrawing the original visual.

@@ -4,6 +4,8 @@
 // browser/camera-host.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { configuredQuaternion } from "../dist/src/camera-pose.js";
 import { LoaderConfigError, normalizeConfig } from "../dist/src/config.js";
 import { ActivationHost } from "../dist/src/host.js";
@@ -39,11 +41,17 @@ const configuredPose = (camera = orbit.camera) => ({
  * A runtime loader over fake Orbit binders. `hooks.now`, `hooks.pose` and
  * `hooks.command` run inside the clock read and the evaluator calls, so a
  * test can inject faults and reentrant handle calls exactly there.
+ * `retainWakes` keeps every frame callback reachable after cancellation,
+ * like a neutralized native wake after a document identity loss.
  */
-function camera(config = orbit, { deferWatch = false, delay = 0 } = {}) {
+function camera(
+  config = orbit,
+  { deferWatch = false, delay = 0, retainWakes = false } = {},
+) {
   const f = fixture();
   const hooks = {};
   const calls = [];
+  const retained = [];
   let initialized = 0;
   let emit;
   const frame = (geometry) => ({
@@ -55,6 +63,10 @@ function camera(config = orbit, { deferWatch = false, delay = 0 } = {}) {
     now() {
       hooks.now?.();
       return f.platform.now();
+    },
+    frame(deliver) {
+      if (retainWakes) retained.push(deliver);
+      return f.platform.frame(deliver);
     },
     watch(deliver, acquire) {
       if (!deferWatch) return f.platform.watch(deliver, acquire);
@@ -97,6 +109,7 @@ function camera(config = orbit, { deferWatch = false, delay = 0 } = {}) {
     {
       async initializeOrbit() {
         initialized++;
+        if (hooks.initialize) await hooks.initialize();
         return backend;
       },
       async initializeBlock() {
@@ -504,7 +517,12 @@ function receiptHost() {
     initialize: async () => ({}),
     session: () => ({
       evaluate(_sample, ticks) {
-        const result = { status: "success", running: false, ticks };
+        const result = {
+          status: "success",
+          running: false,
+          settled: { ticks },
+          ticks,
+        };
         results.push(result);
         hooks.evaluate?.();
         return result;
@@ -521,26 +539,27 @@ function receiptHost() {
   return { f, host, results, hooks, receipt, commit };
 }
 
-test("R1-F01 receipt: only the last published frame, current while undirtied", async () => {
+test("R1-F01 receipt: only the last published frame's metadata, current while undirtied", async () => {
   const { f, host, results, hooks, receipt, commit } = receiptHost();
   host.show();
   await settle();
   assert.equal(receipt(), undefined, "no receipt before the first publish");
   f.frame(10);
-  assert.equal(receipt(), results.at(-1), "the published frame");
+  assert.equal(receipt(), results.at(-1).settled, "the published frame");
+  assert.notEqual(receipt(), results.at(-1), "metadata, never the frame");
   assert.equal(f.frames.size, 0);
 
   // A quiet commit keeps the receipt and schedules nothing.
   commit(false);
   assert.equal(f.frames.size, 0, "quiet commit adds no frame");
-  assert.equal(receipt(), results.at(-1));
+  assert.equal(receipt(), results.at(-1).settled);
   // Any other commit invalidates: no receipt until the next publish.
   for (const outcome of [undefined, true, 0]) {
     commit(outcome);
     assert.equal(f.frames.size, 1, `commit ${outcome} redraws`);
     assert.equal(receipt(), undefined, `commit ${outcome} voids the receipt`);
     f.frame(20);
-    assert.equal(receipt(), results.at(-1));
+    assert.equal(receipt(), results.at(-1).settled);
   }
 
   // A quiet commit keeps pending dirty work.
@@ -549,7 +568,7 @@ test("R1-F01 receipt: only the last published frame, current while undirtied", a
   commit(false);
   assert.equal(f.frames.size, 1, "the theme redraw is kept");
   f.frame(30);
-  assert.equal(receipt(), results.at(-1));
+  assert.equal(receipt(), results.at(-1).settled);
 
   // Detached and frozen surfaces show nothing current.
   f.notify({ visible: false });
@@ -560,7 +579,7 @@ test("R1-F01 receipt: only the last published frame, current while undirtied", a
   assert.equal(receipt(), undefined, "a frozen surface");
   host.thaw();
   f.frame(50);
-  const published = results.at(-1);
+  const published = results.at(-1).settled;
   assert.equal(receipt(), published);
 
   // A superseded frame evaluates but never publishes, so it is no receipt.
@@ -570,12 +589,291 @@ test("R1-F01 receipt: only the last published frame, current while undirtied", a
     host.theme("light");
   };
   f.frame(60);
-  const superseded = results.at(-1);
+  const superseded = results.at(-1).settled;
   assert.equal(receipt(), undefined, "superseded frame");
   f.frame(70);
   assert.notEqual(receipt(), superseded);
-  assert.equal(receipt(), results.at(-1));
-  assert.notEqual(results.at(-1), published);
+  assert.equal(receipt(), results.at(-1).settled);
+  assert.notEqual(results.at(-1).settled, published);
   host.destroy();
   assert.equal(receipt(), "inactive");
+});
+
+// Phase 8F-2-R2. Retained memory is observed with forced full collections
+// after the current job, when a WeakRef no longer keeps its target alive:
+// a target that only weak references reach is collected.
+setFlagsFromString("--expose-gc");
+const collectGarbage = runInNewContext("gc");
+async function retainedCount(refs) {
+  for (let pass = 0; pass < 3; pass++) {
+    await settle();
+    collectGarbage();
+  }
+  return refs.filter((ref) => ref.deref() !== undefined).length;
+}
+
+const Y = [0, 1, 0, 0];
+// Weak references to the camera intent a command frame receives: a held
+// intent itself and its pose, or a segment's origin and target.
+function trackIntent(h) {
+  const refs = [];
+  h.hooks.command = ({ base }) => {
+    const values =
+      base.kind === "held" ? [base, base.pose] : [base.start, base.target];
+    for (const value of values) refs.push(new WeakRef(value));
+  };
+  return refs;
+}
+
+test("R2-F01 retirement drops activation-local camera intent; configured state survives", async () => {
+  const anchor = { kept: true };
+  assert.equal(
+    await retainedCount([new WeakRef(anchor)]),
+    1,
+    "control: a reachable target is retained",
+  );
+  const evaluationFailure = (h) => {
+    h.hooks.command = () => ({ status: "failure", category: "non-finite" });
+    h.frame(20);
+  };
+  const samplerFailure = (h) => {
+    h.hooks.pose = () => {
+      throw new Error("corrupt ABI output");
+    };
+    h.time(20);
+    assert.throws(() => h.loader.holdCamera(), isLoaderError("evaluation"));
+  };
+  for (const [label, durationMs, retire] of [
+    ["hide, held", 0, (h) => h.loader.hide()],
+    ["hide, running segment", 1_000, (h) => h.loader.hide()],
+    ["destroy", 1_000, (h) => h.loader.destroy()],
+    ["frame evaluation failure", 0, evaluationFailure],
+    ["synchronous evaluation failure", 1_000, samplerFailure],
+    [
+      "ownership loss at a frame",
+      1_000,
+      (h) => {
+        h.disconnect();
+        h.frame(20);
+      },
+    ],
+  ]) {
+    const h = await shown(orbit);
+    const configured = h.loader.getConfig();
+    const refs = trackIntent(h);
+    assert.equal(
+      h.loader.transitionCamera(command(X, 1, durationMs)),
+      true,
+      label,
+    );
+    h.frame(10);
+    h.hooks.command = undefined;
+    assert.equal(refs.length, 2, `${label}: the frame received the intent`);
+    retire(h);
+    const { status } = h.loader.getState();
+    assert.notEqual(status, "submitted", label);
+    assert.equal(await retainedCount(refs), 0, `${label}: intent released`);
+    assert.deepEqual(h.loader.getConfig(), configured, `${label}: config`);
+    if (status !== "destroyed") {
+      assert.deepEqual(h.loader.getCameraPose(), configuredPose(), label);
+      h.loader.show();
+      await settle();
+      h.frame(30);
+      assert.equal(h.calls.at(-1), "evaluate", `${label}: configured baseline`);
+      assert.deepEqual(h.loader.getCameraPose(), configuredPose(), label);
+    }
+    h.loader.destroy();
+  }
+  assert.ok(anchor.kept);
+
+  // Pending commands, then failed initialization: the retry starts from
+  // configuration (the Host-level order is checked below).
+  const pending = camera();
+  let fail;
+  pending.hooks.initialize = () =>
+    new Promise((_, reject) => {
+      fail = reject;
+    });
+  pending.loader.show();
+  await settle();
+  assert.equal(pending.loader.transitionCamera(command(X, 1, 1_000)), true);
+  assert.equal(pending.loader.transitionCamera(command(Y, 1, 0)), true);
+  fail(new Error("unavailable"));
+  await settle();
+  assert.equal(pending.loader.getState().error.code, "initialization");
+  assert.deepEqual(pending.loader.getCameraPose(), configuredPose());
+  pending.hooks.initialize = undefined;
+  pending.loader.show();
+  await settle();
+  pending.frame(10);
+  assert.deepEqual(pending.calls, ["evaluate"], "configured baseline");
+  pending.loader.destroy();
+});
+
+test("R2-F01 the presentation receipt is bounded: no published result, geometry or preparation is retained", async () => {
+  const h = await shown(orbit);
+  assert.equal(h.loader.transitionCamera(command(X, 1, 100)), true);
+  h.frame(200);
+  h.loader.pause();
+  const refs = [];
+  h.hooks.command = ({ base }) => {
+    const result = {
+      status: "success",
+      frame: [[0, 0, 0]],
+      pose: base.target,
+    };
+    refs.push(new WeakRef(result), new WeakRef(result.frame));
+    return result;
+  };
+  h.frame(300);
+  h.hooks.command = undefined;
+  assert.equal(h.frames.size, 0, "paused and clean");
+  assert.equal(refs.length, 2);
+  assert.equal(await retainedCount(refs), 0, "the published result is free");
+  // R1-F01 holds on the bounded receipt: the presented target is quiet.
+  assert.deepEqual(h.loader.holdCamera(), { orientation: X, zoom: 1 });
+  assert.equal(h.frames.size, 0, "holding the presented terminal is quiet");
+  assert.equal(h.loader.transitionCamera(command(Y, 1, 0)), true);
+  assert.equal(h.frames.size, 1, "a changed pose redraws once");
+  h.loader.destroy();
+});
+
+test("R2-F01 a stale wake that stays reachable retains no camera intent or receipt", async () => {
+  const h = await shown(orbit, { retainWakes: true });
+  assert.equal(h.loader.transitionCamera(command(X, 1, 100)), true);
+  const refs = trackIntent(h);
+  h.frame(200);
+  h.hooks.command = undefined;
+  assert.equal(refs.length, 2, "the finished segment is the receipt");
+  h.loader.hide();
+  assert.equal(await retainedCount(refs), 0);
+  h.loader.destroy();
+});
+
+// A bare Host whose adapter records when retirement drops activation state.
+function retirementHost({ initialize, evaluate } = {}) {
+  const f = fixture();
+  let retired = 0;
+  const host = new ActivationHost(f.platform, {
+    duration: 1,
+    still: true,
+    retire() {
+      retired++;
+      f.events.push("retire");
+    },
+    initialize: initialize ?? (async () => ({})),
+    session: () => ({
+      evaluate: () =>
+        evaluate?.() ?? { status: "success", running: false, settled: {} },
+      admit: (result) => result,
+      prepare: () => "frame",
+    }),
+  });
+  return { f, host, retired: () => retired };
+}
+
+test("R2-F01 every retirement drops activation state once, before any cleanup", async () => {
+  const cleanup = new Set([
+    "cancel-frame",
+    "cancel-delay",
+    "detach",
+    "unsubscribe",
+  ]);
+  const presented = async (options) => {
+    const r = retirementHost(options);
+    r.host.show();
+    await settle();
+    r.f.frame(10);
+    return r;
+  };
+  for (const [label, start, retire] of [
+    ["hide", presented, (r) => r.host.request().withdraw()],
+    ["destroy", presented, (r) => r.host.destroy()],
+    [
+      "failed initialization",
+      async () =>
+        retirementHost({
+          initialize: () => Promise.reject(new Error("unavailable")),
+        }),
+      async (r) => {
+        r.host.show();
+        await settle();
+      },
+    ],
+    [
+      "evaluation failure",
+      async () => {
+        const r = retirementHost({
+          evaluate: () => ({ status: "failure", category: "non-finite" }),
+        });
+        r.host.show();
+        await settle();
+        return r;
+      },
+      (r) => r.f.frame(10),
+    ],
+    [
+      "transaction clock fault",
+      presented,
+      (r) => {
+        r.f.time(-1);
+        assert.equal(
+          r.host.transact(() => [1]),
+          "clock",
+        );
+      },
+    ],
+    [
+      "ownership loss",
+      presented,
+      (r) => {
+        r.f.disconnect();
+        r.host.theme("dark");
+      },
+    ],
+    ["replacement", presented, (r) => r.host.replace()],
+  ]) {
+    const r = await start();
+    const mark = r.f.events.length;
+    await retire(r);
+    const tail = r.f.events.slice(mark);
+    assert.equal(r.retired(), 1, `${label}: once`);
+    assert.equal(tail[0], "retire", `${label}: first`);
+    assert.ok(
+      tail.slice(1).some((event) => cleanup.has(event)),
+      `${label}: cleanup follows`,
+    );
+    r.host.destroy();
+  }
+});
+
+test("R2-F01 a replacement started by reentrant cleanup keeps its newer intent", async () => {
+  const h = await shown(orbit);
+  assert.equal(h.loader.transitionCamera(command(X, 1, 0)), true);
+  h.frame(10);
+  const old = h.surfaces[0];
+  const detach = old.detach;
+  old.detach = function () {
+    old.detach = detach;
+    detach.call(this);
+    // Cleanup reenters: show retries and a newer hold commits.
+    h.loader.show();
+    h.loader.transitionCamera(command(Y, 0.5, 0));
+  };
+  h.hooks.command = () => ({ status: "failure", category: "non-finite" });
+  h.frame(20);
+  h.hooks.command = undefined;
+  assert.deepEqual(h.loader.getState(), { status: "pending", paused: false });
+  assert.deepEqual(h.loader.getCameraPose(), { orientation: Y, zoom: 0.5 });
+  const bases = [];
+  h.hooks.command = ({ base }) => {
+    bases.push(base);
+  };
+  await settle();
+  h.frame(30);
+  assert.deepEqual(bases, [
+    { kind: "held", pose: { orientation: Y, zoom: 0.5 } },
+  ]);
+  assert.deepEqual(h.loader.getState(), { status: "submitted", paused: false });
+  h.loader.destroy();
 });

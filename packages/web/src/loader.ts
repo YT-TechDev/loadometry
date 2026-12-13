@@ -144,7 +144,7 @@ const transact = uncurry(ActivationHost.prototype.transact) as <T>(
     ticks: number,
     preference: string | undefined,
     pose: SampleTransitionPose | undefined,
-    presented: Evaluated | undefined,
+    presented: Intent | undefined,
   ) => readonly [T, (Commit | undefined)?],
 ) => Transaction<T>;
 const min = Math.min;
@@ -358,6 +358,11 @@ export function runtimeLoader(
       reduce() {
         if (intent?.kind === "segment")
           intent = freeze({ kind: "held", pose: intent.target });
+      },
+      // L1: hide, failure, replacement, revocation and destruction drop the
+      // activation's segment and hold; configuration and cursors survive.
+      retire() {
+        intent = undefined;
       },
       get still() {
         if (config.preset === "block") return config.object.gap === 0;
@@ -669,12 +674,12 @@ export function runtimeLoader(
   // segment without a redraw; any other hold invalidates pending work.
   const hold = (
     pose: CameraPoseSnapshot,
-    presented: Evaluated | undefined,
+    presented: Intent | undefined,
   ): Commit | undefined => {
     if (intent?.kind === "held" && same(intent.pose, pose)) return undefined;
     const shown =
       intent?.kind === "segment" &&
-      presented?.settled === intent &&
+      presented === intent &&
       same(intent.target, pose);
     return () => {
       intent = freeze({ kind: "held", pose });
